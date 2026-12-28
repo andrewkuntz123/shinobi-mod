@@ -1,0 +1,47 @@
+package dev.hollowmoon.entity;
+
+import java.util.List;
+
+/** Who a resident is: their look, what they say, and what they can do for you. */
+public enum Role {
+	ISHE("Warden Ishe Morrow", Service.MISSIONS, "The crack widens a finger's width each winter. I count the nights by it.",
+		"You came through the gate on your own feet. That is the first test, and most fail it."),
+	TOMA("Toma Reed", Service.TECHNIQUES, "Signs are only handwriting. The moon reads them; the moon answers.",
+		"Again. Slower. A fast mistake is still a mistake."),
+	QUILL("Sister Quill", Service.HEAL, "Sit. Breathe. If it hurts when you laugh, stop being funny.",
+		"I mend what I can. The rest I make tea for."),
+	BRAM("Bram Okoro", Service.FOOD, "Black sesame broth, thick noodles, one egg. Do not ask for two eggs.",
+		"Nobody ever saved the world hungry."),
+	VESPER("Vesper Kane", Service.MISSIONS, "The Ashen Hand walk at night now. They used to hide.",
+		"If you see glass antlers in the trees, do not run. It likes running."),
+	NETTLE("Old Nettle", Service.NONE, "Below the south plaza there is a room we do not put on maps. You did not hear it from me.",
+		"I have written down every name this village ever lost. There is always another page."),
+	WEAVER("Weaver", Service.NONE, "Mind the lamps. They are older than the houses."),
+	MASON("Mason", Service.NONE, "Seven tiers on that spire, and I carried stone for four."),
+	GARDENER("Gardener", Service.NONE, "The blossoms open toward the shard, not the sun. Strange, isn't it?");
+
+	public enum Service { NONE, MISSIONS, TECHNIQUES, HEAL, FOOD }
+
+	public final String title;
+	public final Service service;
+	public final List<String> lines;
+
+	Role(String title, Service service, String... lines) {
+		this.title = title;
+		this.service = service;
+		this.lines = List.of(lines);
+	}
+
+	public String texture() {
+		return name().toLowerCase(java.util.Locale.ROOT);
+	}
+
+	public static Role byName(String name) {
+		for (Role role : values()) {
+			if (role.name().equals(name)) {
+				return role;
+			}
+		}
+		return WEAVER;
+	}
+}

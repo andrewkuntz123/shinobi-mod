@@ -66,8 +66,7 @@ public final class WorldSetup {
 		State state = level.getDataStorage().computeIfAbsent(State.TYPE);
 		state.village = center;
 		state.setDirty();
-		Tsukikage.build(level, center, () -> {
-		});
+		Tsukikage.build(level, center, () -> dev.hollowmoon.entity.ModEntities.populate(level, center));
 	}
 
 	/** Flattest dry spot among a ring of candidates near spawn. */

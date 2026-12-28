@@ -2,11 +2,13 @@ package dev.hollowmoon;
 
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.combat.ServerScheduler;
+import dev.hollowmoon.entity.ModEntities;
 import dev.hollowmoon.jutsu.JutsuCaster;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.mission.MissionLog;
 import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.progression.Progression;
+import dev.hollowmoon.world.WorldEvents;
 import dev.hollowmoon.world.WorldSetup;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -30,7 +32,9 @@ public final class HollowMoon implements ModInitializer {
 		JutsuRegistry.init();
 		JutsuCaster.init();
 		Progression.init();
+		ModEntities.init();
 		WorldSetup.init();
+		WorldEvents.init();
 		LOGGER.info("Hollow Moon is rising with {} techniques", JutsuRegistry.all().size());
 	}
 }

@@ -34,7 +34,7 @@ public final class ShinobiHud {
 		Jutsu jutsu = ShinobiInput.selected();
 		Font font = client.font;
 		int x = 8;
-		int y = 8;
+		int y = 26;
 		g.fillGradient(x, y, x + WIDTH, y + 50, INK, 0xD0141030);
 		g.fill(x, y, x + 2, y + 50, jutsu.element().color);
 

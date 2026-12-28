@@ -4,5 +4,8 @@
 	"key.hollowmoon.next": "Next Technique",
 	"key.hollowmoon.dash": "Chakra Dash",
 	"key.hollowmoon.bloodline": "Awaken Bloodline",
-	"key.hollowmoon.scroll": "Shinobi Scroll"
+	"key.hollowmoon.scroll": "Shinobi Scroll",
+	"entity.hollowmoon.resident": "Resident",
+	"entity.hollowmoon.ashen_rogue": "Ashen Hand Rogue",
+	"entity.hollowmoon.glass_stag": "The Glass Stag"
 }

@@ -33,6 +33,7 @@ public final class JutsuCaster {
 				case "mission" -> MissionLog.accept(context.player(), payload.id());
 				case "abandon" -> MissionLog.abandon(context.player());
 				case "bloodline" -> awaken(context.player());
+				case "service" -> dev.hollowmoon.entity.Resident.serve(context.player(), payload.id());
 				default -> {
 				}
 			}

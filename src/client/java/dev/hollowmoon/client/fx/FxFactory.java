@@ -15,6 +15,10 @@ public final class FxFactory {
 			return true;
 		}
 		FxEffect effect = switch (name) {
+			case "warning" -> new Warning(origin);
+			case "ash_lance" -> new Thornbolt(origin, aim, seed);
+			case "glass_burst" -> new GlassBurst(origin, Math.clamp(aim.x, 1, 12), seed);
+			case "moonfall_echo" -> new GlassBurst(origin, 9, seed);
 			case "moonfall" -> new Moonfall(origin, seed);
 			case "thornbolt" -> new Thornbolt(origin, aim, seed);
 			case "cinder_bloom" -> new CinderBloom(origin, seed);

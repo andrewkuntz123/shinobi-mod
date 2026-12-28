@@ -33,7 +33,7 @@ public record Thornbolt(Vec3 origin, Vec3 target, long seed) implements FxEffect
 			arc(c, origin, head, 0.9, 14, 0.2 - i * 0.05, frame + i * 31, fade);
 		}
 		Vec3 dir = target.subtract(origin).normalize();
-		c.shard(head, dir, 1.7, 0.24, age * 20, color(WHITE, fade));
+		c.shard(head, dir, 1.7, 0.24, age * 20, color(WHITE, fade * 0.6));
 		c.sprite(FxSurface.GLOW, origin, 1.6, color(VIOLET, fade));
 		if (reach >= 1) {
 			double t = age - 0.15;
@@ -54,7 +54,7 @@ public record Thornbolt(Vec3 origin, Vec3 target, long seed) implements FxEffect
 		for (int i = 1; i <= steps; i++) {
 			double k = i / (double) steps;
 			Vec3 next = a.lerp(b, k).add(onSphere(seed, i).scale(jitter * Math.sin(k * Math.PI)));
-			c.beam(FxSurface.BEAM, prev, next, width * 4, width * 4, color(VIOLET, alpha * 0.35), color(VIOLET, alpha * 0.35));
+			c.beam(FxSurface.BEAM, prev, next, width * 3, width * 3, color(VIOLET, alpha * 0.16), color(VIOLET, alpha * 0.16));
 			c.beam(FxSurface.BEAM, prev, next, width, width, color(WHITE, alpha), color(WHITE, alpha));
 			prev = next;
 		}

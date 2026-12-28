@@ -51,6 +51,18 @@ public final class Payloads {
 		}
 	}
 
+	/** Opens a conversation on the client. */
+	public record Talk(String role, int line) implements CustomPacketPayload {
+		public static final Type<Talk> TYPE = new Type<>(HollowMoon.id("talk"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Talk> CODEC = StreamCodec.composite(
+			ByteBufCodecs.stringUtf8(32), Talk::role, ByteBufCodecs.VAR_INT, Talk::line, Talk::new);
+
+		@Override
+		public Type<Talk> type() {
+			return TYPE;
+		}
+	}
+
 	public record Effect(String effect, Vec3 origin, Vec3 aim, long seed) implements CustomPacketPayload {
 		public static final Type<Effect> TYPE = new Type<>(HollowMoon.id("effect"));
 		static final StreamCodec<RegistryFriendlyByteBuf, Effect> CODEC = StreamCodec.composite(
@@ -78,6 +90,7 @@ public final class Payloads {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Dash.TYPE, Dash.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Talk.TYPE, Talk.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Effect.TYPE, Effect.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Cooldown.TYPE, Cooldown.CODEC);
 	}

@@ -12,7 +12,7 @@ States: Planned, In development, Implemented, Tested, Complete.
 | Ranks and missions | Tested (ranks, 7 missions; scouting goal coded but untested) |
 | UI | In development (HUD and Shinobi Scroll in-game; menu clicks untested) |
 | Village and world | In development (Tsukikage builds and was inspected in a flat world; natural terrain and automatic placement untested) |
-| NPCs and bosses | Planned |
+| NPCs and bosses | In development (9 residents, rogues and the Glass Stag tested; two more bosses planned) |
 | Release | Planned |
 
 ## Log
@@ -21,3 +21,4 @@ States: Planned, In development, Implemented, Tested, Complete.
 - 2026-12-28: Server-side chakra, techniques, ranks, dash, keybinds and HUD. 14 in-game combat checks pass. Multiplayer with two players is untested.
 - 2026-12-28: Four clans with bloodline powers, seven missions and the Shinobi Scroll menu. 12 in-game checks pass.
 - 2026-12-28: Tsukikage, a 140-block-wide village, built in 28 ticks in-game. Placed automatically only in new worlds, or with /tsukikage build.
+- 2026-12-28: Residents with dialogue and services, Ashen Hand rogues, the Glass Stag boss and night encounters. 5 in-game checks pass; the random night encounters are untested.

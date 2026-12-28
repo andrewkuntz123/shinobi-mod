@@ -8,7 +8,7 @@ public final class TestSuite implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		String only = System.getenv("HM_TEST");
-		for (FabricClientGameTest test : new FabricClientGameTest[] {new CombatTest(), new ProgressTest(), new VillageTest(), new EffectGalleryTest()}) {
+		for (FabricClientGameTest test : new FabricClientGameTest[] {new CombatTest(), new ProgressTest(), new VillageTest(), new PeopleTest(), new SurvivalWorldTest(), new EffectGalleryTest()}) {
 			if (only == null || only.isBlank() || test.getClass().getSimpleName().equals(only)) {
 				test.runTest(context);
 			}

@@ -1,6 +1,13 @@
 package dev.hollowmoon;
 
+import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.combat.ServerScheduler;
+import dev.hollowmoon.jutsu.JutsuCaster;
+import dev.hollowmoon.jutsu.JutsuRegistry;
+import dev.hollowmoon.network.Payloads;
+import dev.hollowmoon.progression.Progression;
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -8,8 +15,18 @@ public final class HollowMoon implements ModInitializer {
 	public static final String MOD_ID = "hollowmoon";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Hollow Moon");
 
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+
 	@Override
 	public void onInitialize() {
-		LOGGER.info("Hollow Moon is rising");
+		ShinobiData.init();
+		Payloads.init();
+		ServerScheduler.init();
+		JutsuRegistry.init();
+		JutsuCaster.init();
+		Progression.init();
+		LOGGER.info("Hollow Moon is rising with {} techniques", JutsuRegistry.all().size());
 	}
 }

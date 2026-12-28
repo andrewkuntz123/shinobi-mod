@@ -1,7 +1,6 @@
 package dev.hollowmoon.client.fx;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
-import dev.hollowmoon.client.fx.effect.*;
 import java.util.List;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -35,18 +34,14 @@ public final class FxPreviewCommand {
 		Vec3 feet = client.player.position();
 		Vec3 eye = client.player.getEyePosition();
 		long seed = System.nanoTime();
-		FxEffect effect = switch (name) {
-			case "moonfall" -> new Moonfall(feet.add(flat.scale(16)), seed);
-			case "thornbolt" -> new Thornbolt(eye.add(flat.scale(1.5)), eye.add(flat.scale(16)), seed);
-			case "cinder_bloom" -> new CinderBloom(feet.add(flat.scale(12)), seed);
-			case "crescent_gale" -> new CrescentGale(eye.add(flat.scale(2)), flat, seed);
-			case "lantern_colossus" -> new LanternColossus(feet.add(flat.scale(20)), flat.scale(-1), seed);
-			default -> null;
+		boolean played = switch (name) {
+			case "moonfall" -> FxFactory.play(name, feet.add(flat.scale(16)), flat, seed);
+			case "thornbolt" -> FxFactory.play(name, eye.add(flat.scale(1.5)), eye.add(flat.scale(16)), seed);
+			case "cinder_bloom" -> FxFactory.play(name, feet.add(flat.scale(12)), flat, seed);
+			case "crescent_gale" -> FxFactory.play(name, eye.add(flat.scale(2)), flat, seed);
+			case "lantern_colossus" -> FxFactory.play(name, feet.add(flat.scale(20)), flat.scale(-1), seed);
+			default -> false;
 		};
-		if (effect == null) {
-			return 0;
-		}
-		FxEngine.play(effect);
-		return 1;
+		return played ? 1 : 0;
 	}
 }

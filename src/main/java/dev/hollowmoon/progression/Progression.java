@@ -1,0 +1,47 @@
+package dev.hollowmoon.progression;
+
+import dev.hollowmoon.chakra.ShinobiData;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.monster.Enemy;
+
+public final class Progression {
+	private static final int REGEN_INTERVAL = 5;
+
+	private Progression() {
+	}
+
+	public static void init() {
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % REGEN_INTERVAL == 0) {
+				server.getPlayerList().getPlayers().forEach(Progression::regenerate);
+			}
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof Enemy && source.getEntity() instanceof ServerPlayer player) {
+				award(player, 5 + Math.round(entity.getMaxHealth() / 4));
+			}
+		});
+	}
+
+	private static void regenerate(ServerPlayer player) {
+		ShinobiData data = ShinobiData.of(player);
+		if (player.isAlive() && data.chakra() < data.maxChakra()) {
+			float rate = player.isCrouching() && player.onGround() ? 3.5F : 1.1F;
+			data.withChakra(data.chakra() + rate).save(player);
+		}
+	}
+
+	public static void award(ServerPlayer player, int xp) {
+		ShinobiData before = ShinobiData.of(player);
+		ShinobiData after = before.withXp(before.xp() + xp);
+		if (after.rank() != before.rank()) {
+			after = after.withChakra(after.maxChakra());
+			player.sendSystemMessage(Component.literal("You have risen to the rank of " + after.rank().title + ".").withStyle(ChatFormatting.GOLD));
+		}
+		after.save(player);
+	}
+}

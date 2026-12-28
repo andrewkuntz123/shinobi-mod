@@ -4,6 +4,6 @@
 	"version": "1.0.0",
 	"name": "Hollow Moon Tests",
 	"environment": "*",
-	"entrypoints": { "fabric-client-gametest": ["dev.hollowmoon.test.EffectGalleryTest"] },
+	"entrypoints": { "fabric-client-gametest": ["dev.hollowmoon.test.TestSuite"] },
 	"depends": { "hollowmoon": "*" }
 }

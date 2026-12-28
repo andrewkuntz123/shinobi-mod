@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** A brand-new normal world must get its village automatically, on real terrain, with people in it. */
 public final class SurvivalWorldTest implements FabricClientGameTest {
@@ -30,7 +31,7 @@ public final class SurvivalWorldTest implements FabricClientGameTest {
 			System.out.println("[HM-TEST] world ready with village at " + at.toShortString() + " after " + (System.nanoTime() - start) / 1_000_000 + " ms");
 			context.waitTicks(60);
 			boolean lake = server.computeOnServer(s -> s.overworld().getBlockState(at).is(Blocks.WATER));
-			int people = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(Resident.class, AABB.ofSize(at.getCenter(), 160, 60, 160)).size());
+			int people = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(Resident.class, AABB.ofSize(Vec3.atCenterOf(at), 160, 60, 160)).size());
 			System.out.println("[HM-TEST] lake=" + lake + " residents=" + people);
 			context.takeScreenshot("natural_overview");
 			server.runCommand("tp @a " + (at.getX() + 0.5) + " " + (at.getY() + 12) + " " + (at.getZ() + 90) + " 180 6");

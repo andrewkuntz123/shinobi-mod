@@ -7,6 +7,7 @@ import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.mission.MissionLog;
 import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.progression.Progression;
+import dev.hollowmoon.world.WorldSetup;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -29,6 +30,7 @@ public final class HollowMoon implements ModInitializer {
 		JutsuRegistry.init();
 		JutsuCaster.init();
 		Progression.init();
+		WorldSetup.init();
 		LOGGER.info("Hollow Moon is rising with {} techniques", JutsuRegistry.all().size());
 	}
 }

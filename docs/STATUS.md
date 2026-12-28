@@ -11,7 +11,7 @@ States: Planned, In development, Implemented, Tested, Complete.
 | Bloodlines | In development (joining and Ironblood tested; the other three powers coded, only their visuals checked) |
 | Ranks and missions | Tested (ranks, 7 missions; scouting goal coded but untested) |
 | UI | In development (HUD and Shinobi Scroll in-game; menu clicks untested) |
-| Village and world | Planned |
+| Village and world | In development (Tsukikage builds and was inspected in a flat world; natural terrain and automatic placement untested) |
 | NPCs and bosses | Planned |
 | Release | Planned |
 
@@ -20,3 +20,4 @@ States: Planned, In development, Implemented, Tested, Complete.
 - 2026-12-28: Custom chakra shader, effects engine and screen shake. Five techniques play in Minecraft 26.4.1 through /hmfx, captured by an automated in-game test. They have no damage or chakra cost yet.
 - 2026-12-28: Server-side chakra, techniques, ranks, dash, keybinds and HUD. 14 in-game combat checks pass. Multiplayer with two players is untested.
 - 2026-12-28: Four clans with bloodline powers, seven missions and the Shinobi Scroll menu. 12 in-game checks pass.
+- 2026-12-28: Tsukikage, a 140-block-wide village, built in 28 ticks in-game. Placed automatically only in new worlds, or with /tsukikage build.

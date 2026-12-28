@@ -11,9 +11,9 @@ States: Planned, In development, Implemented, Tested, Complete.
 | Bloodlines | In development (joining and Ironblood tested; the other three powers coded, only their visuals checked) |
 | Ranks and missions | Tested (ranks, 7 missions; scouting goal coded but untested) |
 | UI | In development (HUD and Shinobi Scroll in-game; menu clicks untested) |
-| Village and world | In development (Tsukikage builds and was inspected in a flat world; natural terrain and automatic placement untested) |
+| Village and world | In development (Tsukikage builds and was inspected in a flat world; automatic placement on natural terrain tested on three seeds) |
 | NPCs and bosses | In development (9 residents, rogues and the Glass Stag tested; two more bosses planned) |
-| Release | Planned |
+| Release | Planned (interim README written) |
 
 ## Log
 - 2026-12-28: Chose Fabric for Minecraft 26.4.1. Created the project and design docs.

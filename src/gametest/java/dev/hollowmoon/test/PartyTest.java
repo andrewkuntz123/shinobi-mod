@@ -1,0 +1,143 @@
+package dev.hollowmoon.test;
+
+import static dev.hollowmoon.test.TestKit.check;
+
+import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.client.fx.FxEngine;
+import dev.hollowmoon.client.input.ShinobiInput;
+import dev.hollowmoon.jutsu.JutsuRegistry;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * Two real clients in one world. Started twice by tools/test_release.sh: "Aoi" hosts and attacks, "Ren" joins and defends.
+ * The host listens on this computer only.
+ */
+public final class PartyTest implements FabricClientGameTest {
+	private static final int PATIENCE = 2400;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		String port = System.getenv("HM_PARTY");
+		if (port == null) {
+			return;
+		}
+		if ("Aoi".equals(System.getenv("HM_NAME"))) {
+			host(context, Integer.parseInt(port));
+		} else {
+			join(context, Integer.parseInt(port));
+		}
+	}
+
+	private static void host(ClientGameTestContext context, int port) {
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("tp @a 0.5 -60 0.5 0 0");
+			server.runOnServer(s -> {
+				s.setUsesAuthentication(false);
+				try {
+					s.getConnection().startTcpServerListener(InetAddress.getLoopbackAddress(), port);
+				} catch (IOException e) {
+					throw new AssertionError("Failed: could not open the world on port " + port, e);
+				}
+			});
+			context.waitFor(c -> c.getConnection().getOnlinePlayers().size() == 2, PATIENCE);
+			context.waitTicks(40);
+			server.runCommand("gamemode creative Aoi");
+			server.runCommand("gamemode survival Ren");
+			server.runCommand("gamerule natural_health_regeneration false");
+			server.runCommand("tp Ren 0.5 -60 8.5 180 0");
+			context.waitFor(c -> other(c) != null && Math.abs(other(c).getZ() - 8.5) < 0.6, PATIENCE);
+			attack(context, server);
+		}
+	}
+
+	private static void join(ClientGameTestContext context, int port) {
+		for (int tries = 0; !open(port); tries++) {
+			if (tries > PATIENCE / 20) {
+				throw new AssertionError("Failed: the host never opened its world");
+			}
+			context.waitTicks(20);
+		}
+		String address = "127.0.0.1:" + port;
+		context.runOnClient(c -> ConnectScreen.startConnecting(new TitleScreen(), c, ServerAddress.parseString(address), new ServerData("test", address, ServerData.Type.OTHER), false, null));
+		context.waitFor(c -> c.player != null && c.gui.screen() == null, PATIENCE);
+		context.waitFor(c -> other(c) != null && Math.abs(c.player.getZ() - 8.5) < 0.6, PATIENCE);
+		defend(context);
+	}
+
+	private static boolean open(int port) {
+		try (Socket socket = new Socket()) {
+			socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 300);
+			return true;
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	private static void attack(ClientGameTestContext context, TestServerContext server) {
+		context.waitTicks(60);
+		cast(context, "crescent_gale");
+		context.waitTicks(10);
+		context.takeScreenshot("party_attacker");
+		check(context.computeOnClient(c -> ShinobiData.of(c.player).masteryOf("crescent_gale")) == 1, "attacker's technique was accepted by the server");
+		server.waitFor(s -> s.getPlayerList().getPlayerByName("Ren").getHealth() < 20, PATIENCE);
+		context.waitTicks(60);
+		server.runCommand("effect give Ren instant_health 1 4");
+		server.runCommand("tp Ren 0.5 -60 8.5 180 0");
+		await(context, c -> other(c) != null && other(c).isCrouching(), "attacker sees the defender crouch");
+		context.waitTicks(20);
+		cast(context, "thornbolt");
+		await(context, c -> c.getConnection().getOnlinePlayers().size() == 1, "defender finished and left");
+		check(context.computeOnClient(c -> ShinobiData.of(c.player).clan().name()).equals("NONE"), "the defender's clan did not leak to the attacker");
+	}
+
+	private static void defend(ClientGameTestContext context) {
+		int before = context.computeOnClient(c -> FxEngine.activeCount());
+		await(context, c -> FxEngine.activeCount() > before, "defender sees the attacker's effect");
+		context.takeScreenshot("party_defender");
+		await(context, c -> c.player.getHealth() < 20, "defender is hurt by another player");
+		await(context, c -> c.player.getHealth() == 20, "defender healed");
+		context.getInput().holdKey(ShinobiInput.GUARD);
+		context.waitTicks(20);
+		float chakra = context.computeOnClient(c -> ShinobiData.of(c.player).chakra());
+		context.getInput().holdKey(options -> options.keyShift);
+		await(context, c -> ShinobiData.of(c.player).chakra() < chakra - 15, "defender's guard absorbs the bolt");
+		check(context.computeOnClient(c -> c.player.getHealth()) == 20, "guarded player takes no damage from another player");
+		context.getInput().releaseKey(options -> options.keyShift);
+		context.getInput().releaseKey(ShinobiInput.GUARD);
+		context.runOnClient(c -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.hollowmoon.network.Payloads.Choose("clan", "HOSHIKAWA")));
+		await(context, c -> ShinobiData.of(c.player).clan().name().equals("HOSHIKAWA"), "defender joins a clan through the server");
+		context.runOnClient(c -> c.getConnection().getConnection().disconnect(net.minecraft.network.chat.Component.literal("done")));
+		context.waitTicks(40);
+		context.setScreen(TitleScreen::new);
+		context.waitTicks(5);
+	}
+
+	private static void await(ClientGameTestContext context, Predicate<Minecraft> what, String name) {
+		context.waitFor(what, PATIENCE);
+		check(true, name);
+	}
+
+	private static void cast(ClientGameTestContext context, String id) {
+		context.runOnClient(c -> ShinobiInput.select(JutsuRegistry.get(id)));
+		context.getInput().pressKey(ShinobiInput.CAST);
+	}
+
+	private static Player other(Minecraft client) {
+		return client.level.players().stream().filter(player -> player != client.player).findFirst().orElse(null);
+	}
+}

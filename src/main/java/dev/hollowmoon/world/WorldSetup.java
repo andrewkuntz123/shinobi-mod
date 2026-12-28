@@ -3,15 +3,20 @@ package dev.hollowmoon.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.hollowmoon.HollowMoon;
+import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.clan.Clan;
 import java.util.Optional;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -44,6 +49,7 @@ public final class WorldSetup {
 				place(level, findSite(level));
 			}
 		});
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> welcome(handler.player));
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("tsukikage")
 			.then(Commands.literal("build").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(context -> {
 				BlockPos at = BlockPos.containing(context.getSource().getPosition()).below();
@@ -56,6 +62,18 @@ public final class WorldSetup {
 				context.getSource().sendSuccess(() -> Component.literal(at == null ? "This world has no village yet." : "Tsukikage lies at " + at.toShortString()), false);
 				return at == null ? 0 : 1;
 			}))));
+	}
+
+	/** Points newcomers at the village until they have picked a clan. */
+	private static void welcome(ServerPlayer player) {
+		BlockPos at = village(player.level().getServer().overworld());
+		if (ShinobiData.of(player).clan() != Clan.NONE) {
+			return;
+		}
+		player.sendSystemMessage(Component.literal("Press J to open the Shinobi Scroll and choose a clan.").withStyle(ChatFormatting.AQUA));
+		if (at != null) {
+			player.sendSystemMessage(Component.literal("Tsukikage lies at " + at.getX() + ", " + at.getZ() + ". Its gate faces south.").withStyle(ChatFormatting.GRAY));
+		}
 	}
 
 	public static BlockPos village(ServerLevel level) {

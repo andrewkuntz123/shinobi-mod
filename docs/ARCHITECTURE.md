@@ -21,9 +21,9 @@ but is not used: rendering and animation are in-house, keeping one dependency.
 - The server owns chakra, cooldowns, damage and progression. Clients send intent only.
 - The server broadcasts effect events; clients build all visuals locally.
 - A technique is one registered definition plus a server behaviour and a client effect.
-- Effects are pooled, distance-culled and capped by a quality setting.
+- Effects are distance-culled and capped by a quality setting.
 
 ## Packages
 Main: `chakra`, `jutsu`, `combat`, `clan`, `progression`, `mission`, `entity`,
-`world`, `item`, `network`, `config`.
-Client: `fx`, `render`, `ui`, `input`, `audio`.
+`world`, `item`, `network`.
+Client: `fx` (effects and their sounds), `render`, `ui`, `input`, `config`.

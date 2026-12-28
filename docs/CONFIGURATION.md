@@ -1,0 +1,32 @@
+# Configuration
+
+## In the game
+
+Press **J** and open **Settings**. Changes apply at once and are saved.
+
+| Preset | Effect distance | Effects at once | Screen shake |
+|---|---|---|---|
+| Performance | 64 blocks | 24 | 50% |
+| Balanced (default) | 160 blocks | 96 | 100% |
+| Cinematic | 256 blocks | 256 | 125% |
+
+## The file
+
+`config/hollowmoon-visuals.json` in the profile folder. Edit it while the game is closed. Values outside the range are corrected, and a file that cannot be read is replaced with the defaults.
+
+| Setting | Default | Range | Effect |
+|---|---|---|---|
+| `effectDistance` | 160 | 32 to 256 | How far away techniques are drawn, in blocks |
+| `maxEffects` | 96 | 8 to 256 | Most effects drawn at once |
+| `screenShake` | 1.0 | 0 to 2 | Shake strength; 0 turns it off |
+| `showHud` | true | true or false | Shows the chakra panel |
+
+These settings are for each player's own game. There are no server settings yet.
+
+## Commands
+
+| Command | Who | Effect |
+|---|---|---|
+| `/tsukikage where` | Everyone | Shows where the village is |
+| `/tsukikage build` | Operators | Builds the village where you stand. It replaces about 70 blocks in every direction and cannot be undone |
+| `/hmfx <name>` | Everyone, only on their own screen | Plays an effect without casting it |

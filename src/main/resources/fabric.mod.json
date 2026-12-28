@@ -6,6 +6,7 @@
 	"description": "An original shinobi adventure: chakra combat, spectacular jutsu, bloodline clans and a hidden village beneath a broken moon.",
 	"authors": ["andrewkuntz123"],
 	"license": "All-Rights-Reserved",
+	"icon": "assets/hollowmoon/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": ["dev.hollowmoon.HollowMoon"],

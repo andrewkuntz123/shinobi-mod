@@ -1,25 +1,41 @@
 # Status
 
-States: Planned, In development, Implemented, Tested, Complete.
+Version 0.9.0, checked 2026-12-28 on one PC (Windows 11, RTX 4080, 32 threads).
 
-| System | State |
-|---|---|
-| Project setup | Tested |
-| Effects engine and shaders | Tested (5 techniques; Thornbolt core still too bright) |
-| Chakra and techniques | Tested (5 techniques with cost, cooldown and rank locks) |
-| Combat | In development (technique damage and dash tested; combos, guard, weapons planned) |
-| Bloodlines | In development (joining and Ironblood tested; the other three powers coded, only their visuals checked) |
-| Ranks and missions | Tested (ranks, 7 missions; scouting goal coded but untested) |
-| UI | In development (HUD and Shinobi Scroll in-game; menu clicks untested) |
-| Village and world | In development (Tsukikage builds and was inspected in a flat world; automatic placement on natural terrain tested on three seeds) |
-| NPCs and bosses | In development (9 residents, rogues and the Glass Stag tested; two more bosses planned) |
-| Release | Planned (interim README written) |
+## What was tested
 
-## Log
-- 2026-12-28: Chose Fabric for Minecraft 26.4.1. Created the project and design docs.
-- 2026-12-28: Custom chakra shader, effects engine and screen shake. Five techniques play in Minecraft 26.4.1 through /hmfx, captured by an automated in-game test. They have no damage or chakra cost yet.
-- 2026-12-28: Server-side chakra, techniques, ranks, dash, keybinds and HUD. 14 in-game combat checks pass. Multiplayer with two players is untested.
-- 2026-12-28: Four clans with bloodline powers, seven missions and the Shinobi Scroll menu. 12 in-game checks pass.
-- 2026-12-28: Tsukikage, a 140-block-wide village, built in 28 ticks in-game. Placed automatically only in new worlds, or with /tsukikage build.
-- 2026-12-28: Residents with dialogue and services, Ashen Hand rogues, the Glass Stag boss and night encounters. 5 in-game checks pass; the random night encounters are untested.
-- 2026-12-28: Gate road rebuilt after a random world left it blocked by a cliff. Now checked on three fixed seeds, run side by side with `tools/test.sh`. Graphics settings file added (`config/hollowmoon-visuals.json`); only loading and defaults have been exercised.
+All tests play the real game. 14 test runs with 116 checks pass on the 0.9.0 code.
+
+| Area | Test | What it covers |
+|---|---|---|
+| Techniques, chakra, dash, rank locks | `CombatTest`, `TechniqueTest` | Damage, costs, cooldowns, refusals and sound cues |
+| Guard, Afterimage, combos | `DuelTest` | Blocking, perfect guard, guard break and launch |
+| Bosses | `BossTest`, `PeopleTest` | Attacks land, rewards, and the rank lock on Regent Null |
+| Tools, loot, menu, settings | `ToolsTest` | Recipes, thrown tools, blade finisher, drops, and real mouse clicks |
+| Clans and missions | `ProgressTest`, `WildsTest` | Joining, all four bloodlines, element bonus, and slaying and scouting missions |
+| Night encounters | `WildsTest` | Rogues, Stag and Bell at the right rank and weather, and none by day |
+| Village and residents | `VillageTest`, `PeopleTest`, `SurvivalWorldTest` | Building, dialogue, services, and placement in three natural worlds |
+| Saving | `SaveTest` | Clan, renown, mastery, mission, village and residents after a reload |
+| Effects | `EffectGalleryTest` | Pictures of the techniques, checked by eye |
+| Finished JAR | `tools/test_release.sh` | `CombatTest`, and two players fighting in one hosted world |
+
+## Performance
+
+`tools/measure_performance.sh`, 1920x1080, no frame limit, looking across the village at 18 residents:
+
+| Scene | Average | Slowest 1% of frames |
+|---|---|---|
+| No effects | 2,658 fps | 0.8 ms |
+| One technique at a time | 2,296 fps | 1.0 ms |
+| 10 large techniques at once | 1,510 fps | 1.4 ms |
+| 40 large techniques at once | 700 fps | 2.6 ms |
+
+The world took about 1.6 ms of each 50 ms server tick. This is a fast PC, so read these as the relative cost of effects, not as what other computers will reach.
+
+## Crash while loading
+
+The game crashed once while loading during these tests (Windows error 0xC0000005). `tools/test_startup.sh` then started it 24 times: 12 of 12 loaded with Hollow Moon, and 11 of 12 without it. The same crash happened without the mod, so it does not come from Hollow Moon. The cause is not known.
+
+## Not tested
+
+See [Known limitations](../README.md#known-limitations).

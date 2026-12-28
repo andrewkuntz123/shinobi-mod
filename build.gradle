@@ -23,7 +23,6 @@ fabricApi {
 		modId = "hollowmoon-test"
 		enableGameTests = false
 		enableClientGameTests = true
-		eula = true
 	}
 }
 
@@ -39,6 +38,56 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// --- Checks against the finished JAR, outside the development setup (tools/test_release.sh) ---
+configurations {
+	releaseMods
+	releaseTestMods
+}
+
+dependencies {
+	releaseMods("net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}") { transitive = false }
+	releaseTestMods(fabricApi.module("fabric-client-gametest-api-v1", project.fabric_api_version)) { transitive = false }
+}
+
+tasks.register("gametestJar", Jar) {
+	archiveClassifier = "tests"
+	destinationDirectory = layout.buildDirectory.dir("test-libs")
+	from sourceSets.gametest.output
+}
+
+tasks.register("releaseClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	if (providers.environmentVariable("HM_BARE").present) {
+		mods.from(configurations.releaseMods)
+	} else {
+		mods.from(tasks.named("jar"), tasks.named("gametestJar"), configurations.releaseMods, configurations.releaseTestMods)
+	}
+	runDir = layout.buildDirectory.dir("run/release-" + (lane ?: "client"))
+	programArgs.addAll("--username", providers.environmentVariable("HM_NAME").getOrElse("Player0"))
+	if (!providers.environmentVariable("HM_PERF").present) {
+		jvmArgs.add("-Dfabric.client.gametest")
+	}
+	if (providers.environmentVariable("HM_PARTY").present) {
+		jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
+	}
+	def world = providers.environmentVariable("HM_WORLD").getOrElse("")
+	if (world) {
+		programArgs.addAll("--quickPlaySingleplayer", world)
+	}
+	// Gradle empties the run folder before each run, so a prepared profile has to be copied in afterwards.
+	def profile = providers.environmentVariable("HM_PROFILE").getOrElse("")
+	if (profile) {
+		def from = layout.projectDirectory.dir(profile).asFile
+		def into = runDir.get().asFile
+		doFirst {
+			from.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+				def target = new File(into, from.toPath().relativize(file.toPath()).toString())
+				target.parentFile.mkdirs()
+				java.nio.file.Files.copy(file.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+			}
+		}
+	}
 }
 
 processResources {

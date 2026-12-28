@@ -97,7 +97,8 @@ public final class Tsukikage {
 			}
 			mason.set(x, top, z, ground(r, dx, dz, ledge));
 			if (r < LAKE) {
-				int depth = (int) Math.round(6 * Math.sqrt(1 - r * r / (LAKE * LAKE)));
+				// Flat worlds are thin: keep the lakebed inside the world, or swimmers fall out of it.
+				int depth = Math.min((int) Math.round(6 * Math.sqrt(1 - r * r / (LAKE * LAKE))), top - level.getMinY());
 				for (int d = 0; d <= depth; d++) {
 					mason.set(x, top - d, z, d == depth ? r < 5 ? Blocks.SEA_LANTERN : Blocks.CALCITE : Blocks.WATER);
 				}

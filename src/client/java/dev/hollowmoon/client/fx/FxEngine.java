@@ -39,6 +39,11 @@ public final class FxEngine {
 		ACTIVE.add(new Active(effect));
 	}
 
+	/** How many effects are playing right now. */
+	public static int activeCount() {
+		return ACTIVE.size();
+	}
+
 	private static void tick(Minecraft client) {
 		if (client.level != lastLevel) {
 			lastLevel = client.level;

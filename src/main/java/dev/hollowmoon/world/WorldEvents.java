@@ -23,30 +23,42 @@ public final class WorldEvents {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			ServerLevel level = server.overworld();
-			if (server.getTickCount() % CHECK_EVERY == 0 && level.isDarkOutside() && level.getDifficulty() != Difficulty.PEACEFUL) {
-				level.players().stream().filter(player -> player.isAlive() && !player.isCreative() && !player.isSpectator()).forEach(player -> roll(level, player));
+			if (server.getTickCount() % CHECK_EVERY == 0) {
+				patrol(server.overworld());
 			}
 		});
 	}
 
-	private static void roll(ServerLevel level, ServerPlayer player) {
+	/** One nightly check of every player who can be found. Returns how many were. */
+	public static int patrol(ServerLevel level) {
+		if (!level.isDarkOutside() || level.getDifficulty() == Difficulty.PEACEFUL) {
+			return 0;
+		}
+		return (int) level.players().stream().filter(player -> player.isAlive() && !player.isCreative() && !player.isSpectator())
+			.filter(player -> encounter(level, player, level.getRandom().nextFloat())).count();
+	}
+
+	/** Decides what finds this player tonight. Luck runs from 0 to 1, and lower means rarer. True if something came. */
+	public static boolean encounter(ServerLevel level, ServerPlayer player, float luck) {
 		BlockPos village = WorldSetup.village(level);
 		if (village != null && Math.hypot(player.getX() - village.getX(), player.getZ() - village.getZ()) < Tsukikage.RADIUS + 20) {
-			return;
+			return false;
 		}
 		Rank rank = ShinobiData.of(player).rank();
-		float luck = level.getRandom().nextFloat();
 		if (rank.atLeast(Rank.BLADE) && luck < 0.05F) {
 			boolean rain = level.isRaining();
 			spawn(level, player, rain ? ModEntities.DROWNED_BELL : ModEntities.GLASS_STAG, 26);
 			player.sendSystemMessage(Component.literal(rain ? "Under the rain, a bell is tolling." : "Glass rings somewhere in the dark.").withStyle(ChatFormatting.AQUA));
-		} else if (rank.atLeast(Rank.LANTERN) && luck < 0.3F) {
+			return true;
+		}
+		if (rank.atLeast(Rank.LANTERN) && luck < 0.3F) {
 			for (int i = 0; i < 1 + rank.ordinal(); i++) {
 				spawn(level, player, ModEntities.ASHEN_ROGUE, 18);
 			}
 			player.sendSystemMessage(Component.literal("Ash on the wind. You are being followed.").withStyle(ChatFormatting.RED));
+			return true;
 		}
+		return false;
 	}
 
 	private static void spawn(ServerLevel level, ServerPlayer near, EntityType<?> type, int distance) {

@@ -1,0 +1,34 @@
+# Development
+
+You need Java 25. The Gradle wrapper downloads everything else.
+
+| Task | Windows | macOS or Linux |
+|---|---|---|
+| Play from source | `.\gradlew.bat runClient` | `./gradlew runClient` |
+| Build the JAR into `build/libs/` | `.\gradlew.bat build` | `./gradlew build` |
+
+## Code
+
+| Path | Contents |
+|---|---|
+| `src/main` | Game rules, world and networking (server and client) |
+| `src/client` | Effects, shaders, models, HUD and menus |
+| `src/gametest` | Automated tests that play the real game |
+| `tools` | Test runners and the scripts that paint the textures (Python, no packages) |
+
+The server decides everything. A client only says what the player wants to do, and draws the effects the server announces.
+
+**To add a technique:** register it in `JutsuRegistry` with its cost, cooldown, rank and behaviour. Then add its effect in `client/fx/effect`, a line in `FxFactory`, a sound in `FxSound`, and its name in `en_us.json`.
+
+## Tests
+
+Run these from Git Bash or another Bash shell. They open real game windows, so expect several at once.
+
+| Command | What it checks |
+|---|---|
+| `tools/test.sh CombatTest BossTest ...` | The named tests, each in its own game. `HM_JOBS` sets how many run at once |
+| `tools/test_release.sh` | The finished JAR outside the development setup: two players in one world, and the combat test |
+| `tools/measure_performance.sh` | Frame and server times in the village. Run `SaveTest` first |
+| `tools/test_startup.sh` | Starts the game repeatedly with and without the mod and counts crashes |
+
+`SurvivalWorldTest:1001` runs that test with world seed 1001. Logs go to `build/lanes/`, screenshots to `build/run/<lane>/screenshots/`.

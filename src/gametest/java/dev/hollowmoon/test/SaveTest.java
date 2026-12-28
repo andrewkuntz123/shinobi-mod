@@ -46,6 +46,19 @@ public final class SaveTest implements FabricClientGameTest {
 			context.waitTicks(100);
 			before = server.computeOnServer(SaveTest::snapshot);
 			check(before.people.size() == 18, "18 residents before saving");
+			check(server.computeOnServer(s -> {
+				BlockPos center = WorldSetup.village(s.overworld());
+				for (BlockPos at : BlockPos.betweenClosed(center.offset(-14, 0, -14), center.offset(14, 0, 14))) {
+					boolean floor = false;
+					for (int y = s.overworld().getMinY(); y <= center.getY(); y++) {
+						floor |= s.overworld().getBlockState(at.atY(y)).isSolid();
+					}
+					if (!floor) {
+						return false;
+					}
+				}
+				return true;
+			}), "the lake has a floor everywhere, even in a thin flat world");
 		}
 		try (TestSingleplayerContext world = save.open()) {
 			TestServerContext server = world.getServer();

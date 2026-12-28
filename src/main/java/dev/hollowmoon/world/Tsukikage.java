@@ -5,6 +5,7 @@ import dev.hollowmoon.world.Mason.Style;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -67,6 +68,7 @@ public final class Tsukikage {
 		BuildQueue.add(this::provingGrounds);
 		BuildQueue.add(this::undercroft);
 		BuildQueue.add(this::gate);
+		BuildQueue.add(this::approach);
 		homes();
 		BuildQueue.add(this::greenery);
 		BuildQueue.add(() -> {
@@ -300,6 +302,70 @@ public final class Tsukikage {
 		mason.box(cx - 6, y + 10, z, cx + 6, y + 10, z, Blocks.CRIMSON_STEM);
 		mason.box(cx - 8, y + 13, z - 1, cx + 8, y + 13, z + 1, Blocks.DARK_PRISMARINE);
 		mason.box(cx - 9, y + 14, z, cx + 9, y + 14, z, Blocks.DARK_PRISMARINE_SLAB);
+	}
+
+	/** Stairway from the gate that follows the land, up or down, until it meets ground that can be walked on. */
+	private void approach() {
+		int y = cy + 8;
+		for (int d = RADIUS - 1; d < RADIUS + 120; d++) {
+			int z = cz + d;
+			if (d > RADIUS && opensOnto(y, z)) {
+				return;
+			}
+			int change = d <= RADIUS ? 0 : Integer.compare(ground(cx, z), y);
+			int step = change > 0 ? y + 1 : y;
+			for (int w = -4; w <= 4; w++) {
+				int x = cx + w;
+				boolean rail = Math.abs(w) == 4;
+				int land = ground(x, z);
+				for (int h = Math.max(step + 7, Math.min(land + 9, step + 60)); h > step; h--) {
+					mason.set(x, h, z, Blocks.AIR);
+				}
+				int floor = this.level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+				for (int h = step - 1; h > Math.max(floor, step - 60); h--) {
+					mason.set(x, h, z, Blocks.DEEPSLATE_BRICKS);
+				}
+				if (rail || change == 0) {
+					mason.set(x, step, z, rail ? Blocks.POLISHED_DEEPSLATE : Blocks.STONE_BRICKS);
+				} else {
+					mason.set(x, step, z, Blocks.STONE_BRICK_STAIRS.defaultBlockState()
+						.setValue(StairBlock.FACING, change < 0 ? Direction.NORTH : Direction.SOUTH));
+				}
+			}
+			if (d % 7 == 0) {
+				mason.lampPost(cx - 4, step + 1, z);
+				mason.lampPost(cx + 4, step + 1, z);
+			}
+			y += change;
+		}
+		HollowMoon.LOGGER.warn("The gate road ran out before it reached open ground");
+	}
+
+	/** True when someone leaving the road at this height can keep walking: dry, clear, and no step higher than one block. */
+	private boolean opensOnto(int y, int z) {
+		for (int ahead = 0; ahead < 8; ahead++) {
+			int next = ground(cx, z + ahead);
+			BlockPos top = new BlockPos(cx, next, z + ahead);
+			if (Math.abs(next - y) > 1 || !level.getFluidState(top).isEmpty() || blocks(top.above()) || blocks(top.above(2))) {
+				return false;
+			}
+			y = next;
+		}
+		return true;
+	}
+
+	private boolean blocks(BlockPos pos) {
+		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+	}
+
+	/** Highest land or water surface, looking through trees and plants. */
+	private int ground(int x, int z) {
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+		while (at.getY() > level.getMinY() && level.getFluidState(at).isEmpty()
+			&& (!blocks(at) || level.getBlockState(at).is(BlockTags.LOGS) || level.getBlockState(at).is(BlockTags.LEAVES))) {
+			at.move(Direction.DOWN);
+		}
+		return at.getY();
 	}
 
 	private void homes() {

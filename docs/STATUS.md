@@ -22,3 +22,4 @@ States: Planned, In development, Implemented, Tested, Complete.
 - 2026-12-28: Four clans with bloodline powers, seven missions and the Shinobi Scroll menu. 12 in-game checks pass.
 - 2026-12-28: Tsukikage, a 140-block-wide village, built in 28 ticks in-game. Placed automatically only in new worlds, or with /tsukikage build.
 - 2026-12-28: Residents with dialogue and services, Ashen Hand rogues, the Glass Stag boss and night encounters. 5 in-game checks pass; the random night encounters are untested.
+- 2026-12-28: Gate road rebuilt after a random world left it blocked by a cliff. Now checked on three fixed seeds, run side by side with `tools/test.sh`. Graphics settings file added (`config/hollowmoon-visuals.json`); only loading and defaults have been exercised.

@@ -27,6 +27,14 @@ fabricApi {
 	}
 }
 
+// Each test lane gets its own run folder, so several games can be tested side by side (tools/test.sh).
+def lane = providers.environmentVariable("HM_LANE").getOrElse("")
+if (lane) {
+	loom.runs.named("clientGameTest") {
+		runDir = "build/run/lane-" + lane
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"

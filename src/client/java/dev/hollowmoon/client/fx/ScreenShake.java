@@ -1,11 +1,11 @@
 package dev.hollowmoon.client.fx;
 
+import dev.hollowmoon.client.config.VisualConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 /** Distance-scaled camera trauma. Squared on use so small hits stay subtle. */
 public final class ScreenShake {
-	public static double intensity = 1.0;
 	private static double trauma;
 
 	private ScreenShake() {
@@ -23,6 +23,6 @@ public final class ScreenShake {
 
 	public static float angle(double time, int axis) {
 		double wave = Math.sin(time * 47 + axis * 1.9) * 0.6 + Math.sin(time * 83 + axis * 4.1) * 0.4;
-		return (float) (trauma * trauma * wave * 3.5 * intensity);
+		return (float) (trauma * trauma * wave * 3.5 * VisualConfig.get().screenShake);
 	}
 }

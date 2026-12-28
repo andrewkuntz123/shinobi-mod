@@ -1,5 +1,6 @@
 package dev.hollowmoon.client;
 
+import dev.hollowmoon.client.config.VisualConfig;
 import dev.hollowmoon.client.fx.FxEngine;
 import dev.hollowmoon.client.fx.FxFactory;
 import dev.hollowmoon.client.fx.FxPreviewCommand;
@@ -15,6 +16,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 public final class HollowMoonClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		VisualConfig.load();
 		FxEngine.init();
 		FxPreviewCommand.init();
 		ShinobiInput.init();

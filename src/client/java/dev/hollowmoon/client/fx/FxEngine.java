@@ -1,5 +1,6 @@
 package dev.hollowmoon.client.fx;
 
+import dev.hollowmoon.client.config.VisualConfig;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -10,8 +11,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 
 public final class FxEngine {
-	private static final int MAX_EFFECTS = 96;
-	private static final double VIEW_RANGE = 160;
 	private static final List<Active> ACTIVE = new ArrayList<>();
 	private static final FxCanvas CANVAS = new FxCanvas();
 	private static Object lastLevel;
@@ -34,7 +33,7 @@ public final class FxEngine {
 	}
 
 	public static void play(FxEffect effect) {
-		if (ACTIVE.size() >= MAX_EFFECTS) {
+		if (ACTIVE.size() >= VisualConfig.get().maxEffects) {
 			ACTIVE.removeFirst();
 		}
 		ACTIVE.add(new Active(effect));
@@ -63,10 +62,11 @@ public final class FxEngine {
 		}
 		CameraRenderState camera = context.levelState().cameraRenderState;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		double range = VisualConfig.get().effectDistance;
 		CANVAS.begin(camera.pos, camera.orientation);
 		for (Active active : ACTIVE) {
 			Vec3 origin = active.effect.origin();
-			if (origin.distanceToSqr(camera.pos) < VIEW_RANGE * VIEW_RANGE) {
+			if (origin.distanceToSqr(camera.pos) < range * range) {
 				active.effect.draw(CANVAS, (active.ticks + partial) / 20.0);
 			}
 		}

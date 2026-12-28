@@ -1,6 +1,10 @@
 package dev.hollowmoon.jutsu;
 
 import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.clan.Bloodline;
+import dev.hollowmoon.clan.Clan;
+import dev.hollowmoon.mission.Mission;
+import dev.hollowmoon.mission.MissionLog;
 import dev.hollowmoon.network.Payloads;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,6 +27,16 @@ public final class JutsuCaster {
 	public static void init() {
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Cast.TYPE, (payload, context) -> tryCast(context.player(), payload.jutsu()));
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Dash.TYPE, (payload, context) -> dash(context.player(), payload.backward()));
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.Choose.TYPE, (payload, context) -> {
+			switch (payload.kind()) {
+				case "clan" -> Bloodline.join(context.player(), payload.id());
+				case "mission" -> MissionLog.accept(context.player(), payload.id());
+				case "abandon" -> MissionLog.abandon(context.player());
+				case "bloodline" -> awaken(context.player());
+				default -> {
+				}
+			}
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> READY_AT.remove(handler.player.getUUID()));
 	}
 
@@ -49,6 +63,24 @@ public final class JutsuCaster {
 		data.withChakra(data.chakra() - jutsu.cost()).practised(id).save(player);
 		cool(player, id, jutsu.cooldown());
 		jutsu.behavior().cast(new CastContext(player.level(), player, power));
+		MissionLog.advance(player, Mission.Goal.PRACTICE, 1);
+		return Result.CAST;
+	}
+
+	public static Result awaken(ServerPlayer player) {
+		ShinobiData data = ShinobiData.of(player);
+		if (data.clan() == Clan.NONE || !player.isAlive() || player.isSpectator()) {
+			return Result.UNABLE;
+		}
+		if (!ready(player, Bloodline.KEY)) {
+			return Result.COOLING_DOWN;
+		}
+		if (data.chakra() < Bloodline.COST) {
+			return Result.NO_CHAKRA;
+		}
+		data.withChakra(data.chakra() - Bloodline.COST).save(player);
+		cool(player, Bloodline.KEY, Bloodline.COOLDOWN);
+		Bloodline.awaken(new CastContext(player.level(), player, 1), data.clan(), data.rank().ordinal());
 		return Result.CAST;
 	}
 

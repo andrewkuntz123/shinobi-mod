@@ -39,6 +39,18 @@ public final class Payloads {
 		}
 	}
 
+	/** A choice made in the scroll menu: clan, mission, abandon or bloodline. */
+	public record Choose(String kind, String id) implements CustomPacketPayload {
+		public static final Type<Choose> TYPE = new Type<>(HollowMoon.id("choose"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Choose> CODEC = StreamCodec.composite(
+			ByteBufCodecs.stringUtf8(16), Choose::kind, ByteBufCodecs.stringUtf8(64), Choose::id, Choose::new);
+
+		@Override
+		public Type<Choose> type() {
+			return TYPE;
+		}
+	}
+
 	public record Effect(String effect, Vec3 origin, Vec3 aim, long seed) implements CustomPacketPayload {
 		public static final Type<Effect> TYPE = new Type<>(HollowMoon.id("effect"));
 		static final StreamCodec<RegistryFriendlyByteBuf, Effect> CODEC = StreamCodec.composite(
@@ -65,6 +77,7 @@ public final class Payloads {
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Dash.TYPE, Dash.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Effect.TYPE, Effect.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Cooldown.TYPE, Cooldown.CODEC);
 	}

@@ -1,0 +1,174 @@
+package dev.hollowmoon.client.ui;
+
+import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.clan.Clan;
+import dev.hollowmoon.client.input.ShinobiInput;
+import dev.hollowmoon.jutsu.Jutsu;
+import dev.hollowmoon.jutsu.JutsuRegistry;
+import dev.hollowmoon.mission.Mission;
+import dev.hollowmoon.mission.MissionLog;
+import dev.hollowmoon.network.Payloads;
+import dev.hollowmoon.progression.Rank;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+/** The Shinobi Scroll: path, techniques and missions on one unrolled sheet. */
+public final class ScrollScreen extends Screen {
+	public enum Tab { PATH, TECHNIQUES, MISSIONS }
+
+	private record Hit(int x, int y, int w, int h, Runnable action) {
+		boolean has(double mx, double my) {
+			return mx >= x && mx < x + w && my >= y && my < y + h;
+		}
+	}
+
+	private static final int W = 316;
+	private static final int H = 196;
+	private static final int MOON = 0xFFDCE4FF;
+	private static final int DIM = 0xFF7C84A8;
+	private static final int GOLD = 0xFFFFD27A;
+	private static final String[] GIFTS = {"", "Mistsense: reveal every heartbeat nearby", "Ironblood: skin hardens into plate",
+		"Starthread: pull yourself to what you see", "Nightbloom: vanish, stronger in the dark"};
+	private static final int[] CLAN_COLORS = {DIM, 0xFF3DD6C8, 0xFFE0A64B, 0xFFB285FF, 0xFF8FA2FF};
+	private final List<Hit> hits = new ArrayList<>();
+	private Tab tab;
+
+	public ScrollScreen(Tab tab) {
+		super(Component.literal("Shinobi Scroll"));
+		this.tab = tab;
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		for (Hit hit : List.copyOf(hits)) {
+			if (event.isLeftMouse() && hit.has(event.x(), event.y())) {
+				hit.action.run();
+				return true;
+			}
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		super.extractRenderState(g);
+		if (minecraft.player == null) {
+			return;
+		}
+		hits.clear();
+		int x = (width - W) / 2;
+		int y = (height - H) / 2;
+		g.fillGradient(x, y, x + W, y + H, 0xF00B0D20, 0xF0181438);
+		for (int side : new int[] {x - 5, x + W}) {
+			g.fillGradient(side, y - 5, side + 5, y + H + 5, 0xFF6A5230, 0xFF3A2A18);
+			g.fill(side, y - 5, side + 5, y - 3, GOLD);
+			g.fill(side, y + H + 3, side + 5, y + H + 5, GOLD);
+		}
+		ShinobiData data = ShinobiData.of(minecraft.player);
+		g.text(font, "Shinobi Scroll", x + 12, y + 10, MOON);
+		int tx = x + W - 12;
+		for (int i = Tab.values().length - 1; i >= 0; i--) {
+			Tab each = Tab.values()[i];
+			String name = each.name().charAt(0) + each.name().substring(1).toLowerCase(java.util.Locale.ROOT);
+			tx -= font.width(name);
+			g.text(font, name, tx, y + 10, each == tab ? GOLD : DIM);
+			if (each == tab) {
+				g.fill(tx, y + 20, tx + font.width(name), y + 21, GOLD);
+			}
+			hits.add(new Hit(tx - 3, y + 6, font.width(name) + 6, 16, () -> tab = each));
+			tx -= 12;
+		}
+		g.fill(x + 12, y + 25, x + W - 12, y + 26, 0x40DCE4FF);
+		switch (tab) {
+			case PATH -> path(g, data, x + 12, y + 34);
+			case TECHNIQUES -> techniques(g, data, x + 12, y + 34);
+			case MISSIONS -> missions(g, data, x + 12, y + 34);
+		}
+	}
+
+	private void path(GuiGraphicsExtractor g, ShinobiData data, int x, int y) {
+		int step = (W - 24 - 10) / 4;
+		g.fill(x + 5, y + 5, x + 5 + step * 4, y + 6, 0xFF2A2C54);
+		for (Rank rank : Rank.values()) {
+			int cx = x + step * rank.ordinal();
+			boolean reached = data.rank().atLeast(rank);
+			g.fill(cx, y, cx + 11, y + 11, reached ? GOLD : 0xFF2A2C54);
+			g.fill(cx + 2, y + 2, cx + 9, y + 9, rank == data.rank() ? 0xFFFFFFFF : 0xFF0B0D20);
+			int tx = Math.clamp(cx + 5 - font.width(rank.title) / 2, x, x + W - 24 - font.width(rank.title));
+			g.text(font, rank.title, tx, y + 15, reached ? MOON : DIM);
+		}
+		Rank next = data.rank() == Rank.ECLIPSE ? null : Rank.values()[data.rank().ordinal() + 1];
+		g.text(font, "Renown " + data.xp() + (next == null ? "" : " / " + next.xpNeeded), x, y + 32, MOON);
+		if (data.clan() != Clan.NONE) {
+			int c = CLAN_COLORS[data.clan().ordinal()];
+			g.text(font, "Clan " + data.clan().title, x, y + 52, c);
+			g.text(font, GIFTS[data.clan().ordinal()], x, y + 65, MOON);
+			g.text(font, "Press " + ShinobiInput.BLOODLINE.getTranslatedKeyMessage().getString() + " to awaken it.", x, y + 78, DIM);
+			return;
+		}
+		g.text(font, "Choose your bloodline. This is permanent.", x, y + 48, GOLD);
+		for (Clan clan : Clan.values()) {
+			if (clan != Clan.NONE) {
+				int row = y + 61 + (clan.ordinal() - 1) * 23;
+				button(g, x, row, W - 24, 20, CLAN_COLORS[clan.ordinal()], () -> send("clan", clan.name()));
+				g.text(font, clan.title, x + 8, row + 6, CLAN_COLORS[clan.ordinal()]);
+				g.text(font, GIFTS[clan.ordinal()], x + 66, row + 6, MOON);
+			}
+		}
+	}
+
+	private void techniques(GuiGraphicsExtractor g, ShinobiData data, int x, int y) {
+		for (Jutsu jutsu : JutsuRegistry.all()) {
+			boolean known = data.rank().atLeast(jutsu.rank());
+			int c = known ? jutsu.element().color : DIM;
+			button(g, x, y, W - 24, 27, c, known ? () -> ShinobiInput.select(jutsu) : null);
+			g.text(font, jutsu.title(), x + 8, y + 5, c);
+			String detail = known ? Math.round(jutsu.cost()) + " chakra, " + jutsu.cooldown() / 20.0 + "s" : "Unlocks at " + jutsu.rank().title;
+			g.text(font, detail, x + 8, y + 16, DIM);
+			String mastery = "Mastery " + Math.min(100, data.masteryOf(jutsu.id()));
+			g.text(font, mastery, x + W - 32 - font.width(mastery), y + 5, known ? MOON : DIM);
+			y += 31;
+		}
+	}
+
+	private void missions(GuiGraphicsExtractor g, ShinobiData data, int x, int y) {
+		MissionLog log = MissionLog.of(minecraft.player);
+		for (Mission mission : Mission.ALL) {
+			boolean active = mission.id().equals(log.active());
+			boolean open = log.active().isEmpty() && data.rank().atLeast(mission.grade().rank);
+			int c = active || open ? mission.grade().color : DIM;
+			button(g, x, y, W - 24, 19, c, active ? () -> send("abandon", "") : open ? () -> send("mission", mission.id()) : null);
+			if (active) {
+				g.fill(x + 2, y + 17, x + 2 + (W - 26) * log.progress() / mission.amount(), y + 19, c);
+			}
+			g.text(font, mission.title(), x + 8, y + 5, c);
+			String right = active ? log.progress() + " / " + mission.amount() + "  (abandon)" : mission.grade().title + "  +" + mission.grade().xp;
+			g.text(font, right, x + W - 32 - font.width(right), y + 5, active ? GOLD : DIM);
+			y += 22;
+		}
+	}
+
+	private void button(GuiGraphicsExtractor g, int x, int y, int w, int h, int accent, Runnable action) {
+		g.fill(x, y, x + w, y + h, 0x50000010);
+		g.fill(x, y, x + 2, y + h, accent);
+		if (action != null) {
+			hits.add(new Hit(x, y, w, h, action));
+		}
+	}
+
+	private static void send(String kind, String id) {
+		if (ClientPlayNetworking.canSend(Payloads.Choose.TYPE)) {
+			ClientPlayNetworking.send(new Payloads.Choose(kind, id));
+		}
+	}
+}

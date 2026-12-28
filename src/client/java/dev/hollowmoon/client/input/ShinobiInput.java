@@ -2,6 +2,7 @@ package dev.hollowmoon.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.hollowmoon.HollowMoon;
+import dev.hollowmoon.client.ui.ScrollScreen;
 import dev.hollowmoon.jutsu.Jutsu;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.network.Payloads;
@@ -20,6 +21,8 @@ public final class ShinobiInput {
 	public static final KeyMapping CAST = key("cast", InputConstants.KEY_R);
 	public static final KeyMapping NEXT = key("next", InputConstants.KEY_G);
 	public static final KeyMapping DASH = key("dash", InputConstants.KEY_LALT);
+	public static final KeyMapping BLOODLINE = key("bloodline", InputConstants.KEY_V);
+	public static final KeyMapping SCROLL = key("scroll", InputConstants.KEY_J);
 	private static final Map<String, int[]> COOLDOWNS = new HashMap<>();
 	private static int selected;
 
@@ -52,11 +55,23 @@ public final class ShinobiInput {
 				ClientPlayNetworking.send(new Payloads.Cast(selected().id()));
 			}
 		}
+		while (BLOODLINE.consumeClick()) {
+			if (ClientPlayNetworking.canSend(Payloads.Choose.TYPE)) {
+				ClientPlayNetworking.send(new Payloads.Choose("bloodline", ""));
+			}
+		}
+		while (SCROLL.consumeClick()) {
+			client.gui.setScreen(new ScrollScreen(ScrollScreen.Tab.PATH));
+		}
 		while (DASH.consumeClick()) {
 			if (ClientPlayNetworking.canSend(Payloads.Dash.TYPE)) {
 				ClientPlayNetworking.send(new Payloads.Dash(client.options.keyDown.isDown()));
 			}
 		}
+	}
+
+	public static void select(Jutsu jutsu) {
+		selected = Math.max(0, List.copyOf(JutsuRegistry.all()).indexOf(jutsu));
 	}
 
 	public static Jutsu selected() {

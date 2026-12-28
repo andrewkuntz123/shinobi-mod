@@ -10,6 +10,10 @@ public final class FxFactory {
 	}
 
 	public static boolean play(String name, Vec3 origin, Vec3 aim, long seed) {
+		if (name.startsWith("bloodline_")) {
+			FxEngine.play(new BloodlineAura(name.substring(10), origin, aim, seed));
+			return true;
+		}
 		FxEffect effect = switch (name) {
 			case "moonfall" -> new Moonfall(origin, seed);
 			case "thornbolt" -> new Thornbolt(origin, aim, seed);

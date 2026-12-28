@@ -8,9 +8,9 @@ States: Planned, In development, Implemented, Tested, Complete.
 | Effects engine and shaders | Tested (5 techniques; Thornbolt core still too bright) |
 | Chakra and techniques | Tested (5 techniques with cost, cooldown and rank locks) |
 | Combat | In development (technique damage and dash tested; combos, guard, weapons planned) |
-| Bloodlines | In development (element bonus coded, untested; no way to join a clan yet) |
-| Ranks and missions | In development (ranks tested; missions planned) |
-| UI | In development (chakra HUD in-game; menus planned) |
+| Bloodlines | In development (joining and Ironblood tested; the other three powers coded, only their visuals checked) |
+| Ranks and missions | Tested (ranks, 7 missions; scouting goal coded but untested) |
+| UI | In development (HUD and Shinobi Scroll in-game; menu clicks untested) |
 | Village and world | Planned |
 | NPCs and bosses | Planned |
 | Release | Planned |
@@ -19,3 +19,4 @@ States: Planned, In development, Implemented, Tested, Complete.
 - 2026-12-28: Chose Fabric for Minecraft 26.4.1. Created the project and design docs.
 - 2026-12-28: Custom chakra shader, effects engine and screen shake. Five techniques play in Minecraft 26.4.1 through /hmfx, captured by an automated in-game test. They have no damage or chakra cost yet.
 - 2026-12-28: Server-side chakra, techniques, ranks, dash, keybinds and HUD. 14 in-game combat checks pass. Multiplayer with two players is untested.
+- 2026-12-28: Four clans with bloodline powers, seven missions and the Shinobi Scroll menu. 12 in-game checks pass.

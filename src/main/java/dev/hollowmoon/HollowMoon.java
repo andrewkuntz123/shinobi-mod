@@ -4,6 +4,7 @@ import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.combat.ServerScheduler;
 import dev.hollowmoon.jutsu.JutsuCaster;
 import dev.hollowmoon.jutsu.JutsuRegistry;
+import dev.hollowmoon.mission.MissionLog;
 import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.progression.Progression;
 import net.fabricmc.api.ModInitializer;
@@ -22,6 +23,7 @@ public final class HollowMoon implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ShinobiData.init();
+		MissionLog.init();
 		Payloads.init();
 		ServerScheduler.init();
 		JutsuRegistry.init();

@@ -1,6 +1,8 @@
 package dev.hollowmoon.progression;
 
 import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.mission.Mission;
+import dev.hollowmoon.mission.MissionLog;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
@@ -22,6 +24,7 @@ public final class Progression {
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Enemy && source.getEntity() instanceof ServerPlayer player) {
+				MissionLog.advance(player, Mission.Goal.SLAY, 1);
 				award(player, 5 + Math.round(entity.getMaxHealth() / 4));
 			}
 		});

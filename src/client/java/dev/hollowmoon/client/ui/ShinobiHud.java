@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Compact corner panel: rank, chakra, and the row of techniques. */
+/** Compact top-left panel, clear of chat and hotbar: rank, chakra, and the row of techniques. */
 public final class ShinobiHud {
 	private static final int WIDTH = 132;
 	private static final int INK = 0xB8080A18;
@@ -34,7 +34,7 @@ public final class ShinobiHud {
 		Jutsu jutsu = ShinobiInput.selected();
 		Font font = client.font;
 		int x = 8;
-		int y = g.guiHeight() - 58;
+		int y = 8;
 		g.fillGradient(x, y, x + WIDTH, y + 50, INK, 0xD0141030);
 		g.fill(x, y, x + 2, y + 50, jutsu.element().color);
 

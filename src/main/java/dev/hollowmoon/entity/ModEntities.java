@@ -31,6 +31,7 @@ public final class ModEntities {
 	public static final EntityType<GlassStag> GLASS_STAG = register("glass_stag", EntityType.Builder.of(GlassStag::new, MobCategory.MONSTER).sized(1.9F, 3.4F).fireImmune().clientTrackingRange(10));
 	public static final EntityType<DrownedBell> DROWNED_BELL = register("drowned_bell", EntityType.Builder.of(DrownedBell::new, MobCategory.MONSTER).sized(2.8F, 4.3F).fireImmune().clientTrackingRange(10));
 	public static final EntityType<RegentNull> REGENT_NULL = register("regent_null", EntityType.Builder.of(RegentNull::new, MobCategory.MONSTER).sized(0.9F, 3.0F).fireImmune().clientTrackingRange(10));
+	public static final EntityType<ThrownTool> THROWN_TOOL = register("thrown_tool", EntityType.Builder.<ThrownTool>of(ThrownTool::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
 
 	private ModEntities() {
 	}

@@ -2,6 +2,7 @@ package dev.hollowmoon.client.ui;
 
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.clan.Clan;
+import dev.hollowmoon.client.config.VisualConfig;
 import dev.hollowmoon.client.input.ShinobiInput;
 import dev.hollowmoon.jutsu.Jutsu;
 import dev.hollowmoon.jutsu.JutsuRegistry;
@@ -19,7 +20,7 @@ import net.minecraft.network.chat.Component;
 
 /** The Shinobi Scroll: path, techniques and missions on one unrolled sheet. */
 public final class ScrollScreen extends Screen {
-	public enum Tab { PATH, TECHNIQUES, MISSIONS }
+	public enum Tab { PATH, TECHNIQUES, MISSIONS, SETTINGS }
 
 	private record Hit(int x, int y, int w, int h, Runnable action) {
 		boolean has(double mx, double my) {
@@ -93,6 +94,7 @@ public final class ScrollScreen extends Screen {
 			case PATH -> path(g, data, x + 12, y + 34);
 			case TECHNIQUES -> techniques(g, data, x + 12, y + 34);
 			case MISSIONS -> missions(g, data, x + 12, y + 34);
+			case SETTINGS -> settings(g, x + 12, y + 34);
 		}
 	}
 
@@ -155,6 +157,43 @@ public final class ScrollScreen extends Screen {
 			String right = active ? log.progress() + " / " + mission.amount() + "  (abandon)" : mission.grade().title + "  +" + mission.grade().xp;
 			g.text(font, right, x + W - 32 - font.width(right), y + 5, active ? GOLD : DIM);
 			y += 22;
+		}
+	}
+
+	private void settings(GuiGraphicsExtractor g, int x, int y) {
+		VisualConfig config = VisualConfig.get();
+		g.text(font, "Presets", x + 8, y + 6, DIM);
+		String[] presets = {"Performance", "Balanced", "Cinematic"};
+		for (int i = 0; i < 3; i++) {
+			int bx = x + 66 + i * 76;
+			int level = i;
+			button(g, bx, y, 72, 19, GOLD, () -> {
+				config.effectDistance = new int[] {64, 160, 256}[level];
+				config.maxEffects = new int[] {24, 96, 256}[level];
+				config.screenShake = new double[] {0.5, 1, 1.25}[level];
+				config.save();
+			});
+			g.text(font, presets[i], bx + 36 - font.width(presets[i]) / 2, y + 6, MOON);
+		}
+		setting(g, x, y + 28, "Screen shake", Math.round(config.screenShake * 100) + "%", way -> config.screenShake += way * 0.25);
+		setting(g, x, y + 52, "Effect distance", config.effectDistance + " blocks", way -> config.effectDistance += way * 32);
+		setting(g, x, y + 76, "Effects at once", String.valueOf(config.maxEffects), way -> config.maxEffects += way * 16);
+		setting(g, x, y + 100, "Chakra panel", config.showHud ? "Shown" : "Hidden", way -> config.showHud = !config.showHud);
+		g.text(font, "Technique volume follows Minecraft's Players slider.", x + 8, y + 132, DIM);
+	}
+
+	private void setting(GuiGraphicsExtractor g, int x, int y, String name, String value, java.util.function.IntConsumer change) {
+		button(g, x, y, W - 24, 20, 0xFF8FA2FF, null);
+		g.text(font, name, x + 8, y + 6, MOON);
+		g.text(font, value, x + 190 - font.width(value) / 2, y + 6, GOLD);
+		for (int way = -1; way <= 1; way += 2) {
+			int bx = way < 0 ? x + 130 : x + 232;
+			int step = way;
+			button(g, bx, y + 2, 18, 16, GOLD, () -> {
+				change.accept(step);
+				VisualConfig.get().save();
+			});
+			g.text(font, way < 0 ? "-" : "+", bx + 7, y + 6, MOON);
 		}
 	}
 

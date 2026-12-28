@@ -21,6 +21,7 @@ public final class FxFactory {
 			case "guard_spark" -> new GuardFlash(origin, aim, false, seed);
 			case "guard_break" -> new GuardFlash(origin, aim, true, seed);
 			case "afterimage" -> new Afterimage(origin, aim, seed);
+			case "ink_cloud" -> new InkCloud(origin, seed);
 			case "toll" -> new Toll(origin, Math.clamp(aim.x, 1, 30));
 			case "undertow" -> new Undertow(origin, Math.clamp(aim.x, 1, 30), seed);
 			case "null_step" -> new Afterimage(origin, aim, seed);

@@ -24,6 +24,7 @@ public final class Bloodline {
 			return false;
 		}
 		data.withClan(clan).save(player);
+		dev.hollowmoon.item.ModItems.giveStarterKit(player);
 		return true;
 	}
 

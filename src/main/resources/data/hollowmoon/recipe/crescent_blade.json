@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": {
+		"X": "hollowmoon:moonsteel_ingot",
+		"#": "minecraft:stick"
+	},
+	"pattern": [
+		" X",
+		"X ",
+		"# "
+	],
+	"result": {
+		"id": "hollowmoon:crescent_blade"
+	}
+}

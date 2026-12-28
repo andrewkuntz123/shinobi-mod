@@ -33,6 +33,11 @@ public final class BellModel extends EntityModel<LivingEntityRenderState> {
 			.texOffs(0, 14).addBox(-7, 3, -7, 14, 8, 14)
 			.texOffs(0, 37).addBox(-8.5F, 11, -8.5F, 17, 9, 17)
 			.texOffs(0, 64).addBox(-10.5F, 20, -10.5F, 21, 4, 21), PartPose.offset(0, -8, 0));
+		bell.addOrReplaceChild("facets", CubeListBuilder.create()
+			.texOffs(0, 0).addBox(-4.8F, 0.2F, -4.8F, 9.6F, 2.8F, 9.6F)
+			.texOffs(0, 14).addBox(-6.7F, 3.2F, -6.7F, 13.4F, 7.8F, 13.4F)
+			.texOffs(0, 37).addBox(-8.1F, 11.2F, -8.1F, 16.2F, 8.8F, 16.2F)
+			.texOffs(0, 64).addBox(-10, 20.2F, -10, 20, 3.6F, 20), PartPose.rotation(0, Mth.HALF_PI / 2, 0));
 		for (int i = 0; i < 4; i++) {
 			// Raised ribs and bosses, so the bronze does not read as plain boxes.
 			PartDefinition side = bell.addOrReplaceChild("side" + i, CubeListBuilder.create()

@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:iron_ingot",
+		"minecraft:amethyst_shard"
+	],
+	"result": {
+		"count": 8,
+		"id": "hollowmoon:moon_sliver"
+	}
+}

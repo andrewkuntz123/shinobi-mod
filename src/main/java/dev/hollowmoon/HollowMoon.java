@@ -5,6 +5,7 @@ import dev.hollowmoon.combat.Guard;
 import dev.hollowmoon.combat.Melee;
 import dev.hollowmoon.combat.ServerScheduler;
 import dev.hollowmoon.entity.ModEntities;
+import dev.hollowmoon.item.ModItems;
 import dev.hollowmoon.jutsu.JutsuCaster;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.mission.MissionLog;
@@ -36,6 +37,7 @@ public final class HollowMoon implements ModInitializer {
 		Progression.init();
 		Guard.init();
 		Melee.init();
+		ModItems.init();
 		ModEntities.init();
 		WorldSetup.init();
 		WorldEvents.init();

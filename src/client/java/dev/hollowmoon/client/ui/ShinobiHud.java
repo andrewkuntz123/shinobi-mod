@@ -2,6 +2,7 @@ package dev.hollowmoon.client.ui;
 
 import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.client.config.VisualConfig;
 import dev.hollowmoon.client.input.ShinobiInput;
 import dev.hollowmoon.jutsu.Jutsu;
 import dev.hollowmoon.jutsu.JutsuRegistry;
@@ -27,7 +28,7 @@ public final class ShinobiHud {
 
 	private static void draw(GuiGraphicsExtractor g) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.player == null || client.player.isSpectator()) {
+		if (client.player == null || client.player.isSpectator() || !VisualConfig.get().showHud) {
 			return;
 		}
 		ShinobiData data = ShinobiData.of(client.player);

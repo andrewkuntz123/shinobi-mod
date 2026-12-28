@@ -20,6 +20,8 @@ public final class VisualConfig {
 	public int maxEffects = 96;
 	/** 0 turns screen shake off, 1 is the intended strength, 2 is the most. */
 	public double screenShake = 1.0;
+	/** Shows the chakra panel in the corner. */
+	public boolean showHud = true;
 
 	public static VisualConfig get() {
 		return current;
@@ -32,14 +34,24 @@ public final class VisualConfig {
 				VisualConfig read = GSON.fromJson(Files.readString(file), VisualConfig.class);
 				current = read == null ? new VisualConfig() : read;
 			}
-			current.effectDistance = Math.clamp(current.effectDistance, 32, 256);
-			current.maxEffects = Math.clamp(current.maxEffects, 8, 256);
-			current.screenShake = Double.isFinite(current.screenShake) ? Math.clamp(current.screenShake, 0.0, 2.0) : 1.0;
-			Files.createDirectories(file.getParent());
-			Files.writeString(file, GSON.toJson(current));
 		} catch (IOException | JsonParseException e) {
 			current = new VisualConfig();
 			HollowMoon.LOGGER.warn("Could not read {}; using default visuals", file, e);
+		}
+		current.save();
+	}
+
+	/** Keeps every value in range and writes the file. */
+	public void save() {
+		effectDistance = Math.clamp(effectDistance, 32, 256);
+		maxEffects = Math.clamp(maxEffects, 8, 256);
+		screenShake = Double.isFinite(screenShake) ? Math.clamp(screenShake, 0.0, 2.0) : 1.0;
+		Path file = FabricLoader.getInstance().getConfigDir().resolve("hollowmoon-visuals.json");
+		try {
+			Files.createDirectories(file.getParent());
+			Files.writeString(file, GSON.toJson(this));
+		} catch (IOException e) {
+			HollowMoon.LOGGER.warn("Could not save {}", file, e);
 		}
 	}
 }

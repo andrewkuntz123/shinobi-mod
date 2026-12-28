@@ -1,0 +1,50 @@
+{
+	"type": "minecraft:entity",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "hollowmoon:moon_sliver",
+					"modifier": [
+						{
+							"type": "minecraft:set_count",
+							"count": {
+								"type": "minecraft:uniform",
+								"min": 0,
+								"max": 4
+							}
+						}
+					]
+				}
+			],
+			"condition": {
+				"type": "minecraft:killed_by_player"
+			}
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "hollowmoon:ink_bomb",
+					"modifier": [
+						{
+							"type": "minecraft:set_count",
+							"count": {
+								"type": "minecraft:uniform",
+								"min": 0,
+								"max": 1
+							}
+						}
+					]
+				}
+			],
+			"condition": {
+				"type": "minecraft:killed_by_player"
+			}
+		}
+	],
+	"random_sequence": "hollowmoon:entities/ashen_rogue"
+}

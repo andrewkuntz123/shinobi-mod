@@ -1,0 +1,71 @@
+package dev.hollowmoon.test;
+
+import static dev.hollowmoon.test.TestKit.*;
+
+import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.clan.Bloodline;
+import dev.hollowmoon.clan.Clan;
+import dev.hollowmoon.entity.Resident;
+import dev.hollowmoon.entity.Role;
+import dev.hollowmoon.jutsu.JutsuCaster;
+import dev.hollowmoon.mission.MissionLog;
+import dev.hollowmoon.world.BuildQueue;
+import dev.hollowmoon.world.WorldSetup;
+import java.util.List;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** Leaves a world and opens it again. Progress, village and residents must all still be there, once. */
+public final class SaveTest implements FabricClientGameTest {
+	private record Snapshot(ShinobiData data, String mission, BlockPos village, List<String> people) {
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		TestWorldSave save;
+		Snapshot before;
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			save = world.getWorldSave();
+			TestServerContext server = world.getServer();
+			server.runCommand("gamemode creative @a");
+			server.runCommand("tp @a 0.5 -60 0.5 0 0");
+			server.runCommand("execute as @a at @s run tsukikage build");
+			server.waitFor(s -> BuildQueue.isIdle(), 1200);
+			ready(server, 500);
+			check(ask(server, p -> Bloodline.join(p, "ASAGIRI")), "join a clan before saving");
+			cast(server, "crescent_gale");
+			server.runOnServer(s -> MissionLog.accept(player(s), "first_forms"));
+			ask(server, p -> JutsuCaster.tryCast(p, "thornbolt"));
+			context.waitTicks(100);
+			before = server.computeOnServer(SaveTest::snapshot);
+			check(before.people.size() == 18, "18 residents before saving");
+		}
+		try (TestSingleplayerContext world = save.open()) {
+			TestServerContext server = world.getServer();
+			context.waitTicks(60);
+			Snapshot after = server.computeOnServer(SaveTest::snapshot);
+			check(after.data.clan() == Clan.ASAGIRI && after.data.xp() == before.data.xp(), "clan and renown survive a reload");
+			check(after.data.masteryOf("crescent_gale") == 1 && after.data.masteryOf("thornbolt") == 1, "mastery survives a reload");
+			check(after.mission.equals("first_forms 1"), "mission progress survives a reload: " + after.mission);
+			check(after.village.equals(before.village) && BuildQueue.isIdle(), "village is remembered and not built twice");
+			check(after.people.equals(before.people), "the same residents are still there, with their roles");
+			check(ask(server, p -> p.level().getEntitiesOfClass(Resident.class, p.getBoundingBox().inflate(120), r -> r.hasHome()).size()) == 18, "residents remember their homes");
+			check(context.computeOnClient(c -> ShinobiData.of(c.player).clan()) == Clan.ASAGIRI, "client sees saved progress");
+		}
+	}
+
+	private static Snapshot snapshot(MinecraftServer server) {
+		BlockPos village = WorldSetup.village(server.overworld());
+		List<String> people = server.overworld().getEntitiesOfClass(Resident.class, AABB.ofSize(Vec3.atCenterOf(village), 200, 80, 200)).stream()
+			.map(Resident::role).map(Role::name).sorted().toList();
+		MissionLog log = MissionLog.of(player(server));
+		return new Snapshot(ShinobiData.of(player(server)), log.active() + " " + log.progress(), village, people);
+	}
+}

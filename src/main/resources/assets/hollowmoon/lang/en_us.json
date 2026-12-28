@@ -25,5 +25,11 @@
 	"subtitles.hollowmoon.guard": "Guard holds",
 	"subtitles.hollowmoon.ink": "Ink stirs",
 	"entity.hollowmoon.drowned_bell": "The Drowned Bell",
-	"entity.hollowmoon.regent_null": "Regent Null"
+	"entity.hollowmoon.regent_null": "Regent Null",
+	"itemGroup.hollowmoon.tools": "Hollow Moon",
+	"item.hollowmoon.moonsteel_ingot": "Moonsteel Ingot",
+	"item.hollowmoon.moon_sliver": "Moon Sliver",
+	"item.hollowmoon.ink_bomb": "Ink Bomb",
+	"item.hollowmoon.crescent_blade": "Crescent Blade",
+	"entity.hollowmoon.thrown_tool": "Thrown Tool"
 }

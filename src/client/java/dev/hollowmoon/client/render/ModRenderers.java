@@ -14,6 +14,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -38,6 +39,7 @@ public final class ModRenderers {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.RESIDENT, PersonRenderer<Resident>::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.ASHEN_ROGUE, PersonRenderer<AshenRogue>::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.GLASS_STAG, StagRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.THROWN_TOOL, ThrownItemRenderer::new);
 		ModelLayerRegistry.registerModelLayer(BELL, BellModel::create);
 		ModelLayerRegistry.registerModelLayer(REGENT, RegentModel::create);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.DROWNED_BELL, BellRenderer::new);

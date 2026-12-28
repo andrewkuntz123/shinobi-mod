@@ -1,6 +1,9 @@
 package dev.hollowmoon.combat;
 
 import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.item.ModItems;
+import dev.hollowmoon.jutsu.CastContext;
+import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.network.Payloads;
 import java.util.HashMap;
 import java.util.Map;
@@ -47,6 +50,10 @@ public final class Melee {
 		float bonus = (player.getMainHandItem().isEmpty() ? 1.5F + rank : 0) + (finisher ? 4 + rank * 1.5F : 0);
 		Vec3 look = player.getLookAngle();
 		Payloads.broadcast(level, finisher ? "finisher" : "slash_" + hits, target.getBoundingBox().getCenter(), look);
+		if (finisher && player.getMainHandItem().is(ModItems.CRESCENT_BLADE)) {
+			// The blade finishes with a free, weaker Crescent Gale.
+			JutsuRegistry.get("crescent_gale").behavior().cast(new CastContext(level, player, 0.5F + rank * 0.1F));
+		}
 		// One tick later, so the ordinary hit lands first and this adds to it.
 		ServerScheduler.after(1, () -> {
 			if (bonus > 0 && target.isAlive() && !player.isRemoved()) {

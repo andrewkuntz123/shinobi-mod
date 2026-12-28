@@ -1,0 +1,29 @@
+# Architecture
+
+## Platform decision
+Checked 2026-12-28 for Minecraft 26.4.1, the newest stable release.
+
+| Loader | State for 26.4.1 |
+|---|---|
+| Fabric | Loader 0.20.1 stable, Fabric API 0.170.1+26.4.1 release, Loom 1.20.2 |
+| NeoForge | 26.4.1.x builds are beta; newest non-beta found is 26.3.0.119 |
+| Forge | no 26.4.1 build seen in the 26.x listing sampled |
+
+Fabric was chosen for stability on the exact version. GeckoLib 5.6 exists for 26.4.1
+but is not used: rendering and animation are in-house, keeping one dependency.
+
+## Required dependency
+| Library | Minecraft | Version | File | Source |
+|---|---|---|---|---|
+| Fabric API | 26.4.1 | 0.170.1+26.4.1 | fabric-api-0.170.1+26.4.1.jar | Modrinth or CurseForge |
+
+## Rules
+- The server owns chakra, cooldowns, damage and progression. Clients send intent only.
+- The server broadcasts effect events; clients build all visuals locally.
+- A technique is one registered definition plus a server behaviour and a client effect.
+- Effects are pooled, distance-culled and capped by a quality setting.
+
+## Packages
+Main: `chakra`, `jutsu`, `combat`, `clan`, `progression`, `mission`, `entity`,
+`world`, `item`, `network`, `config`.
+Client: `fx`, `render`, `ui`, `input`, `audio`.

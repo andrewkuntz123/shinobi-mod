@@ -1,0 +1,66 @@
+# Hollow Moon: Shinobi Legacy - Game Design
+
+An original shinobi action-RPG inside Minecraft. All names, characters, places,
+techniques and art are our own.
+
+## Premise
+A century ago the moon cracked. Its dust, *hollowlight*, settled into people and
+beasts. Those who learned to shape it with chakra became shinobi. Now the crack is
+widening, and the things that lived inside the moon are coming down.
+
+## Visual identity
+- Night indigo and ink black, cut by one saturated energy colour per technique.
+- Signature motif: the broken ring. It appears in cast circles, impacts and the UI.
+- Every technique has four beats: gather, form, release, aftermath.
+- Energy is layered: white-hot core, coloured body, soft outer glow, ink-dark edge.
+
+| Element | Palette | Shape language |
+|---|---|---|
+| Ember | gold to crimson | petals, curling ribbons |
+| Tide | teal to pearl | coils, sheets |
+| Volt | white to violet | branching arcs, hard angles |
+| Gale | mint to silver | crescents, thin rings |
+| Stone | amber to basalt | slabs, fractures |
+| Hollow | moon-white to indigo | broken rings, inverted glow |
+
+## Combat
+Light attacks chain into a four-hit combo; a heavy finisher launches. Dash costs
+chakra. A well-timed guard triggers *Afterimage*: the attacker hits an ink silhouette
+and the defender reappears behind them. Techniques use short directional sign
+sequences; practised ones can be bound to slots.
+
+## Launch techniques
+| Technique | Element | Role |
+|---|---|---|
+| Cinder Bloom | Ember | a fire flower that opens, then detonates petal by petal |
+| Coilwave | Tide | a ribbon of water that wraps and drags targets |
+| Thornbolt | Volt | a thrown spike that branches between enemies |
+| Crescent Gale | Gale | wide cutting arcs that can be steered |
+| Basalt Crown | Stone | a ring of slabs: shield, then shrapnel |
+| Ink Doubles | Hollow | ink silhouettes that repeat the caster's last attack |
+| Moonfall | Hollow | signature charge: moon shards orbit, fuse, and are driven into the ground |
+| Lantern Colossus | Ultimate | a towering paper-and-light guardian with a lantern heart and four banner arms |
+
+## Bloodlines
+| Clan | Gift | Growth |
+|---|---|---|
+| Asagiri | Mistsense: see heartbeats through walls | outlines, then weak points, then brief foresight |
+| Kurogane | Ironblood: guard hardens the skin | plates, reflected force, full armour |
+| Hoshikawa | Starthread: tether to surfaces and foes | swing, pull, web of light |
+| Yorukaze | Nightbloom: stronger in darkness | silent step, shade pool, eclipse |
+
+## Progression
+Ranks: Initiate, Lantern, Blade, Shade, Eclipse. Rank rises through missions and a
+trial fight. Technique mastery grows with use and changes how the technique looks.
+
+## Tsukikage, the Village Under the Crack
+One large handcrafted village on terraces around a crater lake, with a fallen moon
+shard suspended above it. Districts: Warden's Spire, Sign School, Lantern Market,
+Terrace Homes, Mender's House, Archive of Names, Proving Grounds, Undercroft.
+
+People: Warden Ishe Morrow (leader), Toma Reed (sign teacher), Sister Quill (mender),
+Bram Okoro (noodle cook), Vesper Kane (scout captain), Old Nettle (archivist).
+
+## Threats
+Ashen Hand rogues, hollowborn beasts, and three bosses: the Glass Stag, the Drowned
+Bell and Regent Null.

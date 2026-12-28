@@ -1,0 +1,16 @@
+.gradle/
+build/
+out/
+bin/
+run/
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.iml
+*.log
+hs_err_pid*
+.env
+.DS_Store
+Thumbs.db

@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "hollowmoon",
+	"version": "${version}",
+	"name": "Hollow Moon: Shinobi Legacy",
+	"description": "An original shinobi adventure: chakra combat, spectacular jutsu, bloodline clans and a hidden village beneath a broken moon.",
+	"authors": ["andrewkuntz123"],
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.hollowmoon.HollowMoon"],
+		"client": ["dev.hollowmoon.client.HollowMoonClient"]
+	},
+	"mixins": [
+		{ "config": "hollowmoon.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": ">=0.170.1"
+	}
+}

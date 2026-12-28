@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"id": "hollowmoon-test",
+	"version": "1.0.0",
+	"name": "Hollow Moon Tests",
+	"environment": "*",
+	"entrypoints": { "fabric-client-gametest": ["dev.hollowmoon.test.EffectGalleryTest"] },
+	"depends": { "hollowmoon": "*" }
+}

@@ -10,11 +10,25 @@ public final class FxFactory {
 	}
 
 	public static boolean play(String name, Vec3 origin, Vec3 aim, long seed) {
+		FxSound.play(name, name.equals("thornbolt") || name.equals("coilwave") ? origin.lerp(aim, 0.5) : origin);
 		if (name.startsWith("bloodline_")) {
 			FxEngine.play(new BloodlineAura(name.substring(10), origin, aim, seed));
 			return true;
 		}
 		FxEffect effect = switch (name) {
+			case "slash_1", "slash_2", "slash_3" -> new Slash(origin, aim, name.charAt(6) - '0', seed);
+			case "finisher" -> new Slash(origin, aim, 4, seed);
+			case "guard_spark" -> new GuardFlash(origin, aim, false, seed);
+			case "guard_break" -> new GuardFlash(origin, aim, true, seed);
+			case "afterimage" -> new Afterimage(origin, aim, seed);
+			case "toll" -> new Toll(origin, Math.clamp(aim.x, 1, 30));
+			case "undertow" -> new Undertow(origin, Math.clamp(aim.x, 1, 30), seed);
+			case "null_step" -> new Afterimage(origin, aim, seed);
+			case "null_lance" -> new NullLance(origin, aim, seed);
+			case "eclipse" -> new Eclipse(origin, Math.clamp(aim.x, 1, 20), seed);
+			case "coilwave" -> new Coilwave(origin, aim, seed);
+			case "basalt_crown" -> new BasaltCrown(origin, seed);
+			case "ink_doubles" -> new InkDoublesFx(origin, aim, seed);
 			case "warning" -> new Warning(origin);
 			case "ash_lance" -> new Thornbolt(origin, aim, seed);
 			case "glass_burst" -> new GlassBurst(origin, Math.clamp(aim.x, 1, 12), seed);

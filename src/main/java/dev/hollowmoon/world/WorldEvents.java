@@ -38,8 +38,9 @@ public final class WorldEvents {
 		Rank rank = ShinobiData.of(player).rank();
 		float luck = level.getRandom().nextFloat();
 		if (rank.atLeast(Rank.BLADE) && luck < 0.05F) {
-			spawn(level, player, ModEntities.GLASS_STAG, 26);
-			player.sendSystemMessage(Component.literal("Glass rings somewhere in the dark.").withStyle(ChatFormatting.AQUA));
+			boolean rain = level.isRaining();
+			spawn(level, player, rain ? ModEntities.DROWNED_BELL : ModEntities.GLASS_STAG, 26);
+			player.sendSystemMessage(Component.literal(rain ? "Under the rain, a bell is tolling." : "Glass rings somewhere in the dark.").withStyle(ChatFormatting.AQUA));
 		} else if (rank.atLeast(Rank.LANTERN) && luck < 0.3F) {
 			for (int i = 0; i < 1 + rank.ordinal(); i++) {
 				spawn(level, player, ModEntities.ASHEN_ROGUE, 18);

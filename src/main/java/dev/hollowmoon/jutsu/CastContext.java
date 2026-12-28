@@ -12,13 +12,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** What a technique can see and do while it is being cast. */
-public record CastContext(ServerLevel level, ServerPlayer caster, float power) {
-	public Vec3 eye() {
-		return caster.getEyePosition();
-	}
-
-	public Vec3 look() {
-		return caster.getLookAngle();
+public record CastContext(ServerLevel level, ServerPlayer caster, float power, Vec3 eye, Vec3 look) {
+	public CastContext(ServerLevel level, ServerPlayer caster, float power) {
+		this(level, caster, power, caster.getEyePosition(), caster.getLookAngle());
 	}
 
 	public Vec3 flatLook() {
@@ -62,7 +58,7 @@ public record CastContext(ServerLevel level, ServerPlayer caster, float power) {
 	}
 
 	public boolean hurt(LivingEntity target, float amount) {
-		target.setInvulnerableTime(0);
+		target.damageCooldownTime = 0;
 		return target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), amount * power);
 	}
 

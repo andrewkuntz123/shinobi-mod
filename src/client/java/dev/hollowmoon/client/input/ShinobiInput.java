@@ -21,10 +21,12 @@ public final class ShinobiInput {
 	public static final KeyMapping CAST = key("cast", InputConstants.KEY_R);
 	public static final KeyMapping NEXT = key("next", InputConstants.KEY_G);
 	public static final KeyMapping DASH = key("dash", InputConstants.KEY_LALT);
+	public static final KeyMapping GUARD = key("guard", InputConstants.KEY_X);
 	public static final KeyMapping BLOODLINE = key("bloodline", InputConstants.KEY_V);
 	public static final KeyMapping SCROLL = key("scroll", InputConstants.KEY_J);
 	private static final Map<String, int[]> COOLDOWNS = new HashMap<>();
 	private static int selected;
+	private static boolean guarding;
 
 	private ShinobiInput() {
 	}
@@ -37,7 +39,10 @@ public final class ShinobiInput {
 		ClientTickEvents.END_CLIENT_TICK.register(ShinobiInput::tick);
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Cooldown.TYPE,
 			(payload, context) -> COOLDOWNS.put(payload.jutsu(), new int[] {payload.ticks(), payload.ticks()}));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> COOLDOWNS.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			COOLDOWNS.clear();
+			guarding = false;
+		});
 	}
 
 	private static void tick(Minecraft client) {
@@ -54,6 +59,10 @@ public final class ShinobiInput {
 			if (ClientPlayNetworking.canSend(Payloads.Cast.TYPE)) {
 				ClientPlayNetworking.send(new Payloads.Cast(selected().id()));
 			}
+		}
+		if (GUARD.isDown() != guarding && ClientPlayNetworking.canSend(Payloads.Guard.TYPE)) {
+			guarding = GUARD.isDown();
+			ClientPlayNetworking.send(new Payloads.Guard(guarding));
 		}
 		while (BLOODLINE.consumeClick()) {
 			if (ClientPlayNetworking.canSend(Payloads.Choose.TYPE)) {

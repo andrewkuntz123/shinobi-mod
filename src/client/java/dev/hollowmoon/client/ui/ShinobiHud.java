@@ -55,17 +55,19 @@ public final class ShinobiHud {
 		boolean unlocked = data.rank().atLeast(jutsu.rank());
 		g.text(font, unlocked ? jutsu.title() : jutsu.title() + " (" + jutsu.rank().title + ")", x + 8, y + 26, unlocked ? jutsu.element().color : DIM);
 
+		int pitch = (WIDTH - 12) / JutsuRegistry.all().size();
+		int wide = pitch - 3;
 		int slot = x + 8;
 		for (Jutsu each : JutsuRegistry.all()) {
 			boolean active = each == jutsu;
 			boolean known = data.rank().atLeast(each.rank());
-			g.fill(slot, y + 39, slot + 20, y + 44, known ? each.element().color : 0xFF2A2C44);
-			int wait = Math.round(20 * ShinobiInput.cooldown(each.id()));
+			g.fill(slot, y + 39, slot + wide, y + 44, known ? each.element().color : 0xFF2A2C44);
+			int wait = Math.round(wide * ShinobiInput.cooldown(each.id()));
 			g.fill(slot, y + 39, slot + wait, y + 44, 0xD0080A18);
 			if (active) {
-				g.outline(slot - 1, y + 38, 22, 7, 0xFFFFFFFF);
+				g.outline(slot - 1, y + 38, wide + 2, 7, 0xFFFFFFFF);
 			}
-			slot += 24;
+			slot += pitch;
 		}
 	}
 }

@@ -1,0 +1,301 @@
+{
+	"gale": {
+		"subtitle": "subtitles.hollowmoon.gale",
+		"sounds": [
+			{
+				"name": "minecraft:entity/wind_charge/wind_burst1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:entity/wind_charge/wind_burst2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:entity/wind_charge/wind_burst3",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"sweep": {
+		"subtitle": "subtitles.hollowmoon.sweep",
+		"sounds": [
+			{
+				"name": "minecraft:entity/player/attack/sweep1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:entity/player/attack/sweep2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:entity/player/attack/sweep3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:entity/player/attack/sweep4",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:entity/player/attack/sweep5",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:entity/player/attack/sweep6",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:entity/player/attack/sweep7",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"bolt": {
+		"subtitle": "subtitles.hollowmoon.bolt",
+		"sounds": [
+			{
+				"name": "minecraft:item/trident/thunder1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/trident/thunder2",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"glass": {
+		"subtitle": "subtitles.hollowmoon.glass",
+		"sounds": [
+			{
+				"name": "minecraft:random/glass1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:random/glass2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:random/glass3",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"ember": {
+		"subtitle": "subtitles.hollowmoon.ember",
+		"sounds": [
+			{
+				"name": "minecraft:mob/ghast/fireball4",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/blaze/breathe1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/blaze/breathe2",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"blast": {
+		"subtitle": "subtitles.hollowmoon.blast",
+		"sounds": [
+			{
+				"name": "minecraft:random/explode1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:random/explode2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:random/explode3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:random/explode4",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"charge": {
+		"subtitle": "subtitles.hollowmoon.charge",
+		"sounds": [
+			{
+				"name": "minecraft:mob/warden/sonic_charge1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_charge2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_charge3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_charge4",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"hollow": {
+		"subtitle": "subtitles.hollowmoon.hollow",
+		"sounds": [
+			{
+				"name": "minecraft:mob/warden/sonic_boom1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_boom2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_boom3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_boom4",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"chime": {
+		"subtitle": "subtitles.hollowmoon.chime",
+		"sounds": [
+			{
+				"name": "minecraft:block/amethyst/resonate1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:block/amethyst/resonate2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:block/amethyst/resonate3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:block/amethyst/resonate4",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"bell": {
+		"subtitle": "subtitles.hollowmoon.bell",
+		"sounds": [
+			{
+				"name": "minecraft:block/bell/bell_use01",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:block/bell/bell_use02",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"tide": {
+		"subtitle": "subtitles.hollowmoon.tide",
+		"sounds": [
+			{
+				"name": "minecraft:item/trident/riptide1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/trident/riptide2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/trident/riptide3",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"slam": {
+		"subtitle": "subtitles.hollowmoon.slam",
+		"sounds": [
+			{
+				"name": "minecraft:item/mace/smash_ground1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/mace/smash_ground2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/mace/smash_ground3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/mace/smash_ground4",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"stone": {
+		"subtitle": "subtitles.hollowmoon.stone",
+		"sounds": [
+			{
+				"name": "minecraft:item/trident/ground_impact1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/trident/ground_impact2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/trident/ground_impact3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/trident/ground_impact4",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"guard": {
+		"subtitle": "subtitles.hollowmoon.guard",
+		"sounds": [
+			{
+				"name": "minecraft:item/shield/block1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/shield/block2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/shield/block3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/shield/block4",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:item/shield/block5",
+				"attenuation_distance": 48
+			}
+		]
+	},
+	"ink": {
+		"subtitle": "subtitles.hollowmoon.ink",
+		"sounds": [
+			{
+				"name": "minecraft:mob/breeze/slide1",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/breeze/slide2",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/breeze/slide3",
+				"attenuation_distance": 48
+			},
+			{
+				"name": "minecraft:mob/breeze/slide4",
+				"attenuation_distance": 48
+			}
+		]
+	}
+}

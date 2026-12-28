@@ -1,14 +1,21 @@
 package dev.hollowmoon.entity;
 
 import dev.hollowmoon.HollowMoon;
+import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.progression.Rank;
 import dev.hollowmoon.world.Tsukikage;
+import dev.hollowmoon.world.WorldSetup;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -16,11 +23,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.phys.AABB;
 
 public final class ModEntities {
 	public static final EntityType<Resident> RESIDENT = register("resident", EntityType.Builder.of(Resident::new, MobCategory.MISC).sized(0.6F, 1.9F).clientTrackingRange(8));
 	public static final EntityType<AshenRogue> ASHEN_ROGUE = register("ashen_rogue", EntityType.Builder.of(AshenRogue::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(8));
 	public static final EntityType<GlassStag> GLASS_STAG = register("glass_stag", EntityType.Builder.of(GlassStag::new, MobCategory.MONSTER).sized(1.9F, 3.4F).fireImmune().clientTrackingRange(10));
+	public static final EntityType<DrownedBell> DROWNED_BELL = register("drowned_bell", EntityType.Builder.of(DrownedBell::new, MobCategory.MONSTER).sized(2.8F, 4.3F).fireImmune().clientTrackingRange(10));
+	public static final EntityType<RegentNull> REGENT_NULL = register("regent_null", EntityType.Builder.of(RegentNull::new, MobCategory.MONSTER).sized(0.9F, 3.0F).fireImmune().clientTrackingRange(10));
 
 	private ModEntities() {
 	}
@@ -37,6 +47,32 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(GLASS_STAG, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 320).add(Attributes.ARMOR, 6)
 			.add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 9).add(Attributes.FOLLOW_RANGE, 48)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.STEP_HEIGHT, 1.2));
+		FabricDefaultAttributeRegistry.register(DROWNED_BELL, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 380).add(Attributes.ARMOR, 10)
+			.add(Attributes.FOLLOW_RANGE, 48).add(Attributes.KNOCKBACK_RESISTANCE, 1));
+		FabricDefaultAttributeRegistry.register(REGENT_NULL, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 600).add(Attributes.ARMOR, 8)
+			.add(Attributes.MOVEMENT_SPEED, 0.32).add(Attributes.ATTACK_DAMAGE, 10).add(Attributes.FOLLOW_RANGE, 64)
+			.add(Attributes.KNOCKBACK_RESISTANCE, 0.95).add(Attributes.STEP_HEIGHT, 1.2));
+	}
+
+	/** Calls the last fight: in the village's proving grounds if there is a village, otherwise in front of the player. */
+	public static boolean breakSeal(ServerPlayer player) {
+		ServerLevel level = player.level();
+		if (!ShinobiData.of(player).rank().atLeast(Rank.SHADE)) {
+			player.sendSystemMessage(Component.literal("Old Nettle closes the book. \"Come back when they call you Shade.\"").withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		BlockPos village = WorldSetup.village(level);
+		boolean near = village != null && village.closerThan(player.blockPosition(), 120);
+		BlockPos at = near ? village.offset(-54, 9, 0) : player.blockPosition().relative(player.getDirection(), 12);
+		if (level.getDifficulty() == Difficulty.PEACEFUL || !level.getEntitiesOfClass(RegentNull.class, new AABB(at).inflate(160)).isEmpty()) {
+			player.sendSystemMessage(Component.literal("The name is already open.").withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		if (REGENT_NULL.spawn(level, at, EntitySpawnReason.TRIGGERED) == null) {
+			return false;
+		}
+		player.sendSystemMessage(Component.literal(near ? "Old Nettle reads one name aloud. Something answers from the proving grounds, west of the lake." : "A name is read aloud. Something answers.").withStyle(ChatFormatting.DARK_PURPLE));
+		return true;
 	}
 
 	/** Moves the residents in once the village stands. */

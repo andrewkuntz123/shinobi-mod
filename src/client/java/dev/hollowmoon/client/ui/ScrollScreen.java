@@ -131,13 +131,13 @@ public final class ScrollScreen extends Screen {
 		for (Jutsu jutsu : JutsuRegistry.all()) {
 			boolean known = data.rank().atLeast(jutsu.rank());
 			int c = known ? jutsu.element().color : DIM;
-			button(g, x, y, W - 24, 27, c, known ? () -> ShinobiInput.select(jutsu) : null);
+			button(g, x, y, W - 24, 18, c, known ? () -> ShinobiInput.select(jutsu) : null);
 			g.text(font, jutsu.title(), x + 8, y + 5, c);
 			String detail = known ? Math.round(jutsu.cost()) + " chakra, " + jutsu.cooldown() / 20.0 + "s" : "Unlocks at " + jutsu.rank().title;
-			g.text(font, detail, x + 8, y + 16, DIM);
+			g.text(font, detail, x + 106, y + 5, DIM);
 			String mastery = "Mastery " + Math.min(100, data.masteryOf(jutsu.id()));
 			g.text(font, mastery, x + W - 32 - font.width(mastery), y + 5, known ? MOON : DIM);
-			y += 31;
+			y += 20;
 		}
 	}
 

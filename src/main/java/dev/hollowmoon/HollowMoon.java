@@ -1,6 +1,8 @@
 package dev.hollowmoon;
 
 import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.combat.Guard;
+import dev.hollowmoon.combat.Melee;
 import dev.hollowmoon.combat.ServerScheduler;
 import dev.hollowmoon.entity.ModEntities;
 import dev.hollowmoon.jutsu.JutsuCaster;
@@ -32,6 +34,8 @@ public final class HollowMoon implements ModInitializer {
 		JutsuRegistry.init();
 		JutsuCaster.init();
 		Progression.init();
+		Guard.init();
+		Melee.init();
 		ModEntities.init();
 		WorldSetup.init();
 		WorldEvents.init();

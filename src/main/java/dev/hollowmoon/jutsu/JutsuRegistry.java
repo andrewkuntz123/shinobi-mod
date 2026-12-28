@@ -22,7 +22,10 @@ public final class JutsuRegistry {
 	public static void init() {
 		register(new Jutsu("crescent_gale", "Crescent Gale", Element.GALE, Rank.INITIATE, 18, 50, JutsuRegistry::crescentGale));
 		register(new Jutsu("thornbolt", "Thornbolt", Element.VOLT, Rank.INITIATE, 26, 90, JutsuRegistry::thornbolt));
+		register(new Jutsu("coilwave", "Coilwave", Element.TIDE, Rank.LANTERN, 32, 130, JutsuRegistry::coilwave));
 		register(new Jutsu("cinder_bloom", "Cinder Bloom", Element.EMBER, Rank.LANTERN, 42, 200, JutsuRegistry::cinderBloom));
+		register(new Jutsu("basalt_crown", "Basalt Crown", Element.STONE, Rank.BLADE, 60, 360, JutsuRegistry::basaltCrown));
+		register(new Jutsu("ink_doubles", "Ink Doubles", Element.HOLLOW, Rank.BLADE, 55, 420, InkDoubles::cast));
 		register(new Jutsu("moonfall", "Moonfall", Element.HOLLOW, Rank.BLADE, 85, 500, JutsuRegistry::moonfall));
 		register(new Jutsu("lantern_colossus", "Lantern Colossus", Element.HOLLOW, Rank.SHADE, 150, 1800, JutsuRegistry::lanternColossus));
 	}
@@ -71,6 +74,42 @@ public final class JutsuRegistry {
 				damage *= 0.75F;
 			}
 		});
+	}
+
+	private static void coilwave(CastContext c) {
+		Vec3 hit = c.aim(22);
+		c.show("coilwave", c.eye().add(c.look().scale(1.2)).add(0, -0.3, 0), hit);
+		c.after(6, () -> {
+			for (LivingEntity target : c.near(hit, 3.5)) {
+				c.hurt(target, 7);
+				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), c.caster());
+				for (int pull = 0; pull < 6; pull++) {
+					c.after(2 + pull * 2, () -> {
+						Vec3 way = c.caster().position().subtract(target.position());
+						if (target.isAlive() && way.length() > 3) {
+							Vec3 step = way.normalize().scale(0.34);
+							target.push(step.x, 0.07, step.z);
+							target.syncVelocity = true;
+						}
+					});
+				}
+			}
+		});
+	}
+
+	private static void basaltCrown(CastContext c) {
+		Vec3 at = c.caster().position();
+		c.show("basalt_crown", at, Vec3.ZERO);
+		c.caster().addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 70, 2));
+		for (int tick = 4; tick < 60; tick += 4) {
+			c.after(tick, () -> c.near(at, 4.2).forEach(target -> {
+				Vec3 away = target.position().subtract(at).multiply(1, 0, 1);
+				away = away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize();
+				target.push(away.x * 0.4, 0.05, away.z * 0.4);
+				target.syncVelocity = true;
+			}));
+		}
+		c.after(60, () -> c.burst(at.add(0, 1, 0), 10, 18, 1.1));
 	}
 
 	private static void cinderBloom(CastContext c) {

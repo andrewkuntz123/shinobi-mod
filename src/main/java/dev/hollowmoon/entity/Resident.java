@@ -103,6 +103,6 @@ public final class Resident extends PathfinderMob {
 			player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 2400, 0));
 			return true;
 		}
-		return false;
+		return wanted.equals(Role.Service.SEAL.name()) && ModEntities.breakSeal(player);
 	}
 }

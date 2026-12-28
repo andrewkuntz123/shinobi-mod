@@ -39,6 +39,18 @@ public final class Payloads {
 		}
 	}
 
+	/** Guard key pressed or released. */
+	public record Guard(boolean held) implements CustomPacketPayload {
+		public static final Type<Guard> TYPE = new Type<>(HollowMoon.id("guard"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Guard> CODEC =
+			StreamCodec.composite(ByteBufCodecs.BOOL, Guard::held, Guard::new);
+
+		@Override
+		public Type<Guard> type() {
+			return TYPE;
+		}
+	}
+
 	/** A choice made in the scroll menu: clan, mission, abandon or bloodline. */
 	public record Choose(String kind, String id) implements CustomPacketPayload {
 		public static final Type<Choose> TYPE = new Type<>(HollowMoon.id("choose"));
@@ -89,6 +101,7 @@ public final class Payloads {
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Dash.TYPE, Dash.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Guard.TYPE, Guard.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Talk.TYPE, Talk.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Effect.TYPE, Effect.CODEC);

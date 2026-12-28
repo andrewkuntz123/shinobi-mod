@@ -14,13 +14,13 @@ public enum Role {
 		"Nobody ever saved the world hungry."),
 	VESPER("Vesper Kane", Service.MISSIONS, "The Ashen Hand walk at night now. They used to hide.",
 		"If you see glass antlers in the trees, do not run. It likes running."),
-	NETTLE("Old Nettle", Service.NONE, "Below the south plaza there is a room we do not put on maps. You did not hear it from me.",
+	NETTLE("Old Nettle", Service.SEAL, "Below the south plaza there is a room we do not put on maps. You did not hear it from me.",
 		"I have written down every name this village ever lost. There is always another page."),
 	WEAVER("Weaver", Service.NONE, "Mind the lamps. They are older than the houses."),
 	MASON("Mason", Service.NONE, "Seven tiers on that spire, and I carried stone for four."),
 	GARDENER("Gardener", Service.NONE, "The blossoms open toward the shard, not the sun. Strange, isn't it?");
 
-	public enum Service { NONE, MISSIONS, TECHNIQUES, HEAL, FOOD }
+	public enum Service { NONE, MISSIONS, TECHNIQUES, HEAL, FOOD, SEAL }
 
 	public final String title;
 	public final Service service;

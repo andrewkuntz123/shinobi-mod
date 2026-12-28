@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** /hmfx &lt;name&gt; plays an effect locally, with no gameplay, so visuals can be reviewed. */
 public final class FxPreviewCommand {
-	private static final List<String> NAMES = List.of("moonfall", "thornbolt", "cinder_bloom", "crescent_gale", "lantern_colossus");
+	private static final List<String> NAMES = List.of("moonfall", "thornbolt", "cinder_bloom", "crescent_gale", "lantern_colossus", "coilwave", "basalt_crown", "ink_doubles", "finisher", "afterimage", "guard_break");
 
 	private FxPreviewCommand() {
 	}
@@ -40,6 +40,9 @@ public final class FxPreviewCommand {
 			case "cinder_bloom" -> FxFactory.play(name, feet.add(flat.scale(12)), flat, seed);
 			case "crescent_gale" -> FxFactory.play(name, eye.add(flat.scale(2)), flat, seed);
 			case "lantern_colossus" -> FxFactory.play(name, feet.add(flat.scale(20)), flat.scale(-1), seed);
+			case "coilwave" -> FxFactory.play(name, eye.add(flat.scale(1.5)), eye.add(flat.scale(12)), seed);
+			case "basalt_crown", "ink_doubles" -> FxFactory.play(name, feet.add(flat.scale(9)), flat, seed);
+			case "finisher", "afterimage", "guard_break" -> FxFactory.play(name, feet.add(flat.scale(4)).add(0, name.equals("afterimage") ? 0 : 1, 0), flat, seed);
 			default -> false;
 		};
 		return played ? 1 : 0;

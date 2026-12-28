@@ -25,6 +25,7 @@ public final class JutsuCaster {
 	}
 
 	public static void init() {
+		InkDoubles.init();
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Cast.TYPE, (payload, context) -> tryCast(context.player(), payload.jutsu()));
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Dash.TYPE, (payload, context) -> dash(context.player(), payload.backward()));
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Choose.TYPE, (payload, context) -> {
@@ -63,7 +64,9 @@ public final class JutsuCaster {
 		float power = (1 + 0.15F * data.rank().ordinal()) * mastery * data.clan().powerFor(jutsu.element());
 		data.withChakra(data.chakra() - jutsu.cost()).practised(id).save(player);
 		cool(player, id, jutsu.cooldown());
-		jutsu.behavior().cast(new CastContext(player.level(), player, power));
+		CastContext cast = new CastContext(player.level(), player, power);
+		jutsu.behavior().cast(cast);
+		InkDoubles.repeat(cast, jutsu);
 		MissionLog.advance(player, Mission.Goal.PRACTICE, 1);
 		return Result.CAST;
 	}

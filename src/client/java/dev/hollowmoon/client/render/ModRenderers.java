@@ -3,8 +3,10 @@ package dev.hollowmoon.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.entity.AshenRogue;
+import dev.hollowmoon.entity.DrownedBell;
 import dev.hollowmoon.entity.GlassStag;
 import dev.hollowmoon.entity.ModEntities;
+import dev.hollowmoon.entity.RegentNull;
 import dev.hollowmoon.entity.Resident;
 import dev.hollowmoon.entity.Role;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
@@ -24,6 +26,9 @@ public final class ModRenderers {
 	private static final ModelLayerLocation PERSON = new ModelLayerLocation(HollowMoon.id("resident"), "main");
 	private static final ModelLayerLocation STAG = new ModelLayerLocation(HollowMoon.id("glass_stag"), "main");
 
+	private static final ModelLayerLocation BELL = new ModelLayerLocation(HollowMoon.id("drowned_bell"), "main");
+	private static final ModelLayerLocation REGENT = new ModelLayerLocation(HollowMoon.id("regent_null"), "main");
+
 	private ModRenderers() {
 	}
 
@@ -33,6 +38,10 @@ public final class ModRenderers {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.RESIDENT, PersonRenderer<Resident>::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.ASHEN_ROGUE, PersonRenderer<AshenRogue>::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.GLASS_STAG, StagRenderer::new);
+		ModelLayerRegistry.registerModelLayer(BELL, BellModel::create);
+		ModelLayerRegistry.registerModelLayer(REGENT, RegentModel::create);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.DROWNED_BELL, BellRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.REGENT_NULL, RegentRenderer::new);
 	}
 
 	private static Identifier texture(String name) {
@@ -67,6 +76,65 @@ public final class ModRenderers {
 		@Override
 		public Identifier getTextureLocation(ResidentRenderState state) {
 			return texture(state.texture);
+		}
+	}
+
+	private static final class BellRenderer extends MobRenderer<DrownedBell, LivingEntityRenderState, BellModel> {
+		BellRenderer(EntityRendererProvider.Context context) {
+			super(context, new BellModel(context.bakeLayer(BELL)), 1.2F);
+		}
+
+		@Override
+		public LivingEntityRenderState createRenderState() {
+			return new LivingEntityRenderState();
+		}
+
+		@Override
+		public Identifier getTextureLocation(LivingEntityRenderState state) {
+			return texture("drowned_bell");
+		}
+
+		@Override
+		protected int getBlockLightLevel(DrownedBell entity, BlockPos pos) {
+			return 12;
+		}
+
+		@Override
+		protected void scale(LivingEntityRenderState state, PoseStack pose) {
+			pose.scale(2.1F, 2.1F, 2.1F);
+		}
+	}
+
+	private static final class RegentRenderer extends MobRenderer<RegentNull, ResidentRenderState, RegentModel> {
+		RegentRenderer(EntityRendererProvider.Context context) {
+			super(context, new RegentModel(context.bakeLayer(REGENT)), 0.7F);
+		}
+
+		@Override
+		public ResidentRenderState createRenderState() {
+			return new ResidentRenderState();
+		}
+
+		@Override
+		public void extractRenderState(RegentNull entity, ResidentRenderState state, float partialTicks) {
+			super.extractRenderState(entity, state, partialTicks);
+			state.hostile = entity.isEnraged();
+			state.strike = entity.getSwingAnimation(partialTicks);
+		}
+
+		@Override
+		public Identifier getTextureLocation(ResidentRenderState state) {
+			return texture("regent_null");
+		}
+
+		@Override
+		protected int getBlockLightLevel(RegentNull entity, BlockPos pos) {
+			return 14;
+		}
+
+		@Override
+		protected void scale(ResidentRenderState state, PoseStack pose) {
+			pose.scale(1.3F, 1.3F, 1.3F);
 		}
 	}
 

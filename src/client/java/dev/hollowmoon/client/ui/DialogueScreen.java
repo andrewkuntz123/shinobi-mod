@@ -30,6 +30,8 @@ public final class DialogueScreen extends Screen {
 			case HEAL -> "Mend my wounds";
 			case FOOD -> "One bowl, one egg";
 			case SEAL -> "Read the struck name (final boss)";
+			case SQUAD -> "Ask for a squad, or a lesson";
+			case EXAM -> "Sit the promotion exam";
 			case NONE -> null;
 		};
 	}

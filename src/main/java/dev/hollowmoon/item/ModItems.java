@@ -27,6 +27,7 @@ public final class ModItems {
 
 	public static final Item PANGOLIN_CONTRACT = register("pangolin_contract", properties -> new ContractItem(properties, "gate_pangolin"), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 	public static final Item MOTH_CONTRACT = register("moth_contract", properties -> new ContractItem(properties, "lantern_moth"), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item SEALING_TAG = register("sealing_tag", SealingTagItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
 	private ModItems() {
 	}
@@ -46,6 +47,7 @@ public final class ModItems {
 				output.accept(MOONSTEEL);
 				output.accept(PANGOLIN_CONTRACT);
 				output.accept(MOTH_CONTRACT);
+				output.accept(SEALING_TAG);
 			}).build());
 	}
 

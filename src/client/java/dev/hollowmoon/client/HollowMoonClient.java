@@ -4,6 +4,7 @@ import dev.hollowmoon.client.config.VisualConfig;
 import dev.hollowmoon.client.fx.FxEngine;
 import dev.hollowmoon.client.fx.FxFactory;
 import dev.hollowmoon.client.fx.FxPreviewCommand;
+import dev.hollowmoon.client.input.Footwork;
 import dev.hollowmoon.client.input.ShinobiInput;
 import dev.hollowmoon.client.render.ModRenderers;
 import dev.hollowmoon.client.ui.DialogueScreen;
@@ -22,6 +23,7 @@ public final class HollowMoonClient implements ClientModInitializer {
 		FxEngine.init();
 		FxPreviewCommand.init();
 		ShinobiInput.init();
+		Footwork.init();
 		ScreenFx.init();
 		ShinobiHud.init();
 		Watched.init();

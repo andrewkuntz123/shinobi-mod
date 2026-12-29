@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.progression.Progression;
+import dev.hollowmoon.squad.Squad;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -80,7 +81,9 @@ public record MissionLog(String active, int progress, int completed, double star
 			return;
 		}
 		player.setAttached(TYPE, new MissionLog("", 0, log.completed + 1, 0, 0));
-		player.sendSystemMessage(Component.literal("Mission complete: " + mission.title() + " (+" + mission.grade().xp + " renown)").withStyle(ChatFormatting.AQUA));
-		Progression.award(player, mission.grade().xp);
+		// Squads are paid a quarter more.
+		int renown = Squad.has(player) ? mission.grade().xp * 5 / 4 : mission.grade().xp;
+		player.sendSystemMessage(Component.literal("Mission complete: " + mission.title() + " (+" + renown + " renown)").withStyle(ChatFormatting.AQUA));
+		Progression.award(player, renown);
 	}
 }

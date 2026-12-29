@@ -2,11 +2,13 @@ package dev.hollowmoon.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.hollowmoon.HollowMoon;
+import dev.hollowmoon.client.state.Watched;
 import dev.hollowmoon.client.ui.ScreenFx;
 import dev.hollowmoon.client.ui.ScrollScreen;
 import dev.hollowmoon.jutsu.Jutsu;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.network.Payloads;
+import dev.hollowmoon.seal.Vessel;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,9 +26,12 @@ public final class ShinobiInput {
 	public static final KeyMapping DASH = key("dash", InputConstants.KEY_LALT);
 	public static final KeyMapping GUARD = key("guard", InputConstants.KEY_X);
 	public static final KeyMapping BLOODLINE = key("bloodline", InputConstants.KEY_V);
+	public static final KeyMapping SWAP = key("swap", InputConstants.KEY_Z);
+	public static final KeyMapping UNSEAL = key("unseal", InputConstants.KEY_B);
 	public static final KeyMapping SCROLL = key("scroll", InputConstants.KEY_J);
 	private static final Map<String, int[]> COOLDOWNS = new HashMap<>();
 	private static int selected;
+	private static int owlSelected;
 	private static boolean guarding;
 
 	private ShinobiInput() {
@@ -59,7 +64,13 @@ public final class ShinobiInput {
 			COOLDOWNS.values().removeIf(left -> --left[0] <= 0);
 		}
 		while (NEXT.consumeClick()) {
-			selected = (selected + (client.player.isCrouching() ? JutsuRegistry.all().size() - 1 : 1)) % JutsuRegistry.all().size();
+			int size = kit().size();
+			int step = client.player.isCrouching() ? size - 1 : 1;
+			if (loosed()) {
+				owlSelected = (owlSelected + step) % size;
+			} else {
+				selected = (selected + step) % size;
+			}
 		}
 		while (CAST.consumeClick()) {
 			if (ClientPlayNetworking.canSend(Payloads.Cast.TYPE)) {
@@ -71,9 +82,13 @@ public final class ShinobiInput {
 			ClientPlayNetworking.send(new Payloads.Guard(guarding));
 		}
 		while (BLOODLINE.consumeClick()) {
-			if (ClientPlayNetworking.canSend(Payloads.Choose.TYPE)) {
-				ClientPlayNetworking.send(new Payloads.Choose("bloodline", ""));
-			}
+			choose("bloodline");
+		}
+		while (SWAP.consumeClick()) {
+			choose("swap");
+		}
+		while (UNSEAL.consumeClick()) {
+			choose("unseal");
 		}
 		while (SCROLL.consumeClick()) {
 			client.gui.setScreen(new ScrollScreen(ScrollScreen.Tab.PATH));
@@ -85,12 +100,27 @@ public final class ShinobiInput {
 		}
 	}
 
+	private static void choose(String kind) {
+		if (ClientPlayNetworking.canSend(Payloads.Choose.TYPE)) {
+			ClientPlayNetworking.send(new Payloads.Choose(kind, ""));
+		}
+	}
+
+	private static boolean loosed() {
+		return Watched.ownOwl().stage() == Vessel.LOOSED;
+	}
+
+	/** What the cast key can do right now: the player's own techniques, or the owl's. */
+	public static List<Jutsu> kit() {
+		return List.copyOf(loosed() ? JutsuRegistry.owl() : JutsuRegistry.all());
+	}
+
 	public static void select(Jutsu jutsu) {
 		selected = Math.max(0, List.copyOf(JutsuRegistry.all()).indexOf(jutsu));
 	}
 
 	public static Jutsu selected() {
-		return List.copyOf(JutsuRegistry.all()).get(selected);
+		return kit().get(loosed() ? owlSelected : selected);
 	}
 
 	/** 1 just after casting, falling to 0 when ready. */

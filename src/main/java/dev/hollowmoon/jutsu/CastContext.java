@@ -1,6 +1,8 @@
 package dev.hollowmoon.jutsu;
 
 import dev.hollowmoon.combat.ServerScheduler;
+import dev.hollowmoon.entity.Beast;
+import dev.hollowmoon.entity.SwapLog;
 import dev.hollowmoon.network.Payloads;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
@@ -55,7 +57,7 @@ public record CastContext(ServerLevel level, ServerPlayer caster, float power, V
 	}
 
 	public List<LivingEntity> targets(AABB box) {
-		return level.getEntitiesOfClass(LivingEntity.class, box, target -> target != caster && target.isAlive()
+		return level.getEntitiesOfClass(LivingEntity.class, box, target -> target != caster && target.isAlive() && !(target instanceof SwapLog) && !(target instanceof Beast beast && beast.belongsTo(caster))
 			&& !target.isSpectator() && !caster.isAlliedTo(target)
 			&& (!(target instanceof Player player) || caster.canHarmPlayer(player)));
 	}

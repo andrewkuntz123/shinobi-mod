@@ -17,6 +17,25 @@ public final class FxFactory {
 		}
 		FxEffect effect = switch (name) {
 			case "eyes_1", "eyes_2", "eyes_3", "eyes_4" -> new PhaseEye(origin, aim, name.charAt(5) - '0', seed);
+			case "leap" -> new ShinobiFx.Leap(origin, aim, seed);
+			case "swap_ready" -> new ShinobiFx.Swap(origin, true, seed);
+			case "swap" -> new ShinobiFx.Swap(origin, false, seed);
+			case "mist_step" -> new ShinobiFx.MistStep(origin, aim, seed);
+			case "needle_fan" -> new ShinobiFx.Needles(origin, aim, seed);
+			case "iron_wave" -> new ShinobiFx.IronWave(origin, aim, seed);
+			case "kiln_breath" -> new ShinobiFx.KilnBreath(origin, aim, seed);
+			case "wick" -> new ShinobiFx.Lamp(origin, aim.x, false);
+			case "ward" -> new ShinobiFx.Lamp(origin, aim.x, true);
+			case "owl_wake" -> new OwlWake(origin, aim.multiply(1, 0, 1).normalize(), false, seed);
+			case "owl_rest" -> new OwlWake(origin, aim.multiply(1, 0, 1).normalize(), true, seed);
+			case "talon_fall" -> new OwlMoves.Talons(origin, aim, seed);
+			case "thousand_feathers" -> new OwlMoves.Quills(origin, aim, seed);
+			case "hush" -> new OwlMoves.Hush(origin, seed);
+			case "heaven_pinwheel" -> new HeavenPinwheel(origin, aim, seed);
+			case "sunken_cathedral" -> new SunkenCathedral(origin, aim, seed);
+			case "stone_sundial" -> new StoneSundial(origin, aim, seed);
+			case "stitched_sky" -> new StitchedSky(origin, seed);
+			case "kiln_sun" -> new KilnSun(origin, seed);
 			case "standstill" -> new Standstill(origin, aim, seed);
 			case "beast_call" -> new BeastCall(origin, seed);
 			case "contract" -> new SealMark(origin, false, seed);

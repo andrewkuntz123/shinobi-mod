@@ -308,9 +308,10 @@ public final class Tsukikage {
 	/** Stairway from the gate that follows the land, up or down, until it meets ground that can be walked on. */
 	private void approach() {
 		int y = cy + 8;
+		boolean descending = false;
 		for (int d = RADIUS - 1; d < RADIUS + 120; d++) {
 			int z = cz + d;
-			if (d > RADIUS && opensOnto(y, z)) {
+			if (d > RADIUS && opensOnto(y, z, descending)) {
 				return;
 			}
 			int change = d <= RADIUS ? 0 : Integer.compare(ground(cx, z), y);
@@ -338,12 +339,17 @@ public final class Tsukikage {
 				mason.lampPost(cx + 4, step + 1, z);
 			}
 			y += change;
+			descending = change < 0;
 		}
 		HollowMoon.LOGGER.warn("The gate road ran out before it reached open ground");
 	}
 
-	/** True when someone leaving the road at this height can keep walking: dry, clear, and no step higher than one block. */
-	private boolean opensOnto(int y, int z) {
+	/** True when someone leaving the road at this height can keep walking: dry, clear, and no step higher than one block.
+	 * The last stair down already stands one block above y, so from there the land must not be any lower. */
+	private boolean opensOnto(int y, int z, boolean descending) {
+		if (descending && ground(cx, z) < y) {
+			return false;
+		}
 		for (int ahead = 0; ahead < 8; ahead++) {
 			int next = ground(cx, z + ahead);
 			BlockPos top = new BlockPos(cx, next, z + ahead);

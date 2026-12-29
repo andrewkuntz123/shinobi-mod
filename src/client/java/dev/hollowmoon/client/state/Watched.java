@@ -41,7 +41,14 @@ public final class Watched {
 	}
 
 	private static final Map<Integer, Weave> WEAVES = new HashMap<>();
+	/** The sealed owl as it shows in someone: 0 hidden, 1 a mantle of feathers, 2 loose. */
+	public record OwlState(int stage, float leak, float grip, boolean wild) {
+		private static final OwlState NONE = new OwlState(0, 0, 0, false);
+	}
+
 	private static final Map<Integer, Integer> EYES = new HashMap<>();
+	private static final Map<Integer, OwlState> OWLS = new HashMap<>();
+	private static final Map<Integer, Integer> WALLS = new HashMap<>();
 	private static float balance;
 	private static int clashTicks;
 	private static Object level;
@@ -52,6 +59,15 @@ public final class Watched {
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Weave.TYPE, (payload, context) -> weave(payload.entity(), payload.jutsu(), payload.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Eyes.TYPE, (payload, context) -> eyes(payload.entity(), payload.phase()));
+		ClientPlayNetworking.registerGlobalReceiver(Payloads.Owl.TYPE, (payload, context) ->
+			OWLS.put(payload.entity(), new OwlState(payload.stage(), payload.leak(), payload.grip(), payload.wild())));
+		ClientPlayNetworking.registerGlobalReceiver(Payloads.Striding.TYPE, (payload, context) -> {
+			if (payload.mode() == 0) {
+				WALLS.remove(payload.entity());
+			} else {
+				WALLS.put(payload.entity(), payload.mode());
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.ClashState.TYPE, (payload, context) -> {
 			balance = payload.balance();
 			clashTicks = payload.ticks();
@@ -67,6 +83,8 @@ public final class Watched {
 	private static void clear() {
 		WEAVES.clear();
 		EYES.clear();
+		OWLS.clear();
+		WALLS.clear();
 		clashTicks = 0;
 	}
 
@@ -133,6 +151,23 @@ public final class Watched {
 
 	public static Map<Integer, Integer> openEyes() {
 		return EYES;
+	}
+
+	public static Map<Integer, OwlState> owls() {
+		return OWLS;
+	}
+
+	public static OwlState owlOf(int entity) {
+		return OWLS.getOrDefault(entity, OwlState.NONE);
+	}
+
+	public static OwlState ownOwl() {
+		Minecraft client = Minecraft.getInstance();
+		return client.player == null ? OwlState.NONE : owlOf(client.player.getId());
+	}
+
+	public static Map<Integer, Integer> walls() {
+		return WALLS;
 	}
 
 	/** Phase of the player's own open eyes, or 0. */

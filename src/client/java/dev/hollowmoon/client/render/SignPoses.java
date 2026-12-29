@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.hollowmoon.client.state.Watched;
 import dev.hollowmoon.jutsu.Sign;
+import dev.hollowmoon.movement.Stride;
+import dev.hollowmoon.seal.Vessel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 
@@ -43,6 +45,21 @@ public final class SignPoses {
 	}
 
 	public static void pose(PlayerModel model, int entity) {
+		Integer wall = Watched.walls().get(entity);
+		if (wall != null) {
+			// One palm on the wall, body low, legs doing the work.
+			model.body.xRot = 0.3F;
+			model.rightArm.zRot = 1.25F;
+			model.leftArm.zRot = -1.25F;
+			model.rightArm.xRot = wall == Stride.CLIMB ? -2.5F : -0.4F;
+			model.leftArm.xRot = wall == Stride.CLIMB ? -2.2F : -0.4F;
+		} else if (Watched.owlOf(entity).stage() == Vessel.LOOSED) {
+			// Arms wide: hers are the wings.
+			model.rightArm.xRot = 0;
+			model.leftArm.xRot = 0;
+			model.rightArm.zRot = 1.35F;
+			model.leftArm.zRot = -1.35F;
+		}
 		Watched.Weave weave = Watched.weaveOf(entity);
 		if (weave == null) {
 			return;

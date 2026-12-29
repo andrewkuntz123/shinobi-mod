@@ -10,7 +10,10 @@ import dev.hollowmoon.entity.LanternMoth;
 import dev.hollowmoon.entity.ModEntities;
 import dev.hollowmoon.entity.RegentNull;
 import dev.hollowmoon.entity.Resident;
+import dev.hollowmoon.entity.RivalShinobi;
 import dev.hollowmoon.entity.Role;
+import dev.hollowmoon.entity.Squadmate;
+import dev.hollowmoon.entity.SwapLog;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -35,6 +38,8 @@ public final class ModRenderers {
 	private static final ModelLayerLocation PANGOLIN = new ModelLayerLocation(HollowMoon.id("gate_pangolin"), "main");
 	private static final ModelLayerLocation MOTH = new ModelLayerLocation(HollowMoon.id("lantern_moth"), "main");
 
+	private static final ModelLayerLocation LOG = new ModelLayerLocation(HollowMoon.id("swap_log"), "main");
+
 	private ModRenderers() {
 	}
 
@@ -43,6 +48,10 @@ public final class ModRenderers {
 		ModelLayerRegistry.registerModelLayer(STAG, StagModel::create);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.RESIDENT, PersonRenderer<Resident>::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.ASHEN_ROGUE, PersonRenderer<AshenRogue>::new);
+		ModelLayerRegistry.registerModelLayer(LOG, LogModel::create);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.RIVAL, PersonRenderer<RivalShinobi>::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.SQUADMATE, PersonRenderer<Squadmate>::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.SWAP_LOG, LogRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.GLASS_STAG, StagRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.THROWN_TOOL, ThrownItemRenderer::new);
 		ModelLayerRegistry.registerModelLayer(BELL, BellModel::create);
@@ -72,7 +81,7 @@ public final class ModRenderers {
 		@Override
 		public void extractRenderState(T entity, ResidentRenderState state, float partialTicks) {
 			super.extractRenderState(entity, state, partialTicks);
-			state.hostile = entity instanceof AshenRogue;
+			state.hostile = entity instanceof AshenRogue || entity instanceof RivalShinobi || entity instanceof Squadmate mate && mate.isAggressive();
 			state.strike = entity.getSwingAnimation(partialTicks);
 			Role role = entity instanceof Resident resident ? resident.role() : null;
 			state.texture = role == null ? "ashen_rogue" : role.texture();
@@ -80,13 +89,42 @@ public final class ModRenderers {
 				case BRAM, GARDENER, MASON -> 1;
 				case ISHE, TOMA, WEAVER -> 2;
 				case QUILL, NETTLE -> 3;
-				case VESPER -> 0;
+				case VESPER, SORREL -> 0;
+				case ODALYS -> 2;
 			};
+			if (entity instanceof RivalShinobi rival) {
+				state.texture = "rival_" + rival.style().name().toLowerCase(java.util.Locale.ROOT);
+				state.headwear = switch (rival.style()) {
+					case MIST, INK -> 3;
+					case NEEDLE, IRON -> 2;
+					case KILN -> 0;
+				};
+				state.braced = rival.braced();
+			} else if (entity instanceof Squadmate mate) {
+				state.texture = mate.who() == 0 ? "suzu" : "jiro";
+				state.headwear = mate.who() == 0 ? 2 : 0;
+			}
 		}
 
 		@Override
 		public Identifier getTextureLocation(ResidentRenderState state) {
 			return texture(state.texture);
+		}
+	}
+
+	private static final class LogRenderer extends MobRenderer<SwapLog, LivingEntityRenderState, LogModel> {
+		LogRenderer(EntityRendererProvider.Context context) {
+			super(context, new LogModel(context.bakeLayer(LOG)), 0.4F);
+		}
+
+		@Override
+		public LivingEntityRenderState createRenderState() {
+			return new LivingEntityRenderState();
+		}
+
+		@Override
+		public Identifier getTextureLocation(LivingEntityRenderState state) {
+			return texture("swap_log");
 		}
 	}
 

@@ -41,7 +41,7 @@ public abstract class Beast extends PathfinderMob {
 		EntityType<? extends Beast> type = ModEntities.beast(ShinobiData.of(player).contract());
 		Vec3 at = c.groundAim(9);
 		Vec3 facing = c.flatLook();
-		c.level().getEntities(player, player.getBoundingBox().inflate(128), entity -> entity instanceof Beast beast && beast.belongsTo(player))
+		c.level().getEntities(player, player.getBoundingBox().inflate(128), entity -> entity instanceof Beast beast && !(beast instanceof Squadmate) && beast.belongsTo(player))
 			.forEach(entity -> ((Beast) entity).leave());
 		c.show("beast_call", at, facing);
 		c.after(ARRIVAL, () -> {
@@ -54,6 +54,14 @@ public abstract class Beast extends PathfinderMob {
 				c.burst(at, 6, 10, 1.2);
 			}
 		});
+	}
+
+	protected int lifetime() {
+		return LIFETIME;
+	}
+
+	protected void bind(ServerPlayer owner) {
+		ownerId = owner.getUUID();
 	}
 
 	public ServerPlayer owner() {
@@ -75,7 +83,7 @@ public abstract class Beast extends PathfinderMob {
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		ServerPlayer owner = owner();
-		if (owner == null || !owner.isAlive() || ++age > LIFETIME) {
+		if (owner == null || !owner.isAlive() || ++age > lifetime()) {
 			leave();
 			return;
 		}
@@ -108,7 +116,7 @@ public abstract class Beast extends PathfinderMob {
 
 	protected boolean mayHarm(LivingEntity target) {
 		ServerPlayer owner = owner();
-		return owner != null && target != this && target != owner && !isAlliedTo(target) && !(target instanceof Resident)
+		return owner != null && target != this && target != owner && !isAlliedTo(target) && !(target instanceof Resident) && !(target instanceof SwapLog)
 			&& (!(target instanceof ServerPlayer player) || owner.canHarmPlayer(player));
 	}
 

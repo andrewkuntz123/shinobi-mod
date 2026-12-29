@@ -7,4 +7,5 @@ public class ResidentRenderState extends LivingEntityRenderState {
 	public int headwear;
 	public boolean hostile;
 	public float strike;
+	public boolean braced;
 }

@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** /hmfx &lt;name&gt; plays an effect locally, with no gameplay, so visuals can be reviewed. */
 public final class FxPreviewCommand {
-	private static final List<String> NAMES = List.of("moonfall", "thornbolt", "cinder_bloom", "crescent_gale", "lantern_colossus", "coilwave", "basalt_crown", "ink_doubles", "finisher", "afterimage", "guard_break", "eclipse", "toll", "undertow", "ink_cloud", "eyes_1", "eyes_2", "eyes_3", "eyes_4", "standstill", "beast_call", "contract", "moth_dust", "clash", "clash_end");
+	private static final List<String> NAMES = List.of("moonfall", "thornbolt", "cinder_bloom", "crescent_gale", "lantern_colossus", "coilwave", "basalt_crown", "ink_doubles", "finisher", "afterimage", "guard_break", "eclipse", "toll", "undertow", "ink_cloud", "eyes_1", "eyes_2", "eyes_3", "eyes_4", "standstill", "beast_call", "contract", "moth_dust", "clash", "clash_end", "heaven_pinwheel", "sunken_cathedral", "stone_sundial", "stitched_sky", "kiln_sun", "talon_fall", "thousand_feathers", "hush", "owl_wake", "owl_rest", "leap", "swap", "mist_step", "needle_fan", "iron_wave", "kiln_breath");
 
 	private FxPreviewCommand() {
 	}
@@ -49,6 +49,12 @@ public final class FxPreviewCommand {
 			case "standstill" -> FxFactory.play(name, eye.add(flat.scale(1)), flat, seed);
 			case "beast_call", "contract" -> FxFactory.play(name, feet.add(flat.scale(name.equals("contract") ? 5 : 11)), flat, seed);
 			case "moth_dust" -> FxFactory.play(name, feet.add(flat.scale(9)).add(0, 5, 0), feet.add(flat.scale(9)), seed);
+			case "sunken_cathedral", "stone_sundial", "stitched_sky", "kiln_sun" -> FxFactory.play(name, feet.add(flat.scale(24)), flat, seed);
+			case "heaven_pinwheel" -> FxFactory.play(name, feet.add(flat.scale(12)).add(new Vec3(-flat.z, 0, flat.x).scale(-12)), new Vec3(-flat.z, 0, flat.x), seed);
+			case "talon_fall", "owl_wake", "owl_rest", "leap", "swap" -> FxFactory.play(name, feet.add(flat.scale(name.startsWith("owl") ? 14 : name.startsWith("talon") ? 16 : 5)), flat.scale(-1), seed);
+			case "hush" -> FxFactory.play(name, feet.add(flat.scale(24)).add(0, 1.5, 0), flat, seed);
+			case "mist_step" -> FxFactory.play(name, feet.add(flat.scale(7)).add(-3, 0, 0), feet.add(flat.scale(7)).add(3, 0, 0), seed);
+			case "thousand_feathers", "needle_fan", "iron_wave", "kiln_breath" -> FxFactory.play(name, (name.equals("iron_wave") ? feet : eye).add(flat.scale(4)), flat, seed);
 			case "clash", "clash_end" -> {
 				Vec3 side = new Vec3(-flat.z, 0, flat.x);
 				Vec3 at = feet.add(flat.scale(11)).add(0, 1.6, 0);

@@ -7,6 +7,7 @@ import dev.hollowmoon.client.fx.FxEngine;
 import dev.hollowmoon.client.input.ShinobiInput;
 import dev.hollowmoon.client.state.Watched;
 import dev.hollowmoon.jutsu.JutsuRegistry;
+import dev.hollowmoon.seal.Vessel;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -21,6 +22,7 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -89,7 +91,36 @@ public final class PartyTest implements FabricClientGameTest {
 		}
 	}
 
+	/** The attacker turns into the owl and back, then runs up a wall, while the other player watches. */
+	private static void show(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerPlayer aoi = s.getPlayerList().getPlayerByName("Aoi");
+			Vessel.bind(aoi);
+			Vessel.press(aoi, 100);
+			Vessel.toggle(aoi);
+		});
+		context.waitTicks(120);
+		server.runOnServer(s -> Vessel.fold(s.getPlayerList().getPlayerByName("Aoi")));
+		context.waitTicks(40);
+		server.runCommand("fill -2 -60 3 3 -50 3 stone");
+		server.runCommand("tp Aoi 0.5 -60 2.5 0 0");
+		context.waitTicks(10);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.getInput().holdKey(options -> options.keyJump);
+		context.waitTicks(18);
+		context.getInput().releaseKey(options -> options.keyJump);
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.waitTicks(30);
+		server.runCommand("fill -2 -60 3 3 -50 3 air");
+		server.runCommand("effect give Ren instant_health 1 4");
+		server.runCommand("tp Ren 0.5 -60 8.5 180 0");
+		server.runCommand("tp Aoi 0.5 -60 0.5 0 0");
+		server.runCommand("gamemode creative Aoi");
+		context.waitTicks(40);
+	}
+
 	private static void attack(ClientGameTestContext context, TestServerContext server) {
+		show(context, server);
 		context.waitTicks(60);
 		cast(context, "crescent_gale");
 		context.waitTicks(10);
@@ -107,6 +138,13 @@ public final class PartyTest implements FabricClientGameTest {
 	}
 
 	private static void defend(ClientGameTestContext context) {
+		await(context, c -> Watched.owlOf(other(c).getId()).stage() == Vessel.LOOSED, "defender sees the owl come loose");
+		context.waitTicks(50);
+		context.takeScreenshot("party_owl");
+		await(context, c -> Watched.owlOf(other(c).getId()).stage() == 0, "defender sees the owl fold away");
+		await(context, c -> !Watched.walls().isEmpty(), "defender sees the attacker run up a wall");
+		await(context, c -> Watched.walls().isEmpty(), "defender sees the attacker let go");
+		await(context, c -> c.player.getHealth() == 20 && FxEngine.activeCount() == 0, "both are ready to fight");
 		int before = context.computeOnClient(c -> FxEngine.activeCount());
 		await(context, c -> !Watched.weaves().isEmpty(), "defender sees the attacker's hand signs");
 		await(context, c -> FxEngine.activeCount() > before, "defender sees the attacker's effect");

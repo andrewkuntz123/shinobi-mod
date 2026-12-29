@@ -34,7 +34,7 @@ public final class ToolsTest implements FabricClientGameTest {
 			server.runCommand("tp @a 0.5 -60 0.5 0 0");
 			context.waitTicks(10);
 
-			for (String recipe : List.of("moon_sliver", "ink_bomb", "crescent_blade", "pangolin_contract", "moth_contract")) {
+			for (String recipe : List.of("moon_sliver", "ink_bomb", "crescent_blade", "pangolin_contract", "moth_contract", "sealing_tag")) {
 				check(server.computeOnServer(s -> s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, HollowMoon.id(recipe))).isPresent()), "recipe loads: " + recipe);
 			}
 

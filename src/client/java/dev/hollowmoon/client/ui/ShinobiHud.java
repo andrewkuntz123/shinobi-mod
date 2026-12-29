@@ -6,7 +6,8 @@ import dev.hollowmoon.client.config.VisualConfig;
 import dev.hollowmoon.client.input.ShinobiInput;
 import dev.hollowmoon.client.state.Watched;
 import dev.hollowmoon.jutsu.Jutsu;
-import dev.hollowmoon.jutsu.JutsuRegistry;
+import dev.hollowmoon.seal.Vessel;
+import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -58,15 +59,36 @@ public final class ShinobiHud {
 			ScreenFx.moon(g, x + WIDTH + 9, y + 9, 6, Watched.ownEyes(), 0xFFDFF6FF);
 		}
 
-		boolean unlocked = data.rank().atLeast(jutsu.rank());
+		Watched.OwlState owl = Watched.ownOwl();
+		boolean vessel = data.masteryOf(Vessel.KEY) > 0;
+		if (vessel) {
+			// Under the panel: how far the seal has cracked, or how much grip is left.
+			boolean loose = owl.stage() == Vessel.LOOSED;
+			float part = (loose ? owl.grip() : owl.leak()) / 100;
+			int top = y + 52;
+			g.fill(x, top, x + WIDTH, top + 14, INK);
+			int tint = owl.wild() ? 0xFFFF3B4E : loose ? part < 0.3F ? 0xFFFF7A4E : 0xFFFFC94A : 0xFFB9C8FF;
+			g.fill(x, top, x + 2, top + 14, tint);
+			String name = owl.wild() ? "She flies alone" : loose ? "Grip" : part >= 1 ? "Unseal: " + ShinobiInput.UNSEAL.getTranslatedKeyMessage().getString() : "Seal";
+			g.text(font, name, x + 8, top + 3, tint);
+			int from = x + 14 + font.width(name);
+			int room = x + WIDTH - 6 - from;
+			if (room > 10) {
+				g.fill(from, top + 5, from + room, top + 9, 0xFF1A1C38);
+				g.fill(from, top + 5, from + Math.round(room * Math.min(1, part)), top + 9, tint);
+			}
+		}
+
+		boolean unlocked = data.rank().atLeast(jutsu.rank()) || owl.stage() == Vessel.LOOSED;
 		g.text(font, unlocked ? jutsu.title() : jutsu.title() + " (" + jutsu.rank().title + ")", x + 8, y + 26, unlocked ? jutsu.element().color : DIM);
 
-		int pitch = (WIDTH - 12) / JutsuRegistry.all().size();
+		List<Jutsu> kit = ShinobiInput.kit();
+		int pitch = Math.min(16, (WIDTH - 12) / kit.size());
 		int wide = pitch - 3;
 		int slot = x + 8;
-		for (Jutsu each : JutsuRegistry.all()) {
+		for (Jutsu each : kit) {
 			boolean active = each == jutsu;
-			boolean known = data.rank().atLeast(each.rank());
+			boolean known = data.rank().atLeast(each.rank()) || owl.stage() == Vessel.LOOSED;
 			g.fill(slot, y + 39, slot + wide, y + 44, known ? each.element().color : 0xFF2A2C44);
 			int wait = Math.round(wide * ShinobiInput.cooldown(each.id()));
 			g.fill(slot, y + 39, slot + wait, y + 44, 0xD0080A18);

@@ -33,6 +33,9 @@ public final class ModEntities {
 	public static final EntityType<RegentNull> REGENT_NULL = register("regent_null", EntityType.Builder.of(RegentNull::new, MobCategory.MONSTER).sized(0.9F, 3.0F).fireImmune().clientTrackingRange(10));
 	public static final EntityType<GatePangolin> GATE_PANGOLIN = register("gate_pangolin", EntityType.Builder.of(GatePangolin::new, MobCategory.MISC).sized(2.4F, 2.6F).fireImmune().noSave().clientTrackingRange(10));
 	public static final EntityType<LanternMoth> LANTERN_MOTH = register("lantern_moth", EntityType.Builder.of(LanternMoth::new, MobCategory.MISC).sized(2.0F, 1.6F).fireImmune().noSave().clientTrackingRange(10));
+	public static final EntityType<RivalShinobi> RIVAL = register("rival_shinobi", EntityType.Builder.of(RivalShinobi::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(8));
+	public static final EntityType<Squadmate> SQUADMATE = register("squadmate", EntityType.Builder.of(Squadmate::new, MobCategory.MISC).sized(0.6F, 1.9F).noSave().clientTrackingRange(8));
+	public static final EntityType<SwapLog> SWAP_LOG = register("swap_log", EntityType.Builder.of(SwapLog::new, MobCategory.MISC).sized(0.6F, 1.4F).fireImmune().noSave().clientTrackingRange(6));
 	public static final EntityType<ThrownTool> THROWN_TOOL = register("thrown_tool", EntityType.Builder.<ThrownTool>of(ThrownTool::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
 
 	private ModEntities() {
@@ -47,6 +50,11 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(RESIDENT, Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 40).add(Attributes.MOVEMENT_SPEED, 0.3));
 		FabricDefaultAttributeRegistry.register(ASHEN_ROGUE, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 34)
 			.add(Attributes.MOVEMENT_SPEED, 0.33).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.FOLLOW_RANGE, 28));
+		FabricDefaultAttributeRegistry.register(RIVAL, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 40)
+			.add(Attributes.MOVEMENT_SPEED, 0.33).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.FOLLOW_RANGE, 40).add(Attributes.STEP_HEIGHT, 1.1));
+		FabricDefaultAttributeRegistry.register(SQUADMATE, Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 60).add(Attributes.ARMOR, 8)
+			.add(Attributes.MOVEMENT_SPEED, 0.36).add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.FOLLOW_RANGE, 32).add(Attributes.STEP_HEIGHT, 1.1));
+		FabricDefaultAttributeRegistry.register(SWAP_LOG, Mob.createMobAttributes());
 		FabricDefaultAttributeRegistry.register(GLASS_STAG, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 320).add(Attributes.ARMOR, 6)
 			.add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 9).add(Attributes.FOLLOW_RANGE, 48)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.STEP_HEIGHT, 1.2));
@@ -96,12 +104,19 @@ public final class ModEntities {
 		settle(level, center, Role.BRAM, 20, -18);
 		settle(level, center, Role.VESPER, 2, 56);
 		settle(level, center, Role.NETTLE, -20, -20);
+		settleSchool(level, center);
 		Role[] folk = {Role.WEAVER, Role.MASON, Role.GARDENER};
 		for (int i = 0; i < 12; i++) {
 			double a = i * Math.TAU / 12 + 0.26;
 			double r = i % 3 == 2 ? 36 : 20;
 			settle(level, center, folk[i % 3], (int) (Math.cos(a) * r), (int) (Math.sin(a) * r));
 		}
+	}
+
+	/** The captain and the examiner, who came later than the rest. */
+	public static void settleSchool(ServerLevel level, BlockPos center) {
+		settle(level, center, Role.SORREL, 44, -6);
+		settle(level, center, Role.ODALYS, -46, 3);
 	}
 
 	private static void settle(ServerLevel level, BlockPos center, Role role, int dx, int dz) {

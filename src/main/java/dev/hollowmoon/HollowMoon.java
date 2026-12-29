@@ -9,8 +9,15 @@ import dev.hollowmoon.item.ModItems;
 import dev.hollowmoon.jutsu.JutsuCaster;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.mission.MissionLog;
+import dev.hollowmoon.movement.LogSwap;
+import dev.hollowmoon.movement.Stride;
 import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.progression.Progression;
+import dev.hollowmoon.seal.Vessel;
+import dev.hollowmoon.squad.Exam;
+import dev.hollowmoon.squad.Squad;
+import dev.hollowmoon.world.Hunt;
+import dev.hollowmoon.world.Raid;
 import dev.hollowmoon.world.WorldEvents;
 import dev.hollowmoon.world.WorldSetup;
 import net.fabricmc.api.ModInitializer;
@@ -35,12 +42,19 @@ public final class HollowMoon implements ModInitializer {
 		JutsuRegistry.init();
 		JutsuCaster.init();
 		Progression.init();
+		LogSwap.init();
 		Guard.init();
+		Stride.init();
+		Vessel.init();
+		Squad.init();
+		Exam.init();
 		Melee.init();
 		ModItems.init();
 		ModEntities.init();
 		WorldSetup.init();
 		WorldEvents.init();
+		Hunt.init();
+		Raid.init();
 		LOGGER.info("Hollow Moon is rising with {} techniques", JutsuRegistry.all().size());
 	}
 }

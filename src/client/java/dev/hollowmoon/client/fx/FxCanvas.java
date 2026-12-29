@@ -113,6 +113,56 @@ public final class FxCanvas {
 		}
 	}
 
+	/** One feather lying in the plane of its direction and its side axis, from quill to tip. */
+	public void feather(Vec3 quill, Vec3 direction, Vec3 side, double length, double width, int color, int tip) {
+		Vec3 half = side.scale(width / 2);
+		Vec3 end = quill.add(direction.scale(length));
+		quad(FxSurface.FEATHER, quill.subtract(half), quill.add(half), end.add(half), end.subtract(half), color, tip);
+	}
+
+	/** Ball made of bands, so its surface can move. */
+	public void ball(FxSurface s, Vec3 at, double radius, int rings, int sides, double spin, int top, int bottom) {
+		if (s == FxSurface.MOLTEN) {
+			crust(at, radius, rings, sides, spin, top, bottom);
+			return;
+		}
+		for (int i = 0; i < rings; i++) {
+			double a0 = Math.PI * i / rings - Math.PI / 2;
+			double a1 = Math.PI * (i + 1) / rings - Math.PI / 2;
+			band(s, at, Math.cos(a0) * radius, Math.sin(a0) * radius, Math.cos(a1) * radius, Math.sin(a1) * radius, sides, spin, i < rings / 2 ? bottom : top, i < rings / 2 ? bottom : top);
+		}
+	}
+
+	/** A ball whose pattern runs unbroken from pole to pole and is drawn only on the near side, so it looks solid. */
+	private void crust(Vec3 at, double radius, int rings, int sides, double spin, int top, int bottom) {
+		for (int i = 0; i < rings; i++) {
+			double a0 = Math.PI * i / rings - Math.PI / 2;
+			double a1 = Math.PI * (i + 1) / rings - Math.PI / 2;
+			int color = i < rings / 2 ? bottom : top;
+			for (int j = 0; j < sides; j++) {
+				double t0 = spin + j * Math.TAU / sides;
+				double t1 = spin + (j + 1) * Math.TAU / sides;
+				Vec3 n = new Vec3(Math.cos((t0 + t1) / 2) * Math.cos((a0 + a1) / 2), Math.sin((a0 + a1) / 2), Math.sin((t0 + t1) / 2) * Math.cos((a0 + a1) / 2));
+				if (count + 4 > MAX_VERTICES || !faces(at.add(n.scale(radius)), n)) {
+					continue;
+				}
+				float u0 = (float) (7 * (1 - Math.abs(2.0 * j / sides - 1)));
+				float u1 = (float) (7 * (1 - Math.abs(2.0 * (j + 1) / sides - 1)));
+				float v0 = 5F * i / rings;
+				float v1 = 5F * (i + 1) / rings;
+				vertex(FxSurface.MOLTEN, at.add(Math.cos(t0) * Math.cos(a0) * radius, Math.sin(a0) * radius, Math.sin(t0) * Math.cos(a0) * radius), u0, v0, color);
+				vertex(FxSurface.MOLTEN, at.add(Math.cos(t0) * Math.cos(a1) * radius, Math.sin(a1) * radius, Math.sin(t0) * Math.cos(a1) * radius), u0, v1, color);
+				vertex(FxSurface.MOLTEN, at.add(Math.cos(t1) * Math.cos(a1) * radius, Math.sin(a1) * radius, Math.sin(t1) * Math.cos(a1) * radius), u1, v1, color);
+				vertex(FxSurface.MOLTEN, at.add(Math.cos(t1) * Math.cos(a0) * radius, Math.sin(a0) * radius, Math.sin(t1) * Math.cos(a0) * radius), u1, v0, color);
+			}
+		}
+	}
+
+	/** Whether a surface at a point is turned toward the viewer. */
+	public boolean faces(Vec3 at, Vec3 normal) {
+		return camera.subtract(at).dot(normal) > 0;
+	}
+
 	/** Eight-sided crystal. */
 	public void shard(Vec3 at, Vec3 axis, double length, double width, double spin, int color) {
 		Vec3 n = axis.normalize();

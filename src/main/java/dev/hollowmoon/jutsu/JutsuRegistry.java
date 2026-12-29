@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class JutsuRegistry {
 	private static final Map<String, Jutsu> ALL = new LinkedHashMap<>();
+	private static final Map<String, Jutsu> OWL = new LinkedHashMap<>();
 
 	private JutsuRegistry() {
 	}
@@ -30,6 +31,7 @@ public final class JutsuRegistry {
 		register(new Jutsu("moonfall", "Moonfall", Element.HOLLOW, Rank.BLADE, 85, 500, List.of(Sign.MOON, Sign.PEAK, Sign.FLAME, Sign.MOON), JutsuRegistry::moonfall));
 		register(new Jutsu("beast_call", "Beast Call", Element.HOLLOW, Rank.BLADE, 90, 1200, List.of(Sign.MOON, Sign.FEATHER, Sign.PEAK, Sign.WAVE), Beast::call));
 		register(new Jutsu("lantern_colossus", "Lantern Colossus", Element.HOLLOW, Rank.SHADE, 150, 1800, List.of(Sign.FLAME, Sign.FEATHER, Sign.PEAK, Sign.SPARK, Sign.MOON), JutsuRegistry::lanternColossus));
+		GrandJutsu.init();
 	}
 
 	public static void register(Jutsu jutsu) {
@@ -38,8 +40,17 @@ public final class JutsuRegistry {
 		}
 	}
 
+	/** Techniques that exist only while the owl is loose. */
+	static void registerOwl(Jutsu jutsu) {
+		OWL.put(jutsu.id(), jutsu);
+	}
+
+	public static Collection<Jutsu> owl() {
+		return OWL.values();
+	}
+
 	public static Jutsu get(String id) {
-		return ALL.get(id);
+		return ALL.getOrDefault(id, OWL.get(id));
 	}
 
 	public static Collection<Jutsu> all() {

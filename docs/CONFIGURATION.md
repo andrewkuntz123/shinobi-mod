@@ -30,4 +30,5 @@ These settings are for each player's own game. There are no server settings yet.
 |---|---|---|
 | `/tsukikage where` | Everyone | Shows where the village is |
 | `/tsukikage build` | Operators | Builds the village where you stand. It replaces about 70 blocks in every direction and cannot be undone |
+| `/tsukikage raid` | Operators | Starts a raid on the village. Needs a village, and a difficulty above Peaceful |
 | `/hmfx <name>` | Everyone, only on their own screen | Plays an effect without casting it |

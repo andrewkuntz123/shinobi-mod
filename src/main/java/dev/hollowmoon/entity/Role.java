@@ -16,11 +16,15 @@ public enum Role {
 		"If you see glass antlers in the trees, do not run. It likes running."),
 	NETTLE("Old Nettle", Service.SEAL, "Below the south plaza there is a room we do not put on maps. You did not hear it from me.",
 		"I have written down every name this village ever lost. There is always another page."),
+	SORREL("Captain Sorrel Vane", Service.SQUAD, "Suzu hums when she is frightened. Jiro hits things. You will learn to tell when to worry.",
+		"A squad is three people agreeing not to die at the same time."),
+	ODALYS("Examiner Odalys Crane", Service.EXAM, "One lantern, one minute, everyone in your way. Then three duels. Still interested?",
+		"I have failed people who are statues now. Do not take it personally."),
 	WEAVER("Weaver", Service.NONE, "Mind the lamps. They are older than the houses."),
 	MASON("Mason", Service.NONE, "Seven tiers on that spire, and I carried stone for four."),
 	GARDENER("Gardener", Service.NONE, "The blossoms open toward the shard, not the sun. Strange, isn't it?");
 
-	public enum Service { NONE, MISSIONS, TECHNIQUES, HEAL, FOOD, SEAL }
+	public enum Service { NONE, MISSIONS, TECHNIQUES, HEAL, FOOD, SEAL, SQUAD, EXAM }
 
 	public final String title;
 	public final Service service;

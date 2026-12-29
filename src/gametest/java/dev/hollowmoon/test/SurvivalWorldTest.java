@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
  * Seeds are fixed so a failure can be repeated. HM_SEED picks one of them, or any other.
  */
 public final class SurvivalWorldTest implements FabricClientGameTest {
-	private static final String[] SEEDS = {"-6427482907849010906", "1001", "2002"};
+	private static final String[] SEEDS = {"-6427482907849010906", "1001", "2002", "1002", "1003", "1004", "1005", "3003"};
 
 	private record Route(boolean open, String detail, int y, int z) {
 	}

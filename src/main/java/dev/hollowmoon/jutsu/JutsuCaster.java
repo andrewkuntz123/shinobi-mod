@@ -6,7 +6,11 @@ import dev.hollowmoon.clan.Clan;
 import dev.hollowmoon.clan.PhaseEyes;
 import dev.hollowmoon.mission.Mission;
 import dev.hollowmoon.mission.MissionLog;
+import dev.hollowmoon.movement.LogSwap;
 import dev.hollowmoon.network.Payloads;
+import dev.hollowmoon.seal.Vessel;
+import dev.hollowmoon.squad.Squad;
+import dev.hollowmoon.world.Hunt;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -42,6 +46,10 @@ public final class JutsuCaster {
 				case "mission" -> MissionLog.accept(context.player(), payload.id());
 				case "abandon" -> MissionLog.abandon(context.player());
 				case "bloodline" -> awaken(context.player());
+				case "swap" -> LogSwap.prepare(context.player());
+				case "unseal" -> Vessel.toggle(context.player());
+				case "hunt" -> Hunt.track(context.player(), payload.id());
+				case "disband" -> Squad.disband(context.player());
 				case "service" -> dev.hollowmoon.entity.Resident.serve(context.player(), payload.id());
 				default -> {
 				}
@@ -58,8 +66,24 @@ public final class JutsuCaster {
 		if (!player.isAlive() || player.isSpectator()) {
 			return Result.UNABLE;
 		}
+		if (Vessel.wild(player)) {
+			return Result.UNABLE;
+		}
 		if (Clash.push(player)) {
 			return Result.PUSHED;
+		}
+		boolean owl = JutsuRegistry.owl().contains(jutsu);
+		if (owl != (Vessel.stage(player) == Vessel.LOOSED)) {
+			return Result.UNABLE;
+		}
+		if (owl) {
+			if (!ready(player, id)) {
+				return Result.COOLING_DOWN;
+			}
+			cool(player, id, jutsu.cooldown());
+			// The owl's strength is its own, but it leans on the rank of whoever carries it.
+			jutsu.behavior().cast(new CastContext(player.level(), player, 1 + 0.2F * ShinobiData.of(player).rank().ordinal()));
+			return Result.CAST;
 		}
 		ShinobiData data = ShinobiData.of(player);
 		if (!data.rank().atLeast(jutsu.rank())) {
@@ -150,11 +174,11 @@ public final class JutsuCaster {
 		READY_AT.remove(player.getUUID());
 	}
 
-	private static boolean ready(ServerPlayer player, String key) {
+	public static boolean ready(ServerPlayer player, String key) {
 		return READY_AT.getOrDefault(player.getUUID(), Map.of()).getOrDefault(key, 0L) <= player.level().getServer().getTickCount();
 	}
 
-	private static void cool(ServerPlayer player, String key, int ticks) {
+	public static void cool(ServerPlayer player, String key, int ticks) {
 		READY_AT.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(key, (long) player.level().getServer().getTickCount() + ticks);
 		if (ServerPlayNetworking.canSend(player, Payloads.Cooldown.TYPE)) {
 			ServerPlayNetworking.send(player, new Payloads.Cooldown(key, ticks));

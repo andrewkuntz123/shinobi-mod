@@ -1,6 +1,8 @@
 package dev.hollowmoon.entity;
 
 import dev.hollowmoon.network.Payloads;
+import dev.hollowmoon.squad.Exam;
+import dev.hollowmoon.squad.Squad;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -102,6 +104,12 @@ public final class Resident extends PathfinderMob {
 			player.getFoodData().eat(14, 0.9F);
 			player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 2400, 0));
 			return true;
+		}
+		if (wanted.equals(Role.Service.SQUAD.name())) {
+			return Squad.speak(player);
+		}
+		if (wanted.equals(Role.Service.EXAM.name())) {
+			return Exam.begin(player);
 		}
 		return wanted.equals(Role.Service.SEAL.name()) && ModEntities.breakSeal(player);
 	}

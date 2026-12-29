@@ -72,7 +72,7 @@ public final class PerfProbe implements ClientModInitializer {
 		if (phase == 1 && step % 60 == 0) {
 			FxPreviewCommand.play("moonfall");
 		}
-		String[] heavy = {"moonfall", "cinder_bloom", "lantern_colossus", "basalt_crown", "eclipse"};
+		String[] heavy = {"moonfall", "cinder_bloom", "lantern_colossus", "basalt_crown", "eclipse", "kiln_sun", "sunken_cathedral", "stone_sundial", "stitched_sky", "heaven_pinwheel"};
 		int wanted = phase == 2 ? 10 : phase == 3 ? 40 : 0;
 		for (int i = FxEngine.activeCount(); i < wanted; i++) {
 			FxPreviewCommand.play(heavy[(i + step) % heavy.length]);

@@ -74,7 +74,13 @@ public final class ResidentModel extends EntityModel<ResidentRenderState> {
 		leftLeg.xRot = -swing * 1.1F;
 		scarf.xRot = 0.15F + state.walkAnimationSpeed * 0.9F + breath * 0.06F;
 		scarf.zRot = Mth.sin(state.ageInTicks * 0.11F) * 0.08F;
-		if (state.hostile) {
+		if (state.braced) {
+			// Both forearms up like a closed gate.
+			rightArm.xRot = -1.5F;
+			leftArm.xRot = -1.5F;
+			rightArm.yRot = -0.65F;
+			leftArm.yRot = 0.65F;
+		} else if (state.hostile) {
 			// Low running stance with the arms swept back.
 			body.xRot = 0.22F;
 			rightArm.xRot = 0.5F + state.walkAnimationSpeed * 0.5F - state.strike * 2.4F;

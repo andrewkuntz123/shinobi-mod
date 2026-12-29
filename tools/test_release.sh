@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.." || exit 2
 mkdir -p build/lanes
 ./gradlew jar gametestJar --console=plain > build/lanes/compile.log 2>&1 || { grep -E 'error:|went wrong' -A3 build/lanes/compile.log | head -40; exit 1; }
 client() {
-	timeout 170 ./gradlew releaseClient --console=plain > "build/lanes/release-$HM_LANE.log" 2>&1
+	timeout 280 ./gradlew releaseClient --console=plain > "build/lanes/release-$HM_LANE.log" 2>&1
 	echo $? > "build/lanes/release-$HM_LANE.exit"
 }
 export -f client

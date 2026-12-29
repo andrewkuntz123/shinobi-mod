@@ -35,5 +35,11 @@
 	"entity.hollowmoon.gate_pangolin": "The Gate Pangolin",
 	"entity.hollowmoon.lantern_moth": "The Lantern Moth",
 	"item.hollowmoon.pangolin_contract": "Contract Scroll: Gate Pangolin",
-	"item.hollowmoon.moth_contract": "Contract Scroll: Lantern Moth"
+	"item.hollowmoon.moth_contract": "Contract Scroll: Lantern Moth",
+	"key.hollowmoon.swap": "Log Swap",
+	"key.hollowmoon.unseal": "Unseal the Owl",
+	"entity.hollowmoon.rival_shinobi": "Rival Shinobi",
+	"entity.hollowmoon.squadmate": "Squadmate",
+	"entity.hollowmoon.swap_log": "Log",
+	"item.hollowmoon.sealing_tag": "Sealing Tag: Nagihane"
 }

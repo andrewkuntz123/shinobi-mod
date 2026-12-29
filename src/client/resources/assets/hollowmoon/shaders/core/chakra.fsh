@@ -82,6 +82,49 @@ vec2 facet(vec2 uv, float t) {
     return vec2(0.28 + rim + vein * 0.7, rim * 0.5 + vein * 0.6);
 }
 
+// Sheets of water: bright caustic lines over a dim body, with foam along the top edge.
+vec2 water(vec2 uv, float t) {
+    vec2 p = uv * vec2(2.5, 3.0);
+    p += 0.35 * vec2(fbm(p + t * 0.5), fbm(p - t * 0.4 + 9.0));
+    float a = abs(noise(p * 2.0 + vec2(0.0, t * 1.4)) - 0.5);
+    float b = abs(noise(p * 3.7 - vec2(t * 0.6, -t * 1.9)) - 0.5);
+    float net = smoothstep(0.09, 0.0, a) + 0.6 * smoothstep(0.07, 0.0, b);
+    float foam = smoothstep(0.80, 1.0, uv.y + 0.12 * noise(vec2(uv.x * 9.0, t * 3.0)));
+    float edge = smoothstep(0.0, 0.06, uv.y);
+    return vec2((0.20 + net * 0.55 + foam * 0.3) * edge, (net * 0.16 + foam * 0.16) * edge);
+}
+
+// Cooling crust over something very hot.
+vec2 molten(vec2 uv, float t) {
+    vec2 p = uv * vec2(1.7, 2.1);
+    p += 0.5 * vec2(fbm(p + t * 0.12), fbm(p + 4.0 - t * 0.1));
+    float crack = smoothstep(0.13, 0.0, abs(fbm(p * 1.7) - 0.47));
+    float heat = fbm(p * 0.9 - t * 0.25);
+    return vec2(0.10 + heat * 0.35 + crack * 0.9, pow(crack, 3.0) * 0.85);
+}
+
+// One feather: u runs from quill to tip, v across. Barbs slant away from a bright shaft.
+vec2 feather(vec2 uv, float t) {
+    float d = abs(uv.y * 2.0 - 1.0);
+    float width = sin(pow(clamp(uv.x, 0.0, 1.0), 0.6) * 3.1416) * 0.96 + 0.03;
+    float inside = smoothstep(width, width - 0.12, d);
+    float barbs = 0.55 + 0.45 * smoothstep(0.25, 0.6, fract(uv.x * 22.0 - d * 3.5));
+    float shaft = smoothstep(0.10, 0.0, d);
+    float rim = smoothstep(width - 0.24, width, d) * inside;
+    float shimmer = 0.8 + 0.2 * noise(vec2(uv.x * 4.0 - t * 1.6, uv.y * 3.0));
+    return vec2((inside * barbs * 0.42 + rim * 0.45 + shaft * inside * 0.7) * shimmer, (shaft * 0.55 + rim * 0.22) * inside);
+}
+
+// Flow with a soft round edge, for smoke, fog and fire that must not show its corners.
+vec2 puff(vec2 uv, float t) {
+    float r = length(uv * 2.0 - 1.0);
+    float ragged = r + 0.55 * (fbm(uv * 3.0 + vec2(t * 0.5, -t * 0.8)) - 0.45);
+    float mask = smoothstep(0.95, 0.15, ragged) * smoothstep(1.0, 0.85, r);
+    float body = fbm(uv * 4.0 + fbm(uv * 3.0 - t * 0.7) * 1.8 - vec2(0.0, t * 1.1));
+    float strands = smoothstep(0.32, 0.75, body);
+    return vec2((0.22 + strands * 0.6) * mask, pow(strands, 4.0) * mask * 0.3);
+}
+
 vec4 finishColor(vec4 color) {
     #ifdef OIT_ACCUMULATE
     color = sampleColorForAccumulation(color);
@@ -99,7 +142,11 @@ void main() {
     else if (style < 1.5) energy = flow(uv, t);
     else if (style < 2.5) energy = brokenRing(uv, t);
     else if (style < 3.5) energy = beam(uv, t);
-    else energy = facet(uv, t);
+    else if (style < 4.5) energy = facet(uv, t);
+    else if (style < 5.5) energy = water(uv, t);
+    else if (style < 6.5) energy = molten(uv, t);
+    else if (style < 7.5) energy = feather(uv, t);
+    else energy = puff(uv, t);
 
     float fog = 1.0 - total_fog_value(sphericalDistance, cylindricalDistance,
         FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);

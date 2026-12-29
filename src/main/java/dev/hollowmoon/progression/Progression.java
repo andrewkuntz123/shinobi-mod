@@ -5,6 +5,7 @@ import dev.hollowmoon.clan.PhaseEyes;
 import dev.hollowmoon.entity.Beast;
 import dev.hollowmoon.mission.Mission;
 import dev.hollowmoon.mission.MissionLog;
+import dev.hollowmoon.movement.Stride;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
@@ -36,7 +37,7 @@ public final class Progression {
 
 	private static void regenerate(ServerPlayer player) {
 		ShinobiData data = ShinobiData.of(player);
-		if (player.isAlive() && !PhaseEyes.isOpen(player) && data.chakra() < data.maxChakra()) {
+		if (player.isAlive() && !PhaseEyes.isOpen(player) && !Stride.pays(player) && data.chakra() < data.maxChakra()) {
 			float rate = player.isCrouching() && player.onGround() ? 3.5F : 1.1F;
 			data.withChakra(data.chakra() + rate).save(player);
 		}

@@ -33,6 +33,7 @@ public final class AshenRogue extends Monster {
 		goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+		targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Squadmate.class, true));
 	}
 
 	@Override

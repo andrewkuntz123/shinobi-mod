@@ -12,6 +12,9 @@ import dev.hollowmoon.mission.Mission;
 import dev.hollowmoon.mission.MissionLog;
 import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.progression.Rank;
+import dev.hollowmoon.seal.Vessel;
+import dev.hollowmoon.squad.Squad;
+import dev.hollowmoon.world.Finger;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -22,7 +25,7 @@ import net.minecraft.network.chat.Component;
 
 /** The Shinobi Scroll: path, techniques and missions on one unrolled sheet. */
 public final class ScrollScreen extends Screen {
-	public enum Tab { PATH, TECHNIQUES, MISSIONS, SETTINGS }
+	public enum Tab { PATH, TECHNIQUES, MISSIONS, BONDS, SETTINGS }
 
 	private record Hit(int x, int y, int w, int h, Runnable action) {
 		boolean has(double mx, double my) {
@@ -79,7 +82,7 @@ public final class ScrollScreen extends Screen {
 			g.fill(side, y + H + 3, side + 5, y + H + 5, GOLD);
 		}
 		ShinobiData data = ShinobiData.of(minecraft.player);
-		g.text(font, "Shinobi Scroll", x + 12, y + 10, MOON);
+		g.text(font, "Scroll", x + 12, y + 10, MOON);
 		int tx = x + W - 12;
 		for (int i = Tab.values().length - 1; i >= 0; i--) {
 			Tab each = Tab.values()[i];
@@ -90,13 +93,14 @@ public final class ScrollScreen extends Screen {
 				g.fill(tx, y + 20, tx + font.width(name), y + 21, GOLD);
 			}
 			hits.add(new Hit(tx - 3, y + 6, font.width(name) + 6, 16, () -> tab = each));
-			tx -= 12;
+			tx -= 10;
 		}
 		g.fill(x + 12, y + 25, x + W - 12, y + 26, 0x40DCE4FF);
 		switch (tab) {
 			case PATH -> path(g, data, x + 12, y + 34);
 			case TECHNIQUES -> techniques(g, data, x + 12, y + 34);
 			case MISSIONS -> missions(g, data, x + 12, y + 34);
+			case BONDS -> bonds(g, data, x + 12, y + 34);
 			case SETTINGS -> settings(g, x + 12, y + 34);
 		}
 	}
@@ -145,16 +149,49 @@ public final class ScrollScreen extends Screen {
 	}
 
 	private void techniques(GuiGraphicsExtractor g, ShinobiData data, int x, int y) {
+		int wide = (W - 24 - 6) / 2;
+		int index = 0;
 		for (Jutsu jutsu : JutsuRegistry.all()) {
+			int cx = x + index % 2 * (wide + 6);
+			int cy = y + index / 2 * 22;
 			boolean known = data.rank().atLeast(jutsu.rank());
 			int c = known ? jutsu.element().color : DIM;
-			button(g, x, y, W - 24, 16, c, known ? () -> ShinobiInput.select(jutsu) : null);
-			g.text(font, jutsu.title(), x + 8, y + 4, c);
-			String detail = known ? Math.round(jutsu.cost()) + " chakra, " + jutsu.cooldown() / 20.0 + "s" : "Unlocks at " + jutsu.rank().title;
-			g.text(font, detail, x + 106, y + 4, DIM);
-			String mastery = "Mastery " + Math.min(100, data.masteryOf(jutsu.id()));
-			g.text(font, mastery, x + W - 32 - font.width(mastery), y + 4, known ? MOON : DIM);
-			y += 17;
+			button(g, cx, cy, wide, 20, c, known ? () -> ShinobiInput.select(jutsu) : null);
+			g.text(font, jutsu.title(), cx + 7, cy + 2, c);
+			g.text(font, known ? Math.round(jutsu.cost()) + " chakra, " + jutsu.cooldown() / 20 + "s" : "At " + jutsu.rank().title, cx + 7, cy + 11, DIM);
+			String mastery = String.valueOf(Math.min(100, data.masteryOf(jutsu.id())));
+			g.text(font, mastery, cx + wide - 5 - font.width(mastery), cy + 11, known ? MOON : DIM);
+			index++;
+		}
+	}
+
+	/** Everyone tied to the player: the squad, the owl, and the five they are hunting. */
+	private void bonds(GuiGraphicsExtractor g, ShinobiData data, int x, int y) {
+		boolean squad = data.masteryOf(Squad.KEY) > 0;
+		button(g, x, y, W - 24, 19, 0xFF7CFFD0, squad ? () -> send("disband", "") : null);
+		g.text(font, "Squad", x + 8, y + 5, 0xFF7CFFD0);
+		g.text(font, squad ? "Suzu Arden and Jiro Fenn" : "Ask Captain Sorrel in Tsukikage", x + 62, y + 5, squad ? MOON : DIM);
+		if (squad) {
+			g.text(font, "(part)", x + W - 32 - font.width("(part)"), y + 5, DIM);
+		}
+		boolean vessel = data.masteryOf(Vessel.KEY) > 0;
+		button(g, x, y + 22, W - 24, 19, 0xFFFFC94A, null);
+		g.text(font, "Nagihane", x + 8, y + 27, 0xFFFFC94A);
+		g.text(font, vessel ? "Wounds crack the seal, " + ShinobiInput.UNSEAL.getTranslatedKeyMessage().getString() + " frees her" : "Needs a Sealing Tag", x + 62, y + 27, vessel ? MOON : DIM);
+		g.text(font, "The Five Fingers of the Ashen Hand", x, y + 49, 0xFFFF6A5A);
+		for (Finger finger : Finger.values()) {
+			int row = y + 61 + finger.ordinal() * 19;
+			boolean caught = finger.caught(data);
+			boolean open = finger.open(data);
+			int c = open ? finger.style.color : DIM;
+			button(g, x, row, W - 24, 17, c, open ? () -> {
+				send("hunt", finger.name());
+				onClose();
+			} : null);
+			g.text(font, caught || open ? finger.title : "?", x + 8, row + 5, c);
+			g.text(font, caught || open ? finger.style.title : "", x + 104, row + 5, DIM);
+			String right = caught ? "Finished" : open ? "Track" : data.rank().atLeast(finger.rank) ? "No trail yet" : "At " + finger.rank.title;
+			g.text(font, right, x + W - 32 - font.width(right), row + 5, open ? GOLD : DIM);
 		}
 	}
 

@@ -146,7 +146,46 @@ public final class Payloads {
 		}
 	}
 
+	/** The player's feet found a wall or a branch, or left it. The server checks and takes the chakra. */
+	public record Step(int mode) implements CustomPacketPayload {
+		public static final Type<Step> TYPE = new Type<>(HollowMoon.id("step"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Step> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Step::mode, Step::new);
+
+		@Override
+		public Type<Step> type() {
+			return TYPE;
+		}
+	}
+
+	/** Someone nearby is running on a wall. Zero means they let go. */
+	public record Striding(int entity, int mode) implements CustomPacketPayload {
+		public static final Type<Striding> TYPE = new Type<>(HollowMoon.id("striding"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Striding> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Striding::entity, ByteBufCodecs.VAR_INT, Striding::mode, Striding::new);
+
+		@Override
+		public Type<Striding> type() {
+			return TYPE;
+		}
+	}
+
+	/** How much of the sealed owl shows in someone. */
+	public record Owl(int entity, int stage, float leak, float grip, boolean wild) implements CustomPacketPayload {
+		public static final Type<Owl> TYPE = new Type<>(HollowMoon.id("owl"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Owl> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Owl::entity, ByteBufCodecs.VAR_INT, Owl::stage, ByteBufCodecs.FLOAT, Owl::leak, ByteBufCodecs.FLOAT, Owl::grip, ByteBufCodecs.BOOL, Owl::wild, Owl::new);
+
+		@Override
+		public Type<Owl> type() {
+			return TYPE;
+		}
+	}
+
 	public static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Striding.TYPE, Striding.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Owl.TYPE, Owl.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Weave.TYPE, Weave.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Eyes.TYPE, Eyes.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ClashState.TYPE, ClashState.CODEC);

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.11.0 (2026-12-28)
+
+- **The sealed owl:** a Sealing Tag binds Nagihane inside you. Damage cracks the seal, first into a feather mantle and then into the full owl, with three attacks and the risk of losing control
+- **Movement:** water walking, running up and along walls, tree leaping, and Log Swap
+- **Squad and exam:** two teammates, a captain who teaches, and a promotion exam with a survival stage and three duels
+- **Rivals:** four schools from two rival villages, raids on Tsukikage, and the Five Fingers of the Ashen Hand to hunt down
+- **Five large techniques:** Heaven's Pinwheel, Sunken Cathedral, Stone Sundial, Stitched Sky and Kiln Sun
+- A Bonds page in the scroll, and two new residents, who also move into villages built by 0.10.0
+
+Fixed:
+
+- The village's gate road could end in a drop too high to climb back up
+- The Drowned Bell could repeat its undertow from too far away to hurt anyone
+- The gate could face open sea. New worlds now avoid this when choosing where to build
+
+A 0.10.0 world was opened in this version and kept its progress. Back up your world first anyway.
+
 ## 0.10.0 (2026-12-28)
 
 - Animated hand signs before every technique, in first and third person. They get faster with practice, and guarding breaks them off

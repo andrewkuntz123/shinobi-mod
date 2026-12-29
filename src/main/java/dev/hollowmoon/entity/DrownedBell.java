@@ -23,6 +23,13 @@ public final class DrownedBell extends Boss {
 	public static final int TOLL_TRAVEL = 28;
 	public static final double TOLL_RADIUS = 14;
 
+	private static final int CALL = 0;
+	private static final int TOLL = 1;
+	private static final int UNDERTOW = 2;
+	/** The undertow drags people about three blocks before it shatters, and the blast reaches five. */
+	private static final double UNDERTOW_REACH = 8;
+	private int last = -1;
+
 	public DrownedBell(EntityType<? extends DrownedBell> type, Level level) {
 		super(type, level, BossEvent.BossBarColor.GREEN);
 		setNoGravity(true);
@@ -73,15 +80,20 @@ public final class DrownedBell extends Boss {
 
 	@Override
 	protected int act(ServerLevel level, LivingEntity target, boolean enraged) {
-		int choice = getRandom().nextInt(5);
-		if (choice == 0 && level.getEntitiesOfClass(Drowned.class, getBoundingBox().inflate(24)).size() < 4) {
+		int roll = getRandom().nextInt(5);
+		int choice = roll == 0 ? CALL : roll <= 2 ? TOLL : UNDERTOW;
+		if (choice != TOLL && choice == last || choice == UNDERTOW && distanceTo(target) > UNDERTOW_REACH) {
+			choice = TOLL;
+		}
+		last = choice;
+		if (choice == CALL && level.getEntitiesOfClass(Drowned.class, getBoundingBox().inflate(24)).size() < 4) {
 			Payloads.broadcast(level, "undertow", ground(level), new Vec3(6, 0, 0));
 			for (int i = -1; i <= 1; i += 2) {
 				EntityTypes.DROWNED.spawn(level, BlockPos.containing(target.position().add(i * 5, 0.5, 4)), EntitySpawnReason.MOB_SUMMONED);
 			}
 			return 60;
 		}
-		if (choice <= 2) {
+		if (choice != UNDERTOW) {
 			int tolls = enraged ? 3 : 1;
 			for (int i = 0; i < tolls; i++) {
 				later(i * 18 + 1, () -> toll(level));

@@ -31,4 +31,17 @@ Run these from Git Bash or another Bash shell. They open real game windows, so e
 | `tools/measure_performance.sh` | Frame and server times in the village. Run `SaveTest` first |
 | `tools/test_startup.sh` | Starts the game repeatedly with and without the mod and counts crashes |
 
-`LegacyTest:eyes` runs one part of that test (`signs`, `eyes`, `clash`, `beasts` or `gallery`). `SurvivalWorldTest:1001` runs that test with world seed 1001. Logs go to `build/lanes/`, screenshots to `build/run/<lane>/screenshots/`.
+A name after a colon runs one part of a test, so the parts can run side by side:
+
+| Test | Parts |
+|---|---|
+| `LegacyTest` | `signs`, `eyes`, `clash`, `beasts`, `gallery` |
+| `StrideTest` | `water`, `walls`, `leap`, `swap` |
+| `OwlTest` | `seal`, `wild` |
+| `RivalTest` | `schools`, `hunt`, `raid` |
+| `SquadTest` | `squad`, `exam` |
+| `GrandGalleryTest` | `small`, or the id of one of the five large techniques |
+
+`UpgradeTest` opens a world from an older version. Set `HM_OLD_WORLD` to the world folder left by that version's `SaveTest`; without it, the test does nothing. The raid and squad tests need `HM_LIMIT=300`.
+
+ `SurvivalWorldTest:1001` runs that test with world seed 1001. Logs go to `build/lanes/`, screenshots to `build/run/<lane>/screenshots/`.

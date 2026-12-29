@@ -58,6 +58,21 @@ sentence of two to five. They are the "gather" beat of every technique.
 Called through a ring of all six signs. The Gate Pangolin carries an old village gate on its back;
 the Lantern Moth carries a lit lantern under each great wing.
 
+## Nagihane
+The owl under the moon, sealed in a person. Never a beast of fire or tails: feathers, moonlight and gold
+eyes. Three stages: leaking (a mantle), loose (the whole owl), wild (red eyes, and she decides).
+
+## Rivals
+| School | From | Signature |
+|---|---|---|
+| Mistblade | Shiosato, the salt village | steps through fog to stand behind you; sometimes leaves a log |
+| Needlecaller | Shiosato | a line of belled needles, then distance |
+| Ironflower | Tetsuhana, the iron orchard | braces so nothing gets through the front, then iron petals tear up the ground |
+| Kilnbreather | Tetsuhana | rushes in, then one long breath of fire |
+| Inkhand | the Ashen Hand | three silhouettes, three lances |
+
+The Ashen Hand is led by five Fingers: Little Cinder, Wen the Quiet, Old Splinter, Mother Anvil, Nobody's Hand.
+
 ## Progression
 Ranks: Initiate, Lantern, Blade, Shade, Eclipse. Rank rises through missions and a
 trial fight. Technique mastery grows with use and changes how the technique looks.
@@ -68,7 +83,8 @@ shard suspended above it. Districts: Warden's Spire, Sign School, Lantern Market
 Terrace Homes, Mender's House, Archive of Names, Proving Grounds, Undercroft.
 
 People: Warden Ishe Morrow (leader), Toma Reed (sign teacher), Sister Quill (mender),
-Bram Okoro (noodle cook), Vesper Kane (scout captain), Old Nettle (archivist).
+Bram Okoro (noodle cook), Vesper Kane (scout captain), Old Nettle (archivist),
+Captain Sorrel Vane (squads), Examiner Odalys Crane (the exam). Teammates: Suzu Arden and Jiro Fenn.
 
 ## Threats
 Ashen Hand rogues, hollowborn beasts, and three bosses: the Glass Stag, the Drowned

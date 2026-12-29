@@ -3,6 +3,7 @@ package dev.hollowmoon.jutsu;
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.clan.Bloodline;
 import dev.hollowmoon.clan.Clan;
+import dev.hollowmoon.clan.PhaseEyes;
 import dev.hollowmoon.mission.Mission;
 import dev.hollowmoon.mission.MissionLog;
 import dev.hollowmoon.network.Payloads;
@@ -11,21 +12,28 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /** The only place a technique can start. Every rule is checked here, on the server. */
 public final class JutsuCaster {
 	private static final String DASH = "dash";
+	/** Techniques that fly along the aim, with how far they reach and how many ticks they can be met. */
+	private static final Map<String, int[]> AIMED = Map.of("crescent_gale", new int[] {22, 24}, "thornbolt", new int[] {32, 8}, "coilwave", new int[] {22, 12});
 	private static final Map<UUID, Map<String, Long>> READY_AT = new HashMap<>();
 
-	public enum Result { CAST, UNKNOWN, UNABLE, RANK_TOO_LOW, COOLING_DOWN, NO_CHAKRA }
+	public enum Result { CAST, UNKNOWN, UNABLE, RANK_TOO_LOW, COOLING_DOWN, NO_CHAKRA, WEAVING, PUSHED }
 
 	private JutsuCaster() {
 	}
 
 	public static void init() {
 		InkDoubles.init();
+		HandSigns.init();
+		Clash.init();
+		PhaseEyes.init();
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Cast.TYPE, (payload, context) -> tryCast(context.player(), payload.jutsu()));
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Dash.TYPE, (payload, context) -> dash(context.player(), payload.backward()));
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Choose.TYPE, (payload, context) -> {
@@ -50,12 +58,22 @@ public final class JutsuCaster {
 		if (!player.isAlive() || player.isSpectator()) {
 			return Result.UNABLE;
 		}
+		if (Clash.push(player)) {
+			return Result.PUSHED;
+		}
 		ShinobiData data = ShinobiData.of(player);
 		if (!data.rank().atLeast(jutsu.rank())) {
 			return Result.RANK_TOO_LOW;
 		}
 		if (!ready(player, id)) {
 			return Result.COOLING_DOWN;
+		}
+		if (HandSigns.busy(player)) {
+			return Result.WEAVING;
+		}
+		if (id.equals("beast_call") && data.contract().isEmpty()) {
+			player.sendSystemMessage(Component.literal("No beast knows your name yet. Sign a contract scroll first.").withStyle(ChatFormatting.GRAY));
+			return Result.UNABLE;
 		}
 		if (data.chakra() < jutsu.cost()) {
 			return Result.NO_CHAKRA;
@@ -64,17 +82,35 @@ public final class JutsuCaster {
 		float power = (1 + 0.15F * data.rank().ordinal()) * mastery * data.clan().powerFor(jutsu.element());
 		data.withChakra(data.chakra() - jutsu.cost()).practised(id).save(player);
 		cool(player, id, jutsu.cooldown());
-		CastContext cast = new CastContext(player.level(), player, power);
-		jutsu.behavior().cast(cast);
-		InkDoubles.repeat(cast, jutsu);
+		int weave = jutsu.weaveTicks(data.masteryOf(id));
+		HandSigns.begin(player, jutsu, PhaseEyes.has(player, PhaseEyes.Phase.ECLIPSE) ? Math.max(2, weave / 2) : weave, () -> release(player, jutsu, power));
+		PhaseEyes.grow(player, 1);
 		MissionLog.advance(player, Mission.Goal.PRACTICE, 1);
 		return Result.CAST;
+	}
+
+	/** The last sign is made: aim is read now, not when the key was pressed. */
+	private static void release(ServerPlayer player, Jutsu jutsu, float power) {
+		CastContext cast = new CastContext(player.level(), player, PhaseEyes.has(player, PhaseEyes.Phase.ECLIPSE) ? power * 1.25F : power);
+		int[] aimed = AIMED.get(jutsu.id());
+		if (aimed != null) {
+			Clash.Flight flight = Clash.launch(cast.level(), player, cast.eye(), cast.aim(aimed[0]), aimed[1], cast.power(), jutsu.element().color);
+			if (flight.broken()) {
+				return;
+			}
+			cast = cast.withFlight(flight);
+		}
+		jutsu.behavior().cast(cast);
+		InkDoubles.repeat(cast, jutsu);
 	}
 
 	public static Result awaken(ServerPlayer player) {
 		ShinobiData data = ShinobiData.of(player);
 		if (data.clan() == Clan.NONE || !player.isAlive() || player.isSpectator()) {
 			return Result.UNABLE;
+		}
+		if (data.clan() == Clan.KAGAMORI) {
+			return PhaseEyes.use(new CastContext(player.level(), player, 1)) ? Result.CAST : Result.NO_CHAKRA;
 		}
 		if (!ready(player, Bloodline.KEY)) {
 			return Result.COOLING_DOWN;
@@ -107,6 +143,11 @@ public final class JutsuCaster {
 		player.syncVelocity = true;
 		player.resetFallDistance();
 		return Result.CAST;
+	}
+
+	/** Makes every technique ready again. */
+	public static void clearCooldowns(ServerPlayer player) {
+		READY_AT.remove(player.getUUID());
 	}
 
 	private static boolean ready(ServerPlayer player, String key) {

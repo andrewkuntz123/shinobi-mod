@@ -31,5 +31,9 @@
 	"item.hollowmoon.moon_sliver": "Moon Sliver",
 	"item.hollowmoon.ink_bomb": "Ink Bomb",
 	"item.hollowmoon.crescent_blade": "Crescent Blade",
-	"entity.hollowmoon.thrown_tool": "Thrown Tool"
+	"entity.hollowmoon.thrown_tool": "Thrown Tool",
+	"entity.hollowmoon.gate_pangolin": "The Gate Pangolin",
+	"entity.hollowmoon.lantern_moth": "The Lantern Moth",
+	"item.hollowmoon.pangolin_contract": "Contract Scroll: Gate Pangolin",
+	"item.hollowmoon.moth_contract": "Contract Scroll: Lantern Moth"
 }

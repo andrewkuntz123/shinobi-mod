@@ -42,7 +42,8 @@ public final class SaveTest implements FabricClientGameTest {
 			check(ask(server, p -> Bloodline.join(p, "ASAGIRI")), "join a clan before saving");
 			cast(server, "crescent_gale");
 			server.runOnServer(s -> MissionLog.accept(player(s), "first_forms"));
-			ask(server, p -> JutsuCaster.tryCast(p, "thornbolt"));
+			context.waitTicks(10);
+			check(ask(server, p -> JutsuCaster.tryCast(p, "thornbolt")) == JutsuCaster.Result.CAST, "a second technique follows the first");
 			context.waitTicks(100);
 			before = server.computeOnServer(SaveTest::snapshot);
 			check(before.people.size() == 18, "18 residents before saving");

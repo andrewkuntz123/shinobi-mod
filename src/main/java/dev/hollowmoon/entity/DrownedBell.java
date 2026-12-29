@@ -35,6 +35,16 @@ public final class DrownedBell extends Boss {
 	}
 
 	@Override
+	protected String epithet() {
+		return "It sank, and kept ringing";
+	}
+
+	@Override
+	protected int barColor() {
+		return 0xFF4FE0B8;
+	}
+
+	@Override
 	protected int renown() {
 		return 450;
 	}
@@ -94,11 +104,11 @@ public final class DrownedBell extends Boss {
 	private void toll(ServerLevel level) {
 		Vec3 center = ground(level);
 		Payloads.broadcast(level, "toll", center, new Vec3(TOLL_RADIUS, 0, 0));
-		Set<Player> struck = new HashSet<>();
+		Set<LivingEntity> struck = new HashSet<>();
 		for (int tick = 0; tick <= TOLL_TRAVEL; tick++) {
 			double radius = TOLL_RADIUS * tick / TOLL_TRAVEL;
 			later(TOLL_WINDUP + tick, () -> {
-				for (Player player : around(level, center, radius + 0.8)) {
+				for (LivingEntity player : around(level, center, radius + 0.8)) {
 					double distance = player.position().subtract(center).horizontalDistance();
 					if (distance > radius - 0.8 && player.getY() - center.y < 0.7 && struck.add(player)) {
 						wound(level, player, center, 10, 0.9);
@@ -113,7 +123,7 @@ public final class DrownedBell extends Boss {
 		Payloads.broadcast(level, "undertow", center, new Vec3(15, 0, 0));
 		for (int tick = 6; tick < 40; tick += 2) {
 			later(tick, () -> {
-				for (Player player : around(level, center, 15)) {
+				for (LivingEntity player : around(level, center, 15)) {
 					Vec3 pull = center.subtract(player.position()).multiply(1, 0, 1);
 					if (pull.length() > 1.5) {
 						pull = pull.normalize().scale(0.13);

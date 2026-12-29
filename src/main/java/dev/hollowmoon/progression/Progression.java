@@ -1,6 +1,8 @@
 package dev.hollowmoon.progression;
 
 import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.clan.PhaseEyes;
+import dev.hollowmoon.entity.Beast;
 import dev.hollowmoon.mission.Mission;
 import dev.hollowmoon.mission.MissionLog;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -23,7 +25,9 @@ public final class Progression {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof Enemy && source.getEntity() instanceof ServerPlayer player) {
+			ServerPlayer player = source.getEntity() instanceof Beast beast ? beast.owner() : source.getEntity() instanceof ServerPlayer direct ? direct : null;
+			if (entity instanceof Enemy && player != null) {
+				PhaseEyes.grow(player, 2);
 				MissionLog.advance(player, Mission.Goal.SLAY, 1);
 				award(player, 5 + Math.round(entity.getMaxHealth() / 4));
 			}
@@ -32,7 +36,7 @@ public final class Progression {
 
 	private static void regenerate(ServerPlayer player) {
 		ShinobiData data = ShinobiData.of(player);
-		if (player.isAlive() && data.chakra() < data.maxChakra()) {
+		if (player.isAlive() && !PhaseEyes.isOpen(player) && data.chakra() < data.maxChakra()) {
 			float rate = player.isCrouching() && player.onGround() ? 3.5F : 1.1F;
 			data.withChakra(data.chakra() + rate).save(player);
 		}

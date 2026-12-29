@@ -19,6 +19,7 @@ Press **J** and open **Settings**. Changes apply at once and are saved.
 | `effectDistance` | 160 | 32 to 256 | How far away techniques are drawn, in blocks |
 | `maxEffects` | 96 | 8 to 256 | Most effects drawn at once |
 | `screenShake` | 1.0 | 0 to 2 | Shake strength; 0 turns it off |
+| `screenEffects` | true | true or false | Speed lines, impact flashes and the open-eye tint |
 | `showHud` | true | true or false | Shows the chakra panel |
 
 These settings are for each player's own game. There are no server settings yet.

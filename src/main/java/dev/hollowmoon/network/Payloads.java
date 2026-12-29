@@ -98,7 +98,59 @@ public final class Payloads {
 		}
 	}
 
+	/** Someone nearby starts weaving signs. Zero ticks means they stopped. */
+	public record Weave(int entity, String jutsu, int ticks) implements CustomPacketPayload {
+		public static final Type<Weave> TYPE = new Type<>(HollowMoon.id("weave"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Weave> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Weave::entity, ByteBufCodecs.stringUtf8(64), Weave::jutsu, ByteBufCodecs.VAR_INT, Weave::ticks, Weave::new);
+
+		@Override
+		public Type<Weave> type() {
+			return TYPE;
+		}
+	}
+
+	/** Which phase someone's open eyes show, from 1 to 4. Zero means closed. */
+	public record Eyes(int entity, int phase) implements CustomPacketPayload {
+		public static final Type<Eyes> TYPE = new Type<>(HollowMoon.id("eyes"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Eyes> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Eyes::entity, ByteBufCodecs.VAR_INT, Eyes::phase, Eyes::new);
+
+		@Override
+		public Type<Eyes> type() {
+			return TYPE;
+		}
+	}
+
+	/** Sent every tick to a player in a clash. Balance is 1 when they are winning; zero ticks means it is over. */
+	public record ClashState(float balance, int ticks) implements CustomPacketPayload {
+		public static final Type<ClashState> TYPE = new Type<>(HollowMoon.id("clash"));
+		static final StreamCodec<RegistryFriendlyByteBuf, ClashState> CODEC = StreamCodec.composite(
+			ByteBufCodecs.FLOAT, ClashState::balance, ByteBufCodecs.VAR_INT, ClashState::ticks, ClashState::new);
+
+		@Override
+		public Type<ClashState> type() {
+			return TYPE;
+		}
+	}
+
+	/** A boss makes its entrance. */
+	public record Intro(String title, String line, int color) implements CustomPacketPayload {
+		public static final Type<Intro> TYPE = new Type<>(HollowMoon.id("intro"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Intro> CODEC = StreamCodec.composite(
+			ByteBufCodecs.stringUtf8(64), Intro::title, ByteBufCodecs.stringUtf8(128), Intro::line, ByteBufCodecs.INT, Intro::color, Intro::new);
+
+		@Override
+		public Type<Intro> type() {
+			return TYPE;
+		}
+	}
+
 	public static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(Weave.TYPE, Weave.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Eyes.TYPE, Eyes.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ClashState.TYPE, ClashState.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Intro.TYPE, Intro.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Dash.TYPE, Dash.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Guard.TYPE, Guard.CODEC);
@@ -109,11 +161,23 @@ public final class Payloads {
 	}
 
 	public static void broadcast(ServerLevel level, String effect, Vec3 origin, Vec3 aim) {
-		Effect payload = new Effect(effect, origin, aim, level.getRandom().nextLong());
-		for (ServerPlayer player : PlayerLookup.around(level, origin, 160)) {
-			if (ServerPlayNetworking.canSend(player, Effect.TYPE)) {
-				ServerPlayNetworking.send(player, payload);
-			}
+		broadcast(level, effect, origin, aim, level.getRandom().nextLong());
+	}
+
+	public static void broadcast(ServerLevel level, String effect, Vec3 origin, Vec3 aim, long seed) {
+		Effect payload = new Effect(effect, origin, aim, seed);
+		PlayerLookup.around(level, origin, 160).forEach(player -> send(player, payload));
+	}
+
+	/** Sends to the player and to everyone who can see them. */
+	public static void toWatchers(ServerPlayer about, CustomPacketPayload payload) {
+		send(about, payload);
+		PlayerLookup.tracking(about).stream().filter(player -> player != about).forEach(player -> send(player, payload));
+	}
+
+	public static void send(ServerPlayer player, CustomPacketPayload payload) {
+		if (ServerPlayNetworking.canSend(player, payload.type())) {
+			ServerPlayNetworking.send(player, payload);
 		}
 	}
 }

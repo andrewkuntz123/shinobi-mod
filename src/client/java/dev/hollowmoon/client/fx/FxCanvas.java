@@ -2,6 +2,7 @@ package dev.hollowmoon.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.hollowmoon.jutsu.Sign;
 import java.util.Arrays;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -94,6 +95,22 @@ public final class FxCanvas {
 		Vec3 a = side.scale(w0);
 		Vec3 b = side.scale(w1);
 		quad(s, from.subtract(a), from.add(a), to.add(b), to.subtract(b), c0, c1);
+	}
+
+	/** A sign that faces the viewer. */
+	public void glyph(Sign sign, Vec3 at, double size, double width, int color) {
+		glyphFlat(sign, at, new Vec3(right.x, right.y, right.z), new Vec3(up.x, up.y, up.z), size, width, color);
+	}
+
+	/** A sign written on the plane spanned by two unit axes. */
+	public void glyphFlat(Sign sign, Vec3 at, Vec3 axisX, Vec3 axisY, double size, double width, int color) {
+		for (double[] stroke : Glyphs.of(sign)) {
+			for (int i = 0; i + 3 < stroke.length; i += 2) {
+				Vec3 from = at.add(axisX.scale(stroke[i] * size)).add(axisY.scale(stroke[i + 1] * size));
+				Vec3 to = at.add(axisX.scale(stroke[i + 2] * size)).add(axisY.scale(stroke[i + 3] * size));
+				beam(FxSurface.BEAM, from, to, width, width, color, color);
+			}
+		}
 	}
 
 	/** Eight-sided crystal. */

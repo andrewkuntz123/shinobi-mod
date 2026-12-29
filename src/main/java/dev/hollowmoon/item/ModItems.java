@@ -25,6 +25,9 @@ public final class ModItems {
 	public static final Item INK_BOMB = register("ink_bomb", ThrownToolItem::new, new Item.Properties().stacksTo(16));
 	public static final Item CRESCENT_BLADE = register("crescent_blade", Item::new, new Item.Properties().sword(MOONSTEEL_TIER, 3, -2.2F).rarity(Rarity.RARE));
 
+	public static final Item PANGOLIN_CONTRACT = register("pangolin_contract", properties -> new ContractItem(properties, "gate_pangolin"), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item MOTH_CONTRACT = register("moth_contract", properties -> new ContractItem(properties, "lantern_moth"), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+
 	private ModItems() {
 	}
 
@@ -41,6 +44,8 @@ public final class ModItems {
 				output.accept(MOON_SLIVER);
 				output.accept(INK_BOMB);
 				output.accept(MOONSTEEL);
+				output.accept(PANGOLIN_CONTRACT);
+				output.accept(MOTH_CONTRACT);
 			}).build());
 	}
 

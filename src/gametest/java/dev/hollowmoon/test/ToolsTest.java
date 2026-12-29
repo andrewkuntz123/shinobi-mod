@@ -34,14 +34,14 @@ public final class ToolsTest implements FabricClientGameTest {
 			server.runCommand("tp @a 0.5 -60 0.5 0 0");
 			context.waitTicks(10);
 
-			for (String recipe : List.of("moon_sliver", "ink_bomb", "crescent_blade")) {
+			for (String recipe : List.of("moon_sliver", "ink_bomb", "crescent_blade", "pangolin_contract", "moth_contract")) {
 				check(server.computeOnServer(s -> s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, HollowMoon.id(recipe))).isPresent()), "recipe loads: " + recipe);
 			}
 
 			// Menu, clicked at real screen positions.
 			context.setScreen(() -> new ScrollScreen(ScrollScreen.Tab.PATH));
 			context.waitTicks(3);
-			click(context, 60, 34 + 61 + 23 + 10);
+			click(context, 60, 34 + 61 + 19 + 8);
 			context.waitTicks(5);
 			check(ask(server, p -> ShinobiData.of(p).clan()) == Clan.KUROGANE, "clicking a clan joins it");
 			check(ask(server, p -> p.getInventory().countItem(ModItems.MOON_SLIVER)) == 24, "joining gives the starter kit");

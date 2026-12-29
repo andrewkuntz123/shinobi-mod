@@ -32,7 +32,7 @@ public final class TechniqueTest implements FabricClientGameTest {
 			double far = ask(server, p -> (double) foe(p).distanceTo(p));
 			float before = foeHealth(server);
 			check(cast(server, "coilwave") == Result.CAST, "coilwave cast");
-			context.waitTicks(9);
+			context.waitTicks(18);
 			context.takeScreenshot("coilwave");
 			context.waitTicks(25);
 			check(foeHealth(server) < before, "coilwave damage");
@@ -41,16 +41,16 @@ public final class TechniqueTest implements FabricClientGameTest {
 			summon(server, 9, true);
 			before = foeHealth(server);
 			check(cast(server, "cinder_bloom") == Result.CAST, "cinder bloom cast");
-			context.waitTicks(60);
+			context.waitTicks(72);
 			check(foeHealth(server) < before, "cinder bloom damage");
 
 			ready(server, 1200);
 			summon(server, 3, false);
 			before = foeHealth(server);
 			check(cast(server, "basalt_crown") == Result.CAST, "basalt crown cast");
-			context.waitTicks(40);
+			context.waitTicks(48);
 			check(ask(server, p -> (double) foe(p).distanceTo(p)) > 3.8, "basalt crown keeps enemies out");
-			context.waitTicks(26);
+			context.waitTicks(28);
 			check(ask(server, p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(30), e -> e != p && e.isAlive() && e.getHealth() >= e.getMaxHealth()).isEmpty()), "basalt crown shrapnel damage");
 
 			// Same technique, same target, with and without doubles.
@@ -65,7 +65,7 @@ public final class TechniqueTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			before = foeHealth(server);
 			cast(server, "crescent_gale");
-			context.waitTicks(10);
+			context.waitTicks(16);
 			context.takeScreenshot("ink_doubles_repeat");
 			context.waitTicks(45);
 			float together = before - foeHealth(server);

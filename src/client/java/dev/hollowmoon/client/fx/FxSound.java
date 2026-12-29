@@ -16,6 +16,23 @@ public final class FxSound {
 	}
 
 	public static final Map<String, List<Cue>> CUES = Map.ofEntries(
+		Map.entry("sign_0", List.of(cue("chime", 0, 0.45, 1.0), cue("sweep", 0, 0.35, 1.7))),
+		Map.entry("sign_1", List.of(cue("chime", 0, 0.45, 1.2), cue("sweep", 0, 0.35, 1.8))),
+		Map.entry("sign_2", List.of(cue("chime", 0, 0.45, 1.35), cue("sweep", 0, 0.35, 1.9))),
+		Map.entry("sign_3", List.of(cue("chime", 0, 0.45, 1.6), cue("sweep", 0, 0.35, 2.0))),
+		Map.entry("sign_4", List.of(cue("chime", 0, 0.5, 1.8), cue("sweep", 0, 0.35, 2.0))),
+		Map.entry("eyes_1", List.of(cue("charge", 0, 0.8, 1.6), cue("hollow", 3, 0.7, 1.5), cue("chime", 5, 0.9, 0.7))),
+		Map.entry("eyes_2", List.of(cue("charge", 0, 0.8, 1.6), cue("hollow", 3, 0.7, 1.3), cue("chime", 5, 0.9, 0.7))),
+		Map.entry("eyes_3", List.of(cue("charge", 0, 0.8, 1.6), cue("hollow", 3, 0.7, 1.1), cue("chime", 5, 0.9, 0.7))),
+		Map.entry("eyes_4", List.of(cue("charge", 0, 0.8, 1.6), cue("hollow", 3, 0.7, 0.9), cue("chime", 5, 0.9, 0.7))),
+		Map.entry("standstill", List.of(cue("bell", 0, 1.1, 1.6), cue("hollow", 2, 0.8, 0.5))),
+		Map.entry("beast_call", List.of(cue("charge", 0, 1, 0.7), cue("chime", 4, 0.8, 0.8), cue("chime", 10, 0.8, 1.0), cue("chime", 16, 0.8, 1.3), cue("blast", 24, 1.2, 0.6), cue("slam", 24, 1.2, 0.5))),
+		Map.entry("contract", List.of(cue("ink", 0, 1, 0.8), cue("bell", 6, 0.8, 1.2))),
+		Map.entry("beast_leave", List.of(cue("ink", 0, 1, 1.1), cue("chime", 2, 0.8, 0.7))),
+		Map.entry("moth_dust", List.of(cue("ember", 8, 0.8, 1.5), cue("chime", 0, 0.5, 1.8))),
+		Map.entry("moth_mend", List.of(cue("chime", 0, 0.5, 1.4))),
+		Map.entry("clash", List.of(cue("bolt", 0, 1.2, 0.7), cue("charge", 2, 1.2, 0.9), cue("bolt", 16, 0.8, 1.1), cue("charge", 24, 1.2, 1.3), cue("bolt", 32, 0.8, 1.4))),
+		Map.entry("clash_end", List.of(cue("blast", 0, 1.4, 0.6), cue("glass", 0, 1, 0.7), cue("slam", 1, 1.2, 0.8))),
 		Map.entry("crescent_gale", List.of(cue("gale", 0, 1, 1.2), cue("gale", 4, 0.8, 1.4), cue("gale", 8, 0.8, 1.6), cue("sweep", 0, 0.8, 0.7))),
 		Map.entry("thornbolt", List.of(cue("bolt", 1, 1, 1.5), cue("glass", 3, 0.5, 1.6))),
 		Map.entry("ash_lance", List.of(cue("bolt", 0, 0.7, 0.8), cue("ember", 0, 0.8, 0.8))),

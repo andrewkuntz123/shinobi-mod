@@ -20,6 +20,8 @@ public final class VisualConfig {
 	public int maxEffects = 96;
 	/** 0 turns screen shake off, 1 is the intended strength, 2 is the most. */
 	public double screenShake = 1.0;
+	/** Speed lines, impact flashes and the open-eye tint. Turn off if flashing images bother you. */
+	public boolean screenEffects = true;
 	/** Shows the chakra panel in the corner. */
 	public boolean showHud = true;
 

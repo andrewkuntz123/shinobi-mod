@@ -2,8 +2,10 @@ package dev.hollowmoon.client.ui;
 
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.clan.Clan;
+import dev.hollowmoon.clan.PhaseEyes;
 import dev.hollowmoon.client.config.VisualConfig;
 import dev.hollowmoon.client.input.ShinobiInput;
+import dev.hollowmoon.entity.ModEntities;
 import dev.hollowmoon.jutsu.Jutsu;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.mission.Mission;
@@ -34,8 +36,9 @@ public final class ScrollScreen extends Screen {
 	private static final int DIM = 0xFF7C84A8;
 	private static final int GOLD = 0xFFFFD27A;
 	private static final String[] GIFTS = {"", "Mistsense: reveal every heartbeat nearby", "Ironblood: skin hardens into plate",
-		"Starthread: pull yourself to what you see", "Nightbloom: vanish, stronger in the dark"};
-	private static final int[] CLAN_COLORS = {DIM, 0xFF3DD6C8, 0xFFE0A64B, 0xFFB285FF, 0xFF8FA2FF};
+		"Starthread: pull yourself to what you see", "Nightbloom: vanish, stronger in the dark",
+		"Phase Eyes: a moon wakes in each eye, and waxes"};
+	private static final int[] CLAN_COLORS = {DIM, 0xFF3DD6C8, 0xFFE0A64B, 0xFFB285FF, 0xFF8FA2FF, 0xFFDFF6FF};
 	private final List<Hit> hits = new ArrayList<>();
 	private Tab tab;
 
@@ -116,15 +119,27 @@ public final class ScrollScreen extends Screen {
 			g.text(font, "Clan " + data.clan().title, x, y + 52, c);
 			g.text(font, GIFTS[data.clan().ordinal()], x, y + 65, MOON);
 			g.text(font, "Press " + ShinobiInput.BLOODLINE.getTranslatedKeyMessage().getString() + " to awaken it.", x, y + 78, DIM);
+			if (data.clan() == Clan.KAGAMORI) {
+				int growth = data.masteryOf(PhaseEyes.KEY);
+				PhaseEyes.Phase phase = PhaseEyes.phaseFor(growth);
+				for (PhaseEyes.Phase each : PhaseEyes.Phase.values()) {
+					int row = y + 92 + each.ordinal() * 13;
+					boolean reached = each.ordinal() <= phase.ordinal();
+					ScreenFx.moon(g, x + 5, row + 4, 4, each.ordinal() + 1, reached ? 0xFFDFF6FF : 0xFF3A3E60);
+					g.text(font, reached ? each.gift : each.title + " at " + growth + " / " + each.growth, x + 15, row, reached ? MOON : DIM);
+				}
+			}
+			String beast = data.contract().isEmpty() ? "none" : ModEntities.beast(data.contract()).getDescription().getString();
+			g.text(font, "Contract: " + beast, x, y + 148, data.contract().isEmpty() ? DIM : GOLD);
 			return;
 		}
 		g.text(font, "Choose your bloodline. This is permanent.", x, y + 48, GOLD);
 		for (Clan clan : Clan.values()) {
 			if (clan != Clan.NONE) {
-				int row = y + 61 + (clan.ordinal() - 1) * 23;
-				button(g, x, row, W - 24, 20, CLAN_COLORS[clan.ordinal()], () -> send("clan", clan.name()));
-				g.text(font, clan.title, x + 8, row + 6, CLAN_COLORS[clan.ordinal()]);
-				g.text(font, GIFTS[clan.ordinal()], x + 66, row + 6, MOON);
+				int row = y + 61 + (clan.ordinal() - 1) * 19;
+				button(g, x, row, W - 24, 17, CLAN_COLORS[clan.ordinal()], () -> send("clan", clan.name()));
+				g.text(font, clan.title, x + 8, row + 5, CLAN_COLORS[clan.ordinal()]);
+				g.text(font, GIFTS[clan.ordinal()], x + 66, row + 5, MOON);
 			}
 		}
 	}
@@ -133,13 +148,13 @@ public final class ScrollScreen extends Screen {
 		for (Jutsu jutsu : JutsuRegistry.all()) {
 			boolean known = data.rank().atLeast(jutsu.rank());
 			int c = known ? jutsu.element().color : DIM;
-			button(g, x, y, W - 24, 18, c, known ? () -> ShinobiInput.select(jutsu) : null);
-			g.text(font, jutsu.title(), x + 8, y + 5, c);
+			button(g, x, y, W - 24, 16, c, known ? () -> ShinobiInput.select(jutsu) : null);
+			g.text(font, jutsu.title(), x + 8, y + 4, c);
 			String detail = known ? Math.round(jutsu.cost()) + " chakra, " + jutsu.cooldown() / 20.0 + "s" : "Unlocks at " + jutsu.rank().title;
-			g.text(font, detail, x + 106, y + 5, DIM);
+			g.text(font, detail, x + 106, y + 4, DIM);
 			String mastery = "Mastery " + Math.min(100, data.masteryOf(jutsu.id()));
-			g.text(font, mastery, x + W - 32 - font.width(mastery), y + 5, known ? MOON : DIM);
-			y += 20;
+			g.text(font, mastery, x + W - 32 - font.width(mastery), y + 4, known ? MOON : DIM);
+			y += 17;
 		}
 	}
 
@@ -179,7 +194,8 @@ public final class ScrollScreen extends Screen {
 		setting(g, x, y + 52, "Effect distance", config.effectDistance + " blocks", way -> config.effectDistance += way * 32);
 		setting(g, x, y + 76, "Effects at once", String.valueOf(config.maxEffects), way -> config.maxEffects += way * 16);
 		setting(g, x, y + 100, "Chakra panel", config.showHud ? "Shown" : "Hidden", way -> config.showHud = !config.showHud);
-		g.text(font, "Technique volume follows Minecraft's Players slider.", x + 8, y + 132, DIM);
+		setting(g, x, y + 124, "Flashes and speed lines", config.screenEffects ? "On" : "Off", way -> config.screenEffects = !config.screenEffects);
+		g.text(font, "Technique volume follows Minecraft's Players slider.", x + 8, y + 150, DIM);
 	}
 
 	private void setting(GuiGraphicsExtractor g, int x, int y, String name, String value, java.util.function.IntConsumer change) {

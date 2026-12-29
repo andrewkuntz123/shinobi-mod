@@ -1,6 +1,7 @@
 package dev.hollowmoon.entity;
 
 import dev.hollowmoon.combat.ServerScheduler;
+import dev.hollowmoon.jutsu.Clash;
 import dev.hollowmoon.network.Payloads;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -38,7 +39,7 @@ public final class AshenRogue extends Monster {
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		LivingEntity target = getTarget();
-		if (target == null || --technique > 0 || !hasLineOfSight(target)) {
+		if (target == null || Clash.locked(this) || --technique > 0 || !hasLineOfSight(target)) {
 			return;
 		}
 		technique = 70 + getRandom().nextInt(40);
@@ -49,8 +50,9 @@ public final class AshenRogue extends Monster {
 		}
 		Vec3 mark = target.getBoundingBox().getCenter();
 		Payloads.broadcast(level, "warning", mark, Vec3.ZERO);
+		Clash.Flight flight = Clash.launch(level, this, getEyePosition(), mark, 16, 1, 0xFFFF6A4D);
 		ServerScheduler.after(16, () -> {
-			if (isAlive()) {
+			if (isAlive() && !flight.broken()) {
 				Payloads.broadcast(level, "ash_lance", getEyePosition(), mark);
 				for (Player player : level.getEntitiesOfClass(Player.class, target.getBoundingBox().inflate(6), p -> p.getBoundingBox().getCenter().distanceTo(mark) < 2.4)) {
 					player.hurtServer(level, level.damageSources().mobAttack(this), 6);

@@ -39,6 +39,16 @@ public final class RegentNull extends Boss {
 	}
 
 	@Override
+	protected String epithet() {
+		return "The name the archive struck out";
+	}
+
+	@Override
+	protected int barColor() {
+		return 0xFFB08CFF;
+	}
+
+	@Override
 	protected int renown() {
 		return 1200;
 	}

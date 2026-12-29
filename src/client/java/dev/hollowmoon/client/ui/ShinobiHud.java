@@ -4,6 +4,7 @@ import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.client.config.VisualConfig;
 import dev.hollowmoon.client.input.ShinobiInput;
+import dev.hollowmoon.client.state.Watched;
 import dev.hollowmoon.jutsu.Jutsu;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -28,7 +29,7 @@ public final class ShinobiHud {
 
 	private static void draw(GuiGraphicsExtractor g) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.player == null || client.player.isSpectator() || !VisualConfig.get().showHud) {
+		if (client.player == null || client.player.isSpectator() || !VisualConfig.get().showHud || ScreenFx.introducing()) {
 			return;
 		}
 		ShinobiData data = ShinobiData.of(client.player);
@@ -52,6 +53,10 @@ public final class ShinobiHud {
 		g.fillGradient(x + 8, y + 16, x + 8 + now, y + 21, 0xFF8FA2FF, 0xFF5A4BFF);
 		int need = Math.round(full * Math.min(1, jutsu.cost() / data.maxChakra()));
 		g.fill(x + 8 + need, y + 15, x + 9 + need, y + 22, data.chakra() >= jutsu.cost() ? MOON : 0xFFFF4F6B);
+
+		if (Watched.ownEyes() > 0) {
+			ScreenFx.moon(g, x + WIDTH + 9, y + 9, 6, Watched.ownEyes(), 0xFFDFF6FF);
+		}
 
 		boolean unlocked = data.rank().atLeast(jutsu.rank());
 		g.text(font, unlocked ? jutsu.title() : jutsu.title() + " (" + jutsu.rank().title + ")", x + 8, y + 26, unlocked ? jutsu.element().color : DIM);

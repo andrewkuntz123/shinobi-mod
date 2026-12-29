@@ -23,6 +23,7 @@ public abstract class Boss extends Monster {
 	private final ServerBossEvent bar;
 	private int nextMove = 60;
 	private int alone;
+	private boolean introduced;
 
 	protected Boss(EntityType<? extends Boss> type, Level level, BossEvent.BossBarColor color) {
 		super(type, level);
@@ -34,6 +35,11 @@ public abstract class Boss extends Monster {
 	protected abstract int act(ServerLevel level, LivingEntity target, boolean enraged);
 
 	protected abstract int renown();
+
+	/** The line under the name when the fight begins. */
+	protected abstract String epithet();
+
+	protected abstract int barColor();
 
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
@@ -47,6 +53,12 @@ public abstract class Boss extends Monster {
 			return;
 		}
 		alone = 0;
+		if (!introduced) {
+			introduced = true;
+			for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(48))) {
+				Payloads.send(player, new Payloads.Intro(getType().getDescription().getString(), epithet(), barColor()));
+			}
+		}
 		if (--nextMove <= 0) {
 			nextMove = act(level, target, isEnraged());
 		}
@@ -72,17 +84,17 @@ public abstract class Boss extends Monster {
 	}
 
 	protected void strike(ServerLevel level, Vec3 at, double radius, float damage, double force) {
-		for (Player player : around(level, at, radius)) {
+		for (LivingEntity player : around(level, at, radius)) {
 			wound(level, player, at, damage, force);
 		}
 	}
 
-	protected static List<Player> around(ServerLevel level, Vec3 at, double radius) {
-		return level.getEntitiesOfClass(Player.class, AABB.ofSize(at.add(0, 1, 0), radius * 2, 7, radius * 2),
-			player -> player.isAlive() && !player.isSpectator() && player.position().subtract(at).horizontalDistance() <= radius);
+	protected static List<LivingEntity> around(ServerLevel level, Vec3 at, double radius) {
+		return level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at.add(0, 1, 0), radius * 2, 7, radius * 2),
+			player -> (player instanceof Player || player instanceof Beast) && player.isAlive() && !player.isSpectator() && player.position().subtract(at).horizontalDistance() <= radius);
 	}
 
-	protected boolean wound(ServerLevel level, Player player, Vec3 from, float damage, double force) {
+	protected boolean wound(ServerLevel level, LivingEntity player, Vec3 from, float damage, double force) {
 		if (!player.hurtServer(level, level.damageSources().mobAttack(this), damage)) {
 			return false;
 		}

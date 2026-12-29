@@ -26,4 +26,5 @@ but is not used: rendering and animation are in-house, keeping one dependency.
 ## Packages
 Main: `chakra`, `jutsu`, `combat`, `clan`, `progression`, `mission`, `entity`,
 `world`, `item`, `network`.
-Client: `fx` (effects and their sounds), `render`, `ui`, `input`, `config`.
+Client: `fx` (effects and their sounds), `state` (signs, eyes and clashes seen so far), `render`,
+`ui`, `input`, `config`.

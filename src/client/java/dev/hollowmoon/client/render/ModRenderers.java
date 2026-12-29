@@ -4,7 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.entity.AshenRogue;
 import dev.hollowmoon.entity.DrownedBell;
+import dev.hollowmoon.entity.GatePangolin;
 import dev.hollowmoon.entity.GlassStag;
+import dev.hollowmoon.entity.LanternMoth;
 import dev.hollowmoon.entity.ModEntities;
 import dev.hollowmoon.entity.RegentNull;
 import dev.hollowmoon.entity.Resident;
@@ -30,6 +32,9 @@ public final class ModRenderers {
 	private static final ModelLayerLocation BELL = new ModelLayerLocation(HollowMoon.id("drowned_bell"), "main");
 	private static final ModelLayerLocation REGENT = new ModelLayerLocation(HollowMoon.id("regent_null"), "main");
 
+	private static final ModelLayerLocation PANGOLIN = new ModelLayerLocation(HollowMoon.id("gate_pangolin"), "main");
+	private static final ModelLayerLocation MOTH = new ModelLayerLocation(HollowMoon.id("lantern_moth"), "main");
+
 	private ModRenderers() {
 	}
 
@@ -44,6 +49,10 @@ public final class ModRenderers {
 		ModelLayerRegistry.registerModelLayer(REGENT, RegentModel::create);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.DROWNED_BELL, BellRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.REGENT_NULL, RegentRenderer::new);
+		ModelLayerRegistry.registerModelLayer(PANGOLIN, PangolinModel::create);
+		ModelLayerRegistry.registerModelLayer(MOTH, MothModel::create);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.GATE_PANGOLIN, PangolinRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.LANTERN_MOTH, MothRenderer::new);
 	}
 
 	private static Identifier texture(String name) {
@@ -78,6 +87,65 @@ public final class ModRenderers {
 		@Override
 		public Identifier getTextureLocation(ResidentRenderState state) {
 			return texture(state.texture);
+		}
+	}
+
+	private static final class PangolinRenderer extends MobRenderer<GatePangolin, ResidentRenderState, PangolinModel> {
+		PangolinRenderer(EntityRendererProvider.Context context) {
+			super(context, new PangolinModel(context.bakeLayer(PANGOLIN)), 1.4F);
+		}
+
+		@Override
+		public ResidentRenderState createRenderState() {
+			return new ResidentRenderState();
+		}
+
+		@Override
+		public void extractRenderState(GatePangolin entity, ResidentRenderState state, float partialTicks) {
+			super.extractRenderState(entity, state, partialTicks);
+			state.hostile = entity.isRolling();
+			state.strike = entity.getSwingAnimation(partialTicks);
+		}
+
+		@Override
+		public Identifier getTextureLocation(ResidentRenderState state) {
+			return texture("gate_pangolin");
+		}
+
+		@Override
+		protected int getBlockLightLevel(GatePangolin entity, BlockPos pos) {
+			return 11;
+		}
+
+		@Override
+		protected void scale(ResidentRenderState state, PoseStack pose) {
+			pose.scale(2.2F, 2.2F, 2.2F);
+		}
+	}
+
+	private static final class MothRenderer extends MobRenderer<LanternMoth, LivingEntityRenderState, MothModel> {
+		MothRenderer(EntityRendererProvider.Context context) {
+			super(context, new MothModel(context.bakeLayer(MOTH)), 1.0F);
+		}
+
+		@Override
+		public LivingEntityRenderState createRenderState() {
+			return new LivingEntityRenderState();
+		}
+
+		@Override
+		public Identifier getTextureLocation(LivingEntityRenderState state) {
+			return texture("lantern_moth");
+		}
+
+		@Override
+		protected int getBlockLightLevel(LanternMoth entity, BlockPos pos) {
+			return 15;
+		}
+
+		@Override
+		protected void scale(LivingEntityRenderState state, PoseStack pose) {
+			pose.scale(1.9F, 1.9F, 1.9F);
 		}
 	}
 

@@ -29,6 +29,14 @@ art('crescent_blade', [
     '............kkk.', '..........kkwwk.', '.........kwwlk..', '........kwllk...', '.......kwlmk....', '......kwlmk.....',
     '.....kwlvk......', '....kwlvk.......', '.gk.kllmk.......', '.kgkklmk........', '..kggkk.........', '...kggk.........',
     '..kbkkgk........', '.kbnk.kgk.......', 'krbk...kk.......', 'kkk.............'])
+def contract(name, mark):
+    rows = ['................', '..kkkkkkkkkkkk..', '.kgbbbbbbbbbbgk.', '.kgnnnnnnnnnngk.', '..kkkkkkkkkkkk..', '...kppppppppk...', '...kppppppppk...', '...kppppppppk...',
+        '...kppppppppk...', '...kppppppppk...', '...kppppppppk...', '..kkkkkkkkkkkk..', '.kgbbbbbbbbbbgk.', '.kgnnnnnnnnnngk.', '..kkkkkkkkkkkk..', '................']
+    for y, line in enumerate(mark):
+        rows[5 + y] = '...k' + ''.join(m if m != '.' else 'p' for m in line) + 'k...'
+    art(name, rows)
+contract('pangolin_contract', ['........', '.dddddd.', '..d..d..', '..dddd..', '..d..d..', '..d..d..'])
+contract('moth_contract', ['........', 'v..vv..v', 'vvvvvvvv', '.vvvvvv.', '..v..v..', '........'])
 px = []
 for y in range(16):                       # a thin crescent with one bright edge
     row = []

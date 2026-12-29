@@ -2,6 +2,7 @@ package dev.hollowmoon.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.hollowmoon.HollowMoon;
+import dev.hollowmoon.client.ui.ScreenFx;
 import dev.hollowmoon.client.ui.ScrollScreen;
 import dev.hollowmoon.jutsu.Jutsu;
 import dev.hollowmoon.jutsu.JutsuRegistry;
@@ -38,7 +39,12 @@ public final class ShinobiInput {
 	public static void init() {
 		ClientTickEvents.END_CLIENT_TICK.register(ShinobiInput::tick);
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Cooldown.TYPE,
-			(payload, context) -> COOLDOWNS.put(payload.jutsu(), new int[] {payload.ticks(), payload.ticks()}));
+			(payload, context) -> {
+				COOLDOWNS.put(payload.jutsu(), new int[] {payload.ticks(), payload.ticks()});
+				if (payload.jutsu().equals("dash")) {
+					ScreenFx.rush(8);
+				}
+			});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			COOLDOWNS.clear();
 			guarding = false;

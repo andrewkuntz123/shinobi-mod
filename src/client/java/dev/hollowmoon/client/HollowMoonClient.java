@@ -7,6 +7,8 @@ import dev.hollowmoon.client.fx.FxPreviewCommand;
 import dev.hollowmoon.client.input.ShinobiInput;
 import dev.hollowmoon.client.render.ModRenderers;
 import dev.hollowmoon.client.ui.DialogueScreen;
+import dev.hollowmoon.client.state.Watched;
+import dev.hollowmoon.client.ui.ScreenFx;
 import dev.hollowmoon.client.ui.ShinobiHud;
 import dev.hollowmoon.entity.Role;
 import dev.hollowmoon.network.Payloads;
@@ -20,7 +22,9 @@ public final class HollowMoonClient implements ClientModInitializer {
 		FxEngine.init();
 		FxPreviewCommand.init();
 		ShinobiInput.init();
+		ScreenFx.init();
 		ShinobiHud.init();
+		Watched.init();
 		ModRenderers.init();
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Talk.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new DialogueScreen(Role.byName(payload.role()), payload.line())));

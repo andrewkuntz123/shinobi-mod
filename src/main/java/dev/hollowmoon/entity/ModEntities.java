@@ -31,6 +31,8 @@ public final class ModEntities {
 	public static final EntityType<GlassStag> GLASS_STAG = register("glass_stag", EntityType.Builder.of(GlassStag::new, MobCategory.MONSTER).sized(1.9F, 3.4F).fireImmune().clientTrackingRange(10));
 	public static final EntityType<DrownedBell> DROWNED_BELL = register("drowned_bell", EntityType.Builder.of(DrownedBell::new, MobCategory.MONSTER).sized(2.8F, 4.3F).fireImmune().clientTrackingRange(10));
 	public static final EntityType<RegentNull> REGENT_NULL = register("regent_null", EntityType.Builder.of(RegentNull::new, MobCategory.MONSTER).sized(0.9F, 3.0F).fireImmune().clientTrackingRange(10));
+	public static final EntityType<GatePangolin> GATE_PANGOLIN = register("gate_pangolin", EntityType.Builder.of(GatePangolin::new, MobCategory.MISC).sized(2.4F, 2.6F).fireImmune().noSave().clientTrackingRange(10));
+	public static final EntityType<LanternMoth> LANTERN_MOTH = register("lantern_moth", EntityType.Builder.of(LanternMoth::new, MobCategory.MISC).sized(2.0F, 1.6F).fireImmune().noSave().clientTrackingRange(10));
 	public static final EntityType<ThrownTool> THROWN_TOOL = register("thrown_tool", EntityType.Builder.<ThrownTool>of(ThrownTool::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
 
 	private ModEntities() {
@@ -53,6 +55,16 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(REGENT_NULL, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 600).add(Attributes.ARMOR, 8)
 			.add(Attributes.MOVEMENT_SPEED, 0.32).add(Attributes.ATTACK_DAMAGE, 10).add(Attributes.FOLLOW_RANGE, 64)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 0.95).add(Attributes.STEP_HEIGHT, 1.2));
+		FabricDefaultAttributeRegistry.register(GATE_PANGOLIN, Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 140).add(Attributes.ARMOR, 14)
+			.add(Attributes.MOVEMENT_SPEED, 0.34).add(Attributes.ATTACK_DAMAGE, 10).add(Attributes.FOLLOW_RANGE, 32)
+			.add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.STEP_HEIGHT, 1.6));
+		FabricDefaultAttributeRegistry.register(LANTERN_MOTH, Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 70).add(Attributes.ARMOR, 4)
+			.add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 32));
+	}
+
+	/** The beast named in a contract. */
+	public static EntityType<? extends Beast> beast(String contract) {
+		return contract.equals("lantern_moth") ? LANTERN_MOTH : GATE_PANGOLIN;
 	}
 
 	/** Calls the last fight: in the village's proving grounds if there is a village, otherwise in front of the player. */

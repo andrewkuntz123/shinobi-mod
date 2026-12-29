@@ -1,0 +1,15 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+		"minecraft:paper",
+		"hollowmoon:moonsteel_ingot",
+		[
+			"minecraft:ink_sac",
+			"minecraft:glow_ink_sac"
+		],
+		"minecraft:iron_block"
+	],
+	"result": {
+		"id": "hollowmoon:pangolin_contract"
+	}
+}

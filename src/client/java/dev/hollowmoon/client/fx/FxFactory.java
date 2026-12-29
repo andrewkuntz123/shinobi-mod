@@ -16,6 +16,15 @@ public final class FxFactory {
 			return true;
 		}
 		FxEffect effect = switch (name) {
+			case "eyes_1", "eyes_2", "eyes_3", "eyes_4" -> new PhaseEye(origin, aim, name.charAt(5) - '0', seed);
+			case "standstill" -> new Standstill(origin, aim, seed);
+			case "beast_call" -> new BeastCall(origin, seed);
+			case "contract" -> new SealMark(origin, false, seed);
+			case "beast_leave" -> new SealMark(origin, true, seed);
+			case "moth_dust" -> new MothDust(origin, aim, false, seed);
+			case "moth_mend" -> new MothDust(aim, origin, true, seed);
+			case "clash" -> new ClashFx(origin, aim, (int) (seed >> 32), (int) seed, seed);
+			case "clash_end" -> new ClashEnd(origin, aim, (int) (seed >> 32), (int) seed, seed);
 			case "slash_1", "slash_2", "slash_3" -> new Slash(origin, aim, name.charAt(6) - '0', seed);
 			case "finisher" -> new Slash(origin, aim, 4, seed);
 			case "guard_spark" -> new GuardFlash(origin, aim, false, seed);

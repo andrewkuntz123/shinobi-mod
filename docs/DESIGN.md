@@ -48,6 +48,15 @@ sequences; practised ones can be bound to slots.
 | Kurogane | Ironblood: guard hardens the skin | plates, reflected force, full armour |
 | Hoshikawa | Starthread: tether to surfaces and foes | swing, pull, web of light |
 | Yorukaze | Nightbloom: stronger in darkness | silent step, shade pool, eclipse |
+| Kagamori | Phase Eyes: a moon wakes in each eye | crescent, half, full, eclipse |
+
+## Hand signs
+Six signs, each a few brush strokes: Flame, Wave, Spark, Feather, Peak, Moon. A technique is a
+sentence of two to five. They are the "gather" beat of every technique.
+
+## Beasts
+Called through a ring of all six signs. The Gate Pangolin carries an old village gate on its back;
+the Lantern Moth carries a lit lantern under each great wing.
 
 ## Progression
 Ranks: Initiate, Lantern, Blade, Shade, Eclipse. Rank rises through missions and a

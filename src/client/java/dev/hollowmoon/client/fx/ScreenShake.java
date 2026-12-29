@@ -1,6 +1,7 @@
 package dev.hollowmoon.client.fx;
 
 import dev.hollowmoon.client.config.VisualConfig;
+import dev.hollowmoon.client.ui.ScreenFx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
@@ -15,6 +16,9 @@ public final class ScreenShake {
 		Vec3 viewer = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		double near = 1 - Math.min(1, source.distanceTo(viewer) / range);
 		trauma = Math.min(1, trauma + amount * near);
+		if (amount * near > 0.5) {
+			ScreenFx.impact();
+		}
 	}
 
 	static void tick() {

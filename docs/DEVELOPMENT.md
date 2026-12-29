@@ -18,7 +18,7 @@ You need Java 25. The Gradle wrapper downloads everything else.
 
 The server decides everything. A client only says what the player wants to do, and draws the effects the server announces.
 
-**To add a technique:** register it in `JutsuRegistry` with its cost, cooldown, rank and behaviour. Then add its effect in `client/fx/effect`, a line in `FxFactory`, a sound in `FxSound`, and its name in `en_us.json`.
+**To add a technique:** register it in `JutsuRegistry` with its cost, cooldown, rank, hand signs and behaviour. If it flies along the aim, add it to `AIMED` in `JutsuCaster` so it can clash. Then add its effect in `client/fx/effect`, a line in `FxFactory`, a sound in `FxSound`, and its name in `en_us.json`.
 
 ## Tests
 
@@ -31,4 +31,4 @@ Run these from Git Bash or another Bash shell. They open real game windows, so e
 | `tools/measure_performance.sh` | Frame and server times in the village. Run `SaveTest` first |
 | `tools/test_startup.sh` | Starts the game repeatedly with and without the mod and counts crashes |
 
-`SurvivalWorldTest:1001` runs that test with world seed 1001. Logs go to `build/lanes/`, screenshots to `build/run/<lane>/screenshots/`.
+`LegacyTest:eyes` runs one part of that test (`signs`, `eyes`, `clash`, `beasts` or `gallery`). `SurvivalWorldTest:1001` runs that test with world seed 1001. Logs go to `build/lanes/`, screenshots to `build/run/<lane>/screenshots/`.

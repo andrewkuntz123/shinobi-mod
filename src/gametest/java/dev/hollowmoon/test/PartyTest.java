@@ -5,6 +5,7 @@ import static dev.hollowmoon.test.TestKit.check;
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.client.fx.FxEngine;
 import dev.hollowmoon.client.input.ShinobiInput;
+import dev.hollowmoon.client.state.Watched;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -107,6 +108,7 @@ public final class PartyTest implements FabricClientGameTest {
 
 	private static void defend(ClientGameTestContext context) {
 		int before = context.computeOnClient(c -> FxEngine.activeCount());
+		await(context, c -> !Watched.weaves().isEmpty(), "defender sees the attacker's hand signs");
 		await(context, c -> FxEngine.activeCount() > before, "defender sees the attacker's effect");
 		context.takeScreenshot("party_defender");
 		await(context, c -> c.player.getHealth() < 20, "defender is hurt by another player");

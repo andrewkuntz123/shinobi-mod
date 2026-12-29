@@ -1,8 +1,10 @@
 package dev.hollowmoon.client.fx;
 
 import dev.hollowmoon.client.config.VisualConfig;
+import dev.hollowmoon.client.fx.effect.People;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
@@ -39,6 +41,11 @@ public final class FxEngine {
 		ACTIVE.add(new Active(effect));
 	}
 
+	/** Ends matching effects at once. */
+	public static void drop(Predicate<FxEffect> which) {
+		ACTIVE.removeIf(active -> which.test(active.effect));
+	}
+
 	/** How many effects are playing right now. */
 	public static int activeCount() {
 		return ACTIVE.size();
@@ -62,9 +69,6 @@ public final class FxEngine {
 	}
 
 	private static void collect(LevelSubmitContext context) {
-		if (ACTIVE.isEmpty()) {
-			return;
-		}
 		CameraRenderState camera = context.levelState().cameraRenderState;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		double range = VisualConfig.get().effectDistance;
@@ -75,6 +79,7 @@ public final class FxEngine {
 				active.effect.draw(CANVAS, (active.ticks + partial) / 20.0);
 			}
 		}
+		People.draw(CANVAS, partial);
 		if (!CANVAS.isEmpty()) {
 			context.submitNodeCollector().submitCustomGeometry(context.poseStack(), FxPipelines.CHAKRA, CANVAS::flush);
 		}

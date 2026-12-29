@@ -1,5 +1,6 @@
 package dev.hollowmoon.jutsu;
 
+import dev.hollowmoon.entity.Beast;
 import dev.hollowmoon.progression.Rank;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -20,14 +21,15 @@ public final class JutsuRegistry {
 	}
 
 	public static void init() {
-		register(new Jutsu("crescent_gale", "Crescent Gale", Element.GALE, Rank.INITIATE, 18, 50, JutsuRegistry::crescentGale));
-		register(new Jutsu("thornbolt", "Thornbolt", Element.VOLT, Rank.INITIATE, 26, 90, JutsuRegistry::thornbolt));
-		register(new Jutsu("coilwave", "Coilwave", Element.TIDE, Rank.LANTERN, 32, 130, JutsuRegistry::coilwave));
-		register(new Jutsu("cinder_bloom", "Cinder Bloom", Element.EMBER, Rank.LANTERN, 42, 200, JutsuRegistry::cinderBloom));
-		register(new Jutsu("basalt_crown", "Basalt Crown", Element.STONE, Rank.BLADE, 60, 360, JutsuRegistry::basaltCrown));
-		register(new Jutsu("ink_doubles", "Ink Doubles", Element.HOLLOW, Rank.BLADE, 55, 420, InkDoubles::cast));
-		register(new Jutsu("moonfall", "Moonfall", Element.HOLLOW, Rank.BLADE, 85, 500, JutsuRegistry::moonfall));
-		register(new Jutsu("lantern_colossus", "Lantern Colossus", Element.HOLLOW, Rank.SHADE, 150, 1800, JutsuRegistry::lanternColossus));
+		register(new Jutsu("crescent_gale", "Crescent Gale", Element.GALE, Rank.INITIATE, 18, 50, List.of(Sign.FEATHER, Sign.MOON), JutsuRegistry::crescentGale));
+		register(new Jutsu("thornbolt", "Thornbolt", Element.VOLT, Rank.INITIATE, 26, 90, List.of(Sign.SPARK, Sign.PEAK), JutsuRegistry::thornbolt));
+		register(new Jutsu("coilwave", "Coilwave", Element.TIDE, Rank.LANTERN, 32, 130, List.of(Sign.WAVE, Sign.FEATHER, Sign.WAVE), JutsuRegistry::coilwave));
+		register(new Jutsu("cinder_bloom", "Cinder Bloom", Element.EMBER, Rank.LANTERN, 42, 200, List.of(Sign.FLAME, Sign.FEATHER, Sign.FLAME), JutsuRegistry::cinderBloom));
+		register(new Jutsu("basalt_crown", "Basalt Crown", Element.STONE, Rank.BLADE, 60, 360, List.of(Sign.PEAK, Sign.WAVE, Sign.PEAK), JutsuRegistry::basaltCrown));
+		register(new Jutsu("ink_doubles", "Ink Doubles", Element.HOLLOW, Rank.BLADE, 55, 420, List.of(Sign.MOON, Sign.WAVE, Sign.MOON), InkDoubles::cast));
+		register(new Jutsu("moonfall", "Moonfall", Element.HOLLOW, Rank.BLADE, 85, 500, List.of(Sign.MOON, Sign.PEAK, Sign.FLAME, Sign.MOON), JutsuRegistry::moonfall));
+		register(new Jutsu("beast_call", "Beast Call", Element.HOLLOW, Rank.BLADE, 90, 1200, List.of(Sign.MOON, Sign.FEATHER, Sign.PEAK, Sign.WAVE), Beast::call));
+		register(new Jutsu("lantern_colossus", "Lantern Colossus", Element.HOLLOW, Rank.SHADE, 150, 1800, List.of(Sign.FLAME, Sign.FEATHER, Sign.PEAK, Sign.SPARK, Sign.MOON), JutsuRegistry::lanternColossus));
 	}
 
 	public static void register(Jutsu jutsu) {

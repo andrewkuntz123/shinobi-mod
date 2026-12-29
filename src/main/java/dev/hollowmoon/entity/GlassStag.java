@@ -32,6 +32,16 @@ public final class GlassStag extends Boss {
 	}
 
 	@Override
+	protected String epithet() {
+		return "What the moon dropped, still running";
+	}
+
+	@Override
+	protected int barColor() {
+		return 0xFF9FE8FF;
+	}
+
+	@Override
 	protected int renown() {
 		return 300;
 	}

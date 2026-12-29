@@ -32,7 +32,7 @@ public final class CombatTest implements FabricClientGameTest {
 			context.waitTicks(3);
 			check(server.computeOnServer(s -> ShinobiData.of(player(s)).chakra()) < 95, "key press spent chakra");
 			check(cast(server, "crescent_gale") == Result.COOLING_DOWN, "cooldown refused");
-			context.waitTicks(5);
+			context.waitTicks(9);
 			context.takeScreenshot("combat_crescent_gale");
 			context.waitTicks(24);
 			check(health(server) < before, "crescent gale damage");
@@ -40,7 +40,7 @@ public final class CombatTest implements FabricClientGameTest {
 			spawn(server, 10);
 			before = health(server);
 			check(cast(server, "thornbolt") == Result.CAST, "thornbolt cast");
-			context.waitTicks(6);
+			context.waitTicks(14);
 			check(health(server) < before, "thornbolt damage");
 
 			double startZ = context.computeOnClient(c -> c.player.getZ());
@@ -54,7 +54,7 @@ public final class CombatTest implements FabricClientGameTest {
 			spawn(server, 12);
 			before = health(server);
 			check(cast(server, "moonfall") == Result.CAST, "moonfall cast after ranking up");
-			context.waitTicks(60);
+			context.waitTicks(73);
 			context.takeScreenshot("combat_moonfall");
 			check(health(server) < before, "moonfall damage");
 			server.runOnServer(s -> ShinobiData.of(player(s)).withChakra(20).save(player(s)));
@@ -64,7 +64,7 @@ public final class CombatTest implements FabricClientGameTest {
 			spawn(server, 6);
 			before = health(server);
 			check(cast(server, "lantern_colossus") == Result.CAST, "colossus cast at full chakra");
-			context.waitTicks(48);
+			context.waitTicks(64);
 			check(health(server) < before, "colossus slam damage");
 			check(context.computeOnClient(c -> ShinobiData.of(c.player).xp()) >= 1200, "progress synced to client");
 		}

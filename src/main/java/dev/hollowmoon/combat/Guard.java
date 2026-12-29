@@ -1,6 +1,8 @@
 package dev.hollowmoon.combat;
 
 import dev.hollowmoon.chakra.ShinobiData;
+import dev.hollowmoon.clan.PhaseEyes;
+import dev.hollowmoon.jutsu.HandSigns;
 import dev.hollowmoon.network.Payloads;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Guard {
 	private static final int PERFECT_WINDOW = 8;
+	private static final int FORESIGHT = 6;
 	private static final int PERFECT_REST = 20;
 	private static final int FREE_AFTER_BLOCK = 10;
 	private static final Map<UUID, State> STATES = new HashMap<>();
@@ -53,6 +56,9 @@ public final class Guard {
 		if (state.raised == raised || raised && (!player.isAlive() || player.isSpectator())) {
 			return;
 		}
+		if (raised) {
+			HandSigns.breakOff(player);
+		}
 		// Tapping guard over and over must not keep the perfect window open.
 		state.sharp = raised && now(player) - state.changed >= PERFECT_REST;
 		state.raised = raised;
@@ -70,7 +76,14 @@ public final class Guard {
 
 	private static boolean stops(ServerPlayer player, DamageSource source, float amount) {
 		Vec3 from = source.getSourcePosition();
-		if (!isRaised(player) || from == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+		if (from == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return false;
+		}
+		if (!isRaised(player)) {
+			if (source.getEntity() instanceof LivingEntity attacker && attacker != player && PhaseEyes.evades(player)) {
+				afterimage(player, attacker);
+				return true;
+			}
 			return false;
 		}
 		Vec3 toward = from.subtract(player.position()).multiply(1, 0, 1);
@@ -84,10 +97,11 @@ public final class Guard {
 			return true;
 		}
 		ShinobiData data = ShinobiData.of(player);
-		if (state.sharp && now - state.changed <= PERFECT_WINDOW) {
+		if (state.sharp && now - state.changed <= PERFECT_WINDOW + (PhaseEyes.isOpen(player) ? FORESIGHT : 0)) {
 			state.blocked = now;
 			state.sharp = false;
 			data.withChakra(data.chakra() + 12).save(player);
+			PhaseEyes.grow(player, 3);
 			afterimage(player, source.getEntity() instanceof LivingEntity attacker ? attacker : null);
 			return true;
 		}

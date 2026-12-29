@@ -12,7 +12,7 @@
 Changed:
 
 - Rebuilding asks for more, and pays more renown
-- New worlds start you outside the village gate, and so does dying without a bed
+- New worlds start you just inside the village gate, and dying without a bed brings you back there
 - `/tsukikage build` now replaces everything within about 200 blocks
 
 Worlds from before 0.14 keep their smaller village. If it was still in ruins, it is finished when you open the world. `/tsukikage ruin` and `/tsukikage attack` need a large one.

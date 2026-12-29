@@ -281,42 +281,106 @@ public final class Maw {
 		}
 	}
 
-	/** A river of light from its mouth to the top of the spire. */
-	public record Ray(Vec3 origin, Vec3 target, long seed) implements FxEffect {
-		private static final double HOLD = 1.8;
+	/** A river of light from its mouth, drawn across the roofs until it cuts through the spire. */
+	public record Burn(Vec3 origin, long seed) implements FxEffect {
+		private static final double SWEPT = (Script.CUTS - Script.FIRES) / 20.0;
+		private static final double HELD = (Script.SPENT - Script.FIRES) / 20.0;
 
 		@Override
 		public double duration() {
-			return 2.4;
+			return HELD + 2.6;
+		}
+
+		private static Vec3 struck(double age) {
+			return Script.BURNS_FROM.lerp(Script.SPIRE, Math.clamp(age / SWEPT, 0.0, 1.0));
 		}
 
 		@Override
 		public void tick(double age, double before) {
-			if (age < HOLD) {
-				ScreenShake.add(origin.lerp(target, 0.6), 0.16, 200);
+			if (age < HELD) {
+				ScreenShake.add(origin.lerp(origin.subtract(Script.mouth(Script.FIRES)).add(struck(age)), 0.6), 0.2, 320);
 			}
 		}
 
 		@Override
 		public void draw(FxCanvas c, double age) {
-			Vec3 way = target.subtract(origin);
-			double far = way.length();
-			Vec3 n = way.normalize();
-			Vec3 end = origin.add(way.scale(Math.min(1, age / 0.3)).add(n.scale(age > 0.45 ? 40 * outExpo(age - 0.45) : 0)));
-			double width = (age < HOLD ? 1 : 1 - ramp(age, HOLD, 2.4)) * (1 + 0.12 * Math.sin(age * 70));
-			c.beam(FxSurface.BEAM, origin, end, 5.5 * width, 7.5 * width, color(VOID, 0.75), color(VOID, 0.6));
-			c.beam(FxSurface.FLOW, origin, end, 3.6 * width, 4.6 * width, color(COLD, 1), color(PALE, 1));
-			c.beam(FxSurface.BEAM, origin, end, 1.7 * width, 2.4 * width, color(0xFFFFFF, 1), color(0xFFFFFF, 1));
-			Vec3 side = n.cross(Y).normalize();
-			Vec3 up = side.cross(n);
-			for (int i = 0; i < 12; i++) {
-				double k = (i / 12.0 + age * 1.6) % 1;
-				Vec3 at = origin.add(n.scale(far * k));
-				if (at.distanceTo(origin) < end.distanceTo(origin)) {
-					c.disc(FxSurface.BROKEN_RING, at, side, up, (5 + 5 * k) * width, color(i % 2 == 0 ? PALE : VOID, 0.85));
+			Vec3 center = origin.subtract(Script.mouth(Script.FIRES));
+			// What it has touched goes on burning.
+			for (int i = 0; i < 90; i++) {
+				double lit = SWEPT * i / 90;
+				double t = age - lit;
+				if (t < 0) {
+					break;
+				}
+				double burn = Math.max(0, 1 - t / (1.3 + 1.6 * rand(seed, i)));
+				Vec3 at = center.add(struck(lit)).add(6 * (rand(seed, i + 100) - 0.5), t * (5 + 9 * rand(seed, i + 200)), 6 * (rand(seed, i + 300) - 0.5));
+				c.sprite(FxSurface.PUFF, at, 5 + 9 * rand(seed, i + 400) + 4 * t, color(i % 3 == 0 ? WARM : i % 3 == 1 ? VOID : COLD, burn * 0.7));
+				if (i % 3 == 0) {
+					c.beam(FxSurface.BEAM, at.subtract(0, 6, 0), at.add(0, 16 * burn, 0), 2.6 * burn, 0.3, color(PALE, burn), color(VOID, 0));
 				}
 			}
-			c.sprite(FxSurface.GLOW, origin, 15 * width, color(PALE, 0.9));
+			double width = 1.6 * (1 - ramp(age, HELD, HELD + 0.5)) * (1 + 0.12 * Math.sin(age * 70));
+			if (width <= 0) {
+				return;
+			}
+			Vec3 from = center.add(Script.mouth(Script.FIRES + age * 20));
+			Vec3 way = center.add(struck(age)).subtract(from);
+			double far = way.length();
+			Vec3 n = way.normalize();
+			Vec3 end = from.add(way.scale(Math.min(1, age / 0.25)));
+			c.beam(FxSurface.BEAM, from, end, 5.5 * width, 7.5 * width, color(VOID, 0.75), color(VOID, 0.6));
+			c.beam(FxSurface.FLOW, from, end, 3.6 * width, 4.6 * width, color(COLD, 1), color(PALE, 1));
+			c.beam(FxSurface.BEAM, from, end, 1.7 * width, 2.4 * width, color(0xFFFFFF, 1), color(0xFFFFFF, 1));
+			Vec3 side = n.cross(Y).normalize();
+			Vec3 up = side.cross(n);
+			for (int i = 0; i < 14; i++) {
+				double k = (i / 14.0 + age * 1.6) % 1;
+				if (far * k < end.distanceTo(from)) {
+					c.disc(FxSurface.BROKEN_RING, from.add(n.scale(far * k)), side, up, (5 + 5 * k) * width, color(i % 2 == 0 ? PALE : VOID, 0.85));
+				}
+			}
+			c.sprite(FxSurface.GLOW, from, 17 * width, color(PALE, 0.9));
+			c.sprite(FxSurface.GLOW, end, 30 * width, color(PALE, 0.85));
+			for (int i = 0; i < 36; i++) {
+				// Thrown up from where it bites.
+				double t = (age * 2.2 + rand(seed, i + 500)) % 1;
+				Vec3 out = onSphere(seed, i + 40);
+				Vec3 at = end.add(out.x * 34 * t, 30 * t * Math.abs(out.y) + 12 * t - 22 * t * t, out.z * 34 * t);
+				c.shard(at, out, 2.2 * (1 - t), 0.7 * (1 - t), age * 9 + i, color(i % 3 == 0 ? WARM : PALE, 1 - t));
+			}
+		}
+	}
+
+	/** One piece of the shard comes down and stands in the ground. */
+	public record Splinter(Vec3 origin, long seed) implements FxEffect {
+		private static final double FALLS = 0.45;
+
+		@Override
+		public double duration() {
+			return 2;
+		}
+
+		@Override
+		public void tick(double age, double before) {
+			if (before < FALLS && age >= FALLS) {
+				ScreenShake.add(origin, 0.3, 160);
+			}
+		}
+
+		@Override
+		public void draw(FxCanvas c, double age) {
+			Vec3 way = new Vec3(rand(seed, 1) - 0.5, 1.6, rand(seed, 2) - 0.5).normalize();
+			double left = 1 - Math.min(1, age / FALLS);
+			Vec3 at = origin.add(way.scale(60 * left));
+			double fade = 1 - ramp(age, 1.2, 2);
+			c.shard(at.add(way.scale(3)), way, 5, 1.4, seed, color(PALE, fade));
+			c.beam(FxSurface.BEAM, at, at.add(way.scale(14 + 30 * left)), 1.4, 0.1, color(WARM, fade * (0.3 + 0.7 * left)), color(VOID, 0));
+			double t = age - FALLS;
+			if (t > 0) {
+				c.sprite(FxSurface.GLOW, origin, 14 * outExpo(t * 3), color(PALE, Math.max(0, 1 - t * 2)));
+				wave(c, origin, t, 13, 3, COLD);
+				splinters(c, origin, seed, 16, t, 12, 1, PALE, fade);
+			}
 		}
 	}
 
@@ -360,7 +424,7 @@ public final class Maw {
 
 	/** Chains of light from the shard take hold of it and draw it in. */
 	public record Bind(Vec3 origin, long seed) implements FxEffect {
-		private static final int CHAINS = 14;
+		private static final int CHAINS = 22;
 
 		@Override
 		public double duration() {
@@ -369,30 +433,30 @@ public final class Maw {
 
 		@Override
 		public void tick(double age, double before) {
-			ScreenShake.add(origin, age > 1.4 ? 0.13 : 0.05, 140);
+			ScreenShake.add(origin, age > 1.4 ? 0.13 : 0.05, 320);
 		}
 
 		@Override
 		public void draw(FxCanvas c, double age) {
 			double tick = Script.BINDS + age * 20;
-			Vec3 center = origin.subtract(0, 27, 0);
+			Vec3 center = origin.subtract(Script.SHARD);
 			double size = Script.size(tick);
 			Vec3 beast = center.add(Script.pose(tick).at()).add(0, 12 * size, 0);
 			double drawn = outExpo(age * 1.5);
 			for (int i = 0; i < CHAINS; i++) {
 				double a = i * Math.TAU / CHAINS;
-				Vec3 from = origin.add(Math.cos(a) * 6, 8 * Math.sin(i * 2.4), Math.sin(a) * 6);
+				Vec3 from = origin.add(Math.cos(a) * 14, 18 * Math.sin(i * 2.4), Math.sin(a) * 14);
 				Vec3 hold = beast.add(onSphere(seed, i).multiply(8, 8, 8).scale(size));
 				Vec3 last = from;
-				for (int j = 1; j <= 16; j++) {
-					double k = j / 16.0 * drawn;
-					double slack = Math.sin(Math.PI * k) * (5 * (1 - ramp(age, 1.2, 2)) + 0.4) * Math.sin(i * 1.9 + age * 3);
+				for (int j = 1; j <= 20; j++) {
+					double k = j / 20.0 * drawn;
+					double slack = Math.sin(Math.PI * k) * (11 * (1 - ramp(age, 1.2, 2)) + 0.4) * Math.sin(i * 1.9 + age * 3);
 					Vec3 at = from.lerp(hold, k).add(0, slack, 0);
-					c.beam(FxSurface.BEAM, last, at, 0.5, 0.5, color(WARM, 0.95), color(0xFFFFFF, 0.95));
+					c.beam(FxSurface.BEAM, last, at, 0.9, 0.9, color(WARM, 0.95), color(0xFFFFFF, 0.95));
 					if (j % 2 == 0) {
 						Vec3 way = at.subtract(last).normalize();
 						Vec3 side = way.cross(Y.add(0.01, 0, 0)).normalize();
-						c.disc(FxSurface.BROKEN_RING, at, side, side.cross(way), 1.2, color(WARM, 0.9));
+						c.disc(FxSurface.BROKEN_RING, at, side, side.cross(way), 2.2, color(WARM, 0.9));
 					}
 					last = at;
 				}
@@ -402,9 +466,9 @@ public final class Maw {
 				c.band(FxSurface.FLOW, beast.add(0, (i * 5 - 8) * size, 0), 13 * size * drawn, 0, 13 * size * drawn, 1.4, 40, turn, color(WARM, 0.9), color(PALE, 0.7));
 			}
 			double glare = 0.7 + 0.3 * Math.sin(age * 20);
-			c.sprite(FxSurface.GLOW, origin, 18 + 20 * ramp(age, 1.4, 3.6), color(WARM, glare * drawn));
-			c.disc(FxSurface.BROKEN_RING, origin.subtract(0, 22, 0), X, Z, 24 * drawn, color(WARM, 0.9));
-			c.disc(FxSurface.BROKEN_RING, origin.subtract(0, 21.6, 0), X, Z, 16 * drawn, color(PALE, 0.9));
+			c.sprite(FxSurface.GLOW, origin, 40 + 40 * ramp(age, 1.4, 3.6), color(WARM, glare * drawn));
+			c.disc(FxSurface.BROKEN_RING, origin.subtract(0, 56.4, 0), X, Z, 33 * drawn, color(WARM, 0.9));
+			c.disc(FxSurface.BROKEN_RING, origin.subtract(0, 56, 0), X, Z, 22 * drawn, color(PALE, 0.9));
 		}
 	}
 
@@ -425,7 +489,7 @@ public final class Maw {
 		public void draw(FxCanvas c, double age) {
 			double fade = 1 - ramp(age, 0.4, 3);
 			c.sprite(FxSurface.GLOW, origin, 70 * outExpo(age * 2), color(PALE, fade * 0.8));
-			wave(c, origin.subtract(0, 22, 0), age, 80, 12, WARM);
+			wave(c, origin.subtract(0, 28, 0), age, 80, 12, WARM);
 			splinters(c, origin, seed, 90, age, 40, 1.8, PALE, fade);
 		}
 	}

@@ -22,9 +22,9 @@ The server decides everything. A client only says what the player wants to do, a
 
 **To change the fight with Hollowmaw:** `entity/WakingMaw` holds the phases and moves, `moon/InnerMoon` the rules, `moon/Arena` the place, and `client/fx/effect/MawFight` the marks and effects. `MoonTest:look_start`, `look_moves` and `look_end` take pictures of all of it, and `MoonTest:bout` times a simple fighter.
 
-**To change the attack scene:** `story/Script` is the timetable that both sides follow. `story/Attack` breaks the village on the server, `client/story/Theater` holds the camera shots, and `client/fx/effect/Maw` the effects.
+**To change the attack scene:** `story/Script` is the timetable that both sides follow. It also holds the camera shots. `story/Attack` breaks the village on the server, `client/story/Theater` keeps the viewer's clock, and `client/fx/effect/Maw` the effects.
 
-**To change a rebuilding chapter:** tasks and rewards are in `world/Chapter`, what it builds is in `Tsukikage.restore`, and who returns is in `Rebuild.comeHome`. `RuinTest` checks that the village ends up exactly as it was.
+**To change a rebuilding chapter:** tasks and rewards are in `world/Chapter`, its marked places are in `Plan.spots` and `world/Errands`, what it builds is in `Tsukikage.restore`, and who returns is in `Rebuild.comeHome`. `RuinTest` checks that the village ends up exactly as it was.
 
 ## Tests
 
@@ -47,10 +47,10 @@ A name after a colon runs one part of a test, so the parts can run side by side:
 | `RivalTest` | `schools`, `hunt`, `raid` |
 | `SquadTest` | `squad`, `exam` |
 | `RuinTest` | `ruin`, `first`, `last` |
-| `AttackTest` | `scene`, `memory`, `leave` |
-| `StoryTest` | `road`, `gate`, `raid` |
+| `AttackTest` | `scene`, `memory`, `leave`, `early`, `near` |
+| `StoryTest` | `road`, `market`, `wall`, `raid` |
 | `GrandGalleryTest` | `small`, or the id of one of the five large techniques |
 
-`UpgradeTest` opens a world from an older version. Set `HM_OLD_WORLD` to the world folder left by that version's `SaveTest`; without it, the test does nothing. The raid, squad, world, ruin, attack and story tests need `HM_LIMIT=300`.
+`UpgradeTest` opens a world from an older version. Set `HM_OLD_WORLD` to the world folder left by that version's `SaveTest`; without it, the test does nothing. `UpgradeTest:0.12.0` opens `world-0.12.0` inside that folder instead, and names with `half` or `ruined` are checked as worlds with an unfinished village. The raid, squad, world, ruin, attack and story tests need `HM_LIMIT=400`.
 
  `SurvivalWorldTest:1001` runs that test with world seed 1001. Logs go to `build/lanes/`, screenshots to `build/run/<lane>/screenshots/`.

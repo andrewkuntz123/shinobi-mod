@@ -60,7 +60,7 @@ public final class PerfProbe implements ClientModInitializer {
 			client.options.pauseOnLostFocus = false;
 			client.gui.setScreen(null);
 			// Run by the server itself: the saved world has cheats off, so the player may not use these.
-			for (String command : new String[] {"gamemode spectator @a", "time set 6000", "tp @a 0.5 -50 40.5 180 8"}) {
+			for (String command : new String[] {"gamemode spectator @a", "time set 6000", "tp @a 0.5 -32 128.5 180 10"}) {
 				client.getSingleplayerServer().execute(() -> client.getSingleplayerServer().getCommands()
 					.performPrefixedCommand(client.getSingleplayerServer().createCommandSourceStack(), command));
 			}

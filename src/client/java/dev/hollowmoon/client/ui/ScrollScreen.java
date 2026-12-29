@@ -276,6 +276,7 @@ public final class ScrollScreen extends Screen {
 				brings |= !ready && task.kind() == Chapter.Kind.BRING;
 				defends |= !ready && task.kind() == Chapter.Kind.DEFEND;
 			}
+			g.text(font, now.restores, x + full - 6 - font.width(now.restores), y + 61, DIM);
 			int bx = x + 8;
 			if (brings) {
 				bx = act(g, bx, y + 57, "Hand over materials", () -> send("deliver", ""));
@@ -289,12 +290,13 @@ public final class ScrollScreen extends Screen {
 		}
 		int top = now == null ? y + 38 : y + 83;
 		for (Chapter chapter : Chapter.values()) {
-			int row = top + chapter.ordinal() * 11;
+			int rows = Chapter.COMPLETE / 2;
+			int row = top + chapter.ordinal() % rows * (now == null ? 15 : 13);
+			int column = x + chapter.ordinal() / rows * (full / 2 + 4);
 			boolean built = chapter.ordinal() < stage;
 			int c = built ? 0xFF7CFFD0 : chapter == now ? GOLD : DIM;
-			g.fill(x, row + 1, x + 6, row + 7, built || chapter == now ? c : 0xFF2A2C54);
-			g.text(font, chapter.title, x + 12, row, c);
-			g.text(font, chapter.restores, x + full - font.width(chapter.restores), row, built ? MOON : DIM);
+			g.fill(column, row + 1, column + 6, row + 7, built || chapter == now ? c : 0xFF2A2C54);
+			g.text(font, chapter.title, column + 12, row, c);
 		}
 		if (now == null) {
 			boolean may = ShinobiData.of(minecraft.player).rank().atLeast(Rank.SHADE);

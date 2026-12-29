@@ -175,6 +175,20 @@ public final class Mason {
 		}
 	}
 
+	/** A round cloud of blossoms. */
+	void crown(int x, int y, int z, int size) {
+		BlockState leaves = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+		for (int dx = -size; dx <= size; dx++) {
+			for (int dz = -size; dz <= size; dz++) {
+				for (int dy = -2; dy <= 3; dy++) {
+					if (Math.sqrt(dx * dx + dz * dz + dy * dy * 3) < size + ((dx * 31 + dz * 17) & 3) * 0.2) {
+						set(x + dx, y + dy, z + dz, leaves);
+					}
+				}
+			}
+		}
+	}
+
 	public void blossom(int x, int y, int z, int height) {
 		box(x, y, z, x, y + height, z, Blocks.CHERRY_LOG);
 		BlockState leaves = Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);

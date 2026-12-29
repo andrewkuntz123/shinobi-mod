@@ -134,7 +134,7 @@ public final class PartyTest implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			BlockPos center = new BlockPos(0, -48, 0);
 			server.runCommand("gamemode survival @a");
-			server.runCommand("tp @a 0.5 -60 100.5 180 0");
+			server.runCommand("tp @a 0.5 -60 230.5 180 0");
 			server.runOnServer(s -> WorldSetup.place(s.overworld(), center));
 			server.waitFor(s -> BuildQueue.isIdle(), PATIENCE);
 			listen(server, port);
@@ -144,15 +144,15 @@ public final class PartyTest implements FabricClientGameTest {
 			await(context, c -> Theater.playing() && !Theater.waiting(), "host sees the scene start");
 			server.waitFor(s -> !s.getPlayerList().getPlayerByName("Ren").isSpectator(), PATIENCE);
 			check(server.computeOnServer(s -> Attack.running()) && context.computeOnClient(c -> Theater.playing()), "it goes on for the host when the guest leaves");
-			check(server.computeOnServer(s -> s.getPlayerList().getPlayerByName("Ren").position().distanceTo(new net.minecraft.world.phys.Vec3(0.5, -39, 61.5)) < 8), "the guest wakes at the gate");
+			check(server.computeOnServer(s -> s.getPlayerList().getPlayerByName("Ren").position().distanceTo(new net.minecraft.world.phys.Vec3(0.5, -35, 150.5)) < 8), "the guest wakes at the gate");
 			skip(context);
 			await(context, c -> !Theater.playing() && c.gui.screen() == null, "host leaves too");
 			server.waitFor(s -> WorldSetup.stage(s.overworld()) == 0 && BuildQueue.isIdle(), PATIENCE);
 			check(server.computeOnServer(s -> s.getPlayerList().getPlayers().stream().allMatch(p -> p.gameMode.isSurvival())), "both are back in survival");
-			server.runOnServer(s -> Rebuild.advance(s.getPlayerList().getPlayerByName("Aoi"), Chapter.Kind.CLEAR, 12));
+			server.runOnServer(s -> Rebuild.advance(s.getPlayerList().getPlayerByName("Aoi"), Chapter.Kind.LIGHT, 5));
 			context.waitTicks(20);
-			server.runOnServer(s -> Rebuild.advance(s.getPlayerList().getPlayerByName("Ren"), Chapter.Kind.CLEAR, 8));
-			server.runOnServer(s -> Rebuild.advance(s.getPlayerList().getPlayerByName("Ren"), Chapter.Kind.SLAY, 3));
+			server.runOnServer(s -> Rebuild.advance(s.getPlayerList().getPlayerByName("Ren"), Chapter.Kind.LIGHT, 3));
+			server.runOnServer(s -> Rebuild.advance(s.getPlayerList().getPlayerByName("Ren"), Chapter.Kind.CLEAR, 40));
 			check(server.computeOnServer(s -> WorldSetup.stage(s.overworld())) == 1, "work by both players counts for the same chapter");
 			await(context, c -> c.getConnection().getOnlinePlayers().size() == 1, "guest finished and left");
 		}

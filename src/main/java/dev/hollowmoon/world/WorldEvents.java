@@ -50,7 +50,7 @@ public final class WorldEvents {
 			return false;
 		}
 		BlockPos village = WorldSetup.village(level);
-		if (village != null && Math.hypot(player.getX() - village.getX(), player.getZ() - village.getZ()) < Tsukikage.RADIUS + 20) {
+		if (village != null && Math.hypot(player.getX() - village.getX(), player.getZ() - village.getZ()) < Town.of(level).radius + 20) {
 			return false;
 		}
 		Rank rank = ShinobiData.of(player).rank();
@@ -84,7 +84,7 @@ public final class WorldEvents {
 	private static boolean defended(ServerLevel level) {
 		BlockPos village = WorldSetup.village(level);
 		return level.players().stream().anyMatch(player -> !player.isCreative() && !player.isSpectator() && player.isAlive()
-			&& player.blockPosition().closerThan(village, Tsukikage.RADIUS) && ShinobiData.of(player).rank().atLeast(Rank.LANTERN));
+			&& player.blockPosition().closerThan(village, Town.of(level).radius) && ShinobiData.of(player).rank().atLeast(Rank.LANTERN));
 	}
 
 	private static Entity spawn(ServerLevel level, ServerPlayer near, EntityType<?> type, int distance) {

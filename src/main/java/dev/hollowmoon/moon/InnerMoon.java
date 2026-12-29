@@ -17,6 +17,7 @@ import dev.hollowmoon.tutorial.Lesson;
 import dev.hollowmoon.world.BuildQueue;
 import dev.hollowmoon.world.Chapter;
 import dev.hollowmoon.world.Rebuild;
+import dev.hollowmoon.world.Town;
 import dev.hollowmoon.world.WorldSetup;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -330,7 +331,7 @@ public final class InnerMoon {
 					moon.players().stream().filter(player -> player.hasAttached(Way.TYPE)).toList().forEach(InnerMoon::home);
 					BlockPos village = WorldSetup.village(server.overworld());
 					if (village != null) {
-						Payloads.broadcast(server.overworld(), "shard_lit", Vec3.atCenterOf(village.above(27)), Vec3.ZERO);
+						Payloads.broadcast(server.overworld(), Town.of(server.overworld()) == Town.LARGE ? "shard_lit@2.8" : "shard_lit", Vec3.atCenterOf(village.above(Town.of(server.overworld()).shard)), Vec3.ZERO, 0, 300);
 					}
 					reset();
 				}

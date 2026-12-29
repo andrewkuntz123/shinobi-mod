@@ -104,10 +104,10 @@ public final class ModRenderers {
 			Role role = entity instanceof Resident resident ? resident.role() : null;
 			state.texture = role == null ? "ashen_rogue" : role.texture();
 			state.headwear = role == null ? 3 : switch (role) {
-				case BRAM, GARDENER, MASON -> 1;
-				case ISHE, TOMA, WEAVER -> 2;
-				case QUILL, NETTLE -> 3;
-				case VESPER, SORREL -> 0;
+				case BRAM, GARDENER, MASON, FISHER -> 1;
+				case ISHE, TOMA, WEAVER, TEAKEEPER -> 2;
+				case QUILL, NETTLE, LAMPLIGHTER -> 3;
+				case VESPER, SORREL, CARPENTER -> 0;
 				case ODALYS -> 2;
 			};
 			if (entity instanceof RivalShinobi rival) {

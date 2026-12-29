@@ -30,12 +30,12 @@ import net.minecraft.world.phys.Vec3;
 public final class Rebuild {
 	/** Who stayed through the night of the attack. */
 	public static final Set<Role> SURVIVORS = Set.of(Role.ISHE, Role.TOMA, Role.QUILL, Role.VESPER, Role.NETTLE);
-	private static final int NEAR = Tsukikage.RADIUS + 12;
 
 	private Rebuild() {
 	}
 
 	public static void init() {
+		Errands.init();
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
 			if (world instanceof ServerLevel level && player instanceof ServerPlayer who && Ruin.isRubble(state) && inVillage(level, pos)) {
 				advance(who, Chapter.Kind.CLEAR, 1);
@@ -47,7 +47,7 @@ public final class Rebuild {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 40 == 0) {
-				searchParty(server.overworld());
+				Errands.tick(server.overworld());
 				if (server.overworld().getDifficulty() == Difficulty.PEACEFUL) {
 					check(server.overworld());
 				}
@@ -61,8 +61,7 @@ public final class Rebuild {
 
 	public static boolean inVillage(ServerLevel level, BlockPos pos) {
 		BlockPos village = WorldSetup.village(level);
-		return village != null && level == level.getServer().overworld() && Math.hypot(pos.getX() - village.getX(), pos.getZ() - village.getZ()) <= NEAR
-			&& Math.abs(pos.getY() - village.getY()) < 70;
+		return village != null && level == level.getServer().overworld() && Town.of(level).holds(village, pos, 12);
 	}
 
 	/** Counts something a player did toward the current chapter. */
@@ -174,43 +173,62 @@ public final class Rebuild {
 		}
 		raise(level, center, chapter);
 		Tsukikage.restore(level, center, chapter, () -> {
+			Errands.tidy(level, center, chapter);
 			comeHome(level, center, chapter);
 			unbury(level, center);
 			if (last) {
-				Payloads.broadcast(level, "shard_lit", Vec3.atCenterOf(center.above(27)), Vec3.ZERO);
+				Payloads.broadcast(level, "shard_lit@2.8", Vec3.atCenterOf(center.above(Plan.SHARD_UP)), Vec3.ZERO, 0, 300);
 			}
 		});
 		return true;
 	}
 
 	private static void raise(ServerLevel level, BlockPos center, Chapter chapter) {
+		int size = switch (chapter) {
+			case SPIRE -> 95;
+			case SHARD -> 80;
+			case ARCHIVE, GATE, SCHOOL -> 28;
+			default -> 16;
+		};
 		for (int[] spot : switch (chapter) {
-			case ROAD -> new int[][] {{0, 0, 26}, {0, 0, 40}, {0, 0, -40}, {40, 0, 0}, {-40, 0, 0}};
-			case MENDER -> new int[][] {{28, 0, 28}, {-28, 0, -28}, {28, 0, -28}};
-			case SCHOOL -> new int[][] {{57, 0, 0}, {-57, 0, 0}};
-			case MARKET -> new int[][] {{18, 0, 18}, {-18, 0, 18}, {18, 0, -18}, {-18, 0, -18}};
-			case GATE -> new int[][] {{0, 0, 64}, {45, 0, 45}, {-45, 0, 45}, {62, 0, 0}, {-62, 0, 0}};
-			case HOMES -> new int[][] {{-40, 0, 24}, {40, 0, 40}, {-40, 0, 44}, {30, 0, -48}, {-32, 0, -46}};
-			case SPIRE -> new int[][] {{0, 0, -57}};
-			case SHARD -> new int[][] {{0, 0, 0}};
+			case ROAD -> new int[][] {{0, 48}, {0, 80}, {0, 118}, {0, -80}, {80, 0}, {-80, 0}, {62, 62}, {-62, -62}};
+			case MENDER -> new int[][] {{44, 50}, {56, 50}};
+			case CANALS -> new int[][] {{35, -35}, {-35, 35}, {55, -55}, {-55, 55}, {80, -80}, {-80, 80}, {104, -104}, {-104, 104}};
+			case SCHOOL -> new int[][] {{146, 0}, {125, 27}, {125, -27}, {-133, 18}, {-133, -18}};
+			case MARKET -> new int[][] {{42, 20}, {-20, 42}, {20, -42}, {-42, -20}, {0, 88}, {0, 144}};
+			case STEAM -> new int[][] {{71, -36}, {71, -22}, {-76, 33}, {-66, 24}};
+			case ARCHIVE -> new int[][] {{-54, -52}, {-31, -73}, {-104, -104}};
+			case LOWER -> homeSpots(true);
+			case GATE -> new int[][] {{0, 163}, {62, 150}, {-62, 150}, {115, 115}, {-115, 115}, {150, 62}, {-150, 62}, {115, -115}, {-115, -115}};
+			case UPPER -> homeSpots(false);
+			case SPIRE -> new int[][] {{0, Plan.SPIRE_Z}, {22, Plan.SPIRE_Z + 4}, {-22, Plan.SPIRE_Z + 4}};
+			case SHARD -> new int[][] {{0, 0}, {101, 101}};
 		}) {
-			Payloads.broadcast(level, "raise", Vec3.atBottomCenterOf(center.offset(spot[0], Tsukikage.terrace(Math.hypot(spot[0], spot[2])) + 1, spot[2])),
-				new Vec3(chapter == Chapter.SPIRE ? 48 : chapter == Chapter.SHARD ? 40 : 14, 0, 0));
+			Payloads.broadcast(level, "raise", Vec3.atBottomCenterOf(center.offset(spot[0], Plan.surface(spot[0], spot[1]) + 1, spot[1])), new Vec3(size, 0, 0), 0, 260);
 		}
+	}
+
+	private static int[][] homeSpots(boolean lower) {
+		List<Plan.Home> homes = Plan.homes().stream().filter(home -> home.ring() < 2 == lower).toList();
+		return java.util.stream.IntStream.range(0, 12).mapToObj(i -> homes.get(i * homes.size() / 12)).map(home -> new int[] {home.dx(), home.dz()}).toArray(int[][]::new);
 	}
 
 	private static void comeHome(ServerLevel level, BlockPos center, Chapter chapter) {
 		switch (chapter) {
 			case MENDER -> {
-				ModEntities.settle(level, center, Role.BRAM);
 				// Whoever was dug out stays. If the chapter was skipped by command, the rest get up by themselves.
-				List<Resident> folk = level.getEntitiesOfClass(Resident.class, new AABB(center).inflate(NEAR, 40, NEAR), resident -> resident.role().ordinal() >= Role.WEAVER.ordinal());
+				List<Resident> folk = level.getEntitiesOfClass(Resident.class, new AABB(center).inflate(Plan.RADIUS, 60, Plan.RADIUS), resident -> resident.role().ordinal() >= Role.WEAVER.ordinal());
 				folk.forEach(resident -> resident.setTrapped(false));
-				ModEntities.settleFolk(level, center, Math.min(3, folk.size()), 3);
+				ModEntities.settleFolk(level, center, Math.min(6, folk.size()), 6);
 			}
 			case SCHOOL -> ModEntities.settleSchool(level, center);
-			case MARKET -> ModEntities.settleFolk(level, center, 3, 6);
-			case HOMES -> ModEntities.settleFolk(level, center, 6, 12);
+			case MARKET -> ModEntities.settleFolk(level, center, 6, 16);
+			case STEAM -> {
+				ModEntities.settle(level, center, Role.BRAM);
+				ModEntities.settleFolk(level, center, 16, 20);
+			}
+			case LOWER -> ModEntities.settleFolk(level, center, 20, 38);
+			case UPPER -> ModEntities.settleFolk(level, center, 38, Plan.FOLK);
 			default -> {
 			}
 		}
@@ -218,7 +236,7 @@ public final class Rebuild {
 
 	/** Anyone standing where a wall now is gets lifted out of it. */
 	private static void unbury(ServerLevel level, BlockPos center) {
-		for (LivingEntity who : level.getEntitiesOfClass(LivingEntity.class, new AABB(center).inflate(Tsukikage.RADIUS + 2, 60, Tsukikage.RADIUS + 2), who -> !who.isSpectator())) {
+		for (LivingEntity who : level.getEntitiesOfClass(LivingEntity.class, new AABB(center).inflate(Plan.RADIUS + 2, 100, Plan.RADIUS + 2), who -> !who.isSpectator())) {
 			for (int up = 1; up < 60 && !level.noCollision(who, who.getBoundingBox().deflate(0.05)); up++) {
 				Vec3 to = who.position().add(0, 1, 0);
 				if (who instanceof ServerPlayer player) {
@@ -226,30 +244,6 @@ public final class Rebuild {
 				} else {
 					who.snapTo(to.x, to.y, to.z, who.getYRot(), who.getXRot());
 				}
-			}
-		}
-	}
-
-	/** While people are missing, makes sure there is someone to find: also after a reload, or if one was lost. */
-	private static void searchParty(ServerLevel level) {
-		Chapter chapter = chapter(level);
-		if (chapter != Chapter.MENDER || !BuildQueue.isIdle()) {
-			return;
-		}
-		BlockPos center = WorldSetup.village(level);
-		if (level.players().stream().noneMatch(player -> player.blockPosition().closerThan(center, 50))) {
-			return;
-		}
-		List<Resident> trapped = level.getEntitiesOfClass(Resident.class, new AABB(center).inflate(NEAR, 40, NEAR), Resident::trapped);
-		int missing = chapter.tasks.getFirst().amount() - WorldSetup.progress(level, 0) - trapped.size();
-		for (Tsukikage.Home home : Tsukikage.homes()) {
-			if (missing <= 0) {
-				return;
-			}
-			BlockPos at = center.offset(home.dx(), Tsukikage.terrace(Math.hypot(home.dx(), home.dz())) + 1, home.dz());
-			if (home.ring() == 0 && trapped.stream().noneMatch(resident -> resident.blockPosition().closerThan(at, 4))) {
-				ModEntities.trap(level, at, new Role[] {Role.WEAVER, Role.MASON, Role.GARDENER}[missing % 3]);
-				missing--;
 			}
 		}
 	}
@@ -269,6 +263,7 @@ public final class Rebuild {
 		if (chapter(level.getServer().overworld()) == null || !inVillage(level, BlockPos.containing(at))) {
 			return;
 		}
+		Errands.blast(player, at, radius);
 		int reach = (int) Math.min(3, Math.ceil(radius));
 		List<BlockPos> broken = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(at).offset(-reach, -reach, -reach), BlockPos.containing(at).offset(reach, reach, reach))) {
@@ -288,7 +283,7 @@ public final class Rebuild {
 		BlockPos center = WorldSetup.village(level);
 		int dx = pos.getX() - center.getX();
 		int dz = pos.getZ() - center.getZ();
-		return center.getY() + Ruin.surface(dx, dz, Math.hypot(dx, dz));
+		return center.getY() + Town.of(level).surface(dx, dz);
 	}
 
 	/** Raids wait until there is a gate to defend. */

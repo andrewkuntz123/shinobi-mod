@@ -16,14 +16,24 @@ public final class FxCanvas {
 	private int[] colors = new int[4096];
 	private int count;
 	private Vec3 camera = Vec3.ZERO;
+	private Vec3 viewer = Vec3.ZERO;
+	private float scale = 1;
 	private final Vector3f right = new Vector3f();
 	private final Vector3f up = new Vector3f();
 
 	void begin(Vec3 cameraPos, Quaternionf orientation) {
 		count = 0;
 		camera = cameraPos;
+		viewer = cameraPos;
+		scale = 1;
 		orientation.transform(right.set(1, 0, 0));
 		orientation.transform(up.set(0, 1, 0));
+	}
+
+	/** Everything drawn until the next call is this many times larger, growing out from one point. */
+	void enlarge(Vec3 from, double times) {
+		scale = (float) times;
+		camera = from.add(viewer.subtract(from).scale(1 / times));
 	}
 
 	boolean isEmpty() {
@@ -48,9 +58,9 @@ public final class FxCanvas {
 			data = Arrays.copyOf(data, count * 2 * STRIDE);
 		}
 		int o = count * STRIDE;
-		data[o] = (float) (p.x - camera.x);
-		data[o + 1] = (float) (p.y - camera.y);
-		data[o + 2] = (float) (p.z - camera.z);
+		data[o] = (float) (p.x - camera.x) * scale;
+		data[o + 1] = (float) (p.y - camera.y) * scale;
+		data[o + 2] = (float) (p.z - camera.z) * scale;
 		data[o + 3] = s.packU(u);
 		data[o + 4] = v;
 		colors[count++] = color;

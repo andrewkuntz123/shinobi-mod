@@ -15,18 +15,22 @@ public final class CutsceneScreen extends Screen {
 	}
 
 	private static final Caption[] CAPTIONS = {
-		new Caption(14, 62, "Tsukikage kept a piece of the moon over its lake, and slept well under it."),
-		new Caption(70, 118, "Then something inside the moon woke up, and knocked."),
-		new Caption(150, 192, "The Warden rang the bell once. There was no time for twice."),
-		new Caption(322, 352, "It was not looking for anyone. That was the worst of it."),
-		new Caption(440, 472, "It only wanted the light."),
-		new Caption(540, 604, "So Ishe gave it the light. All of it, at once, with a door that shuts."),
-		new Caption(650, 734, "By morning the shard was dark, and there was nothing left to break."),
-		new Caption(742, 818, "Five people were still standing. Then you walked in through the gate."),
+		new Caption(16, 72, "Tsukikage kept a piece of the moon over its lake, and slept well under it."),
+		new Caption(82, 132, "A lamp under every roof, and one bell at the gate. Most nights nobody rang it."),
+		new Caption(142, 192, "Then something inside the moon woke up, and knocked."),
+		new Caption(Script.VOLLEY - 6, Script.SWEEPS - 16, "Everyone who could make a sign made one."),
+		new Caption(Script.SWEEPS + 2, Script.CLAWS - 14, "It did not notice. That was the worst of it."),
+		new Caption(Script.WEST + 14, Script.LEAPS_EAST + 40, "It was not looking for anyone. It only wanted the light."),
+		new Caption(Script.LEAPS_BACK, Script.BINDS - 6, "So Ishe went down to the lake, and gave it the light."),
+		new Caption(Script.BINDS + 12, Script.SEALED - 14, "All of it, at once, with a door that shuts."),
+		new Caption(Script.DAWN + 14, Script.DAWN + 118, "By morning the shard was dark, and there was nothing left to break."),
+		new Caption(Script.DAWN + 140, Script.END - 18, "A handful of people were still standing. Then you walked in through the gate."),
 	};
 	private static final int PATIENCE = 60;
 	private int age;
 	private int askedAt = -1000;
+	private double shown;
+	private boolean skipping;
 
 	public CutsceneScreen() {
 		super(Component.literal("The night of the attack"));
@@ -65,6 +69,7 @@ public final class CutsceneScreen extends Screen {
 	private void skip() {
 		if (age - askedAt < PATIENCE && age > askedAt + 1) {
 			Theater.send("skip");
+			skipping = true;
 		}
 		askedAt = age;
 	}
@@ -77,6 +82,15 @@ public final class CutsceneScreen extends Screen {
 			g.fill(0, 0, width, height, 0xFF000000);
 			int glow = 90 + (int) (60 * Math.sin((age + partial) * 0.12));
 			g.centeredText(font, "Years before you came here", width / 2, height / 2 - 4, glow << 24 | 0xDCE4FF);
+			if (Theater.building()) {
+				// A moon that fills as the village rises.
+				shown += (Theater.built() - shown) * 0.08;
+				int line = 120;
+				g.fill(width / 2 - line / 2, height / 2 + 14, width / 2 + line / 2, height / 2 + 15, 0xFF1B1D3A);
+				g.fill(width / 2 - line / 2, height / 2 + 14, width / 2 - line / 2 + (int) (line * shown), height / 2 + 15, 0xFFB9A8FF);
+				String text = skipping ? "The village must stand before you can wake in it." : "Tsukikage is being raised, roof by roof.";
+				g.centeredText(font, text, width / 2, height / 2 + 22, 0xFF6E739C);
+			}
 			ask(g, partial);
 			return;
 		}

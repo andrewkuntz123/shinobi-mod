@@ -25,6 +25,10 @@ but is not used: rendering and animation are in-house, keeping one dependency.
   player's own client. The server checks for a wall or branch, takes the chakra, and decides on fall damage.
 - The attack scene is one timetable (`story/Script`) that both sides follow. The server sends the current tick once a
   second, the client works out everything in between. Watchers are spectators, and their old place and game mode are saved with them.
+- `world/Plan` is the village as pure geometry: heights, streets, canals, homes, errands. Building, ruin, missions and residents all ask it, so they always agree.
+- Villages from before 0.14 are smaller. `world/Town` holds the measurements of both, and `world/OldTsukikage` only exists to finish one that was left in ruins.
+- Large work goes through `world/BuildQueue`, a few milliseconds per tick, with the chunks held loaded until it is done.
+- An effect's name can carry a size (`maw_land@2`), so one effect serves the fight inside the moon and the giant of the attack.
 - Rebuilding compares a sketch of the finished village with the world and places only what differs.
 - The inside of the moon is its own dimension (`data/hollowmoon/dimension`). `moon/InnerMoon` owns the one fight a server can have:
   who is in, who fell, the pillars, and the way home, which is saved with each player so nobody can be stranded.

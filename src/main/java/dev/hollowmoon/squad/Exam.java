@@ -11,6 +11,7 @@ import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.progression.Progression;
 import dev.hollowmoon.progression.Rank;
 import dev.hollowmoon.seal.Vessel;
+import dev.hollowmoon.world.Town;
 import dev.hollowmoon.world.WorldSetup;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -108,8 +109,8 @@ public final class Exam {
 			return false;
 		}
 		BlockPos village = WorldSetup.village(player.level());
-		boolean near = village != null && player.level() == player.level().getServer().overworld() && village.closerThan(player.blockPosition(), 120);
-		Vec3 center = near ? Vec3.atBottomCenterOf(village.offset(-57, 9, 0)) : player.position();
+		boolean near = village != null && player.level() == player.level().getServer().overworld() && Town.of(player.level()).holds(village, player.blockPosition(), 50);
+		Vec3 center = near ? Vec3.atBottomCenterOf(village.offset(Town.of(player.level()).arena)) : player.position();
 		Vessel.fold(player);
 		Squad.dismiss(player);
 		player.connection.teleport(center.x, center.y, center.z, player.getYRot(), 0);

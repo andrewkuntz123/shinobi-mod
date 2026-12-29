@@ -53,7 +53,8 @@ public final class LearnTest implements FabricClientGameTest {
 			check(xp >= 25, "each lesson pays renown: " + xp);
 			check(context.computeOnClient(c -> java.util.Arrays.stream(Lesson.values()).noneMatch(lesson -> Guide.text(lesson).contains("{"))), "every key in the lessons is filled in");
 
-			check(context.computeOnClient(c -> java.util.Arrays.stream(dev.hollowmoon.world.Chapter.values()).allMatch(chapter -> c.font.width(chapter.brief) <= ScrollScreen.W - 38 && c.font.width(chapter.title) + c.font.width(chapter.restores) <= ScrollScreen.W - 42)), "every chapter's text fits its page");
+			context.runOnClient(c -> java.util.Arrays.stream(dev.hollowmoon.world.Chapter.values()).forEach(chapter -> System.out.println("[HM-TEST] " + chapter + " brief " + c.font.width(chapter.brief) + "/" + (ScrollScreen.W - 38) + " title " + c.font.width(chapter.title) + "/130 restores " + c.font.width(chapter.restores) + "/150")));
+			check(context.computeOnClient(c -> java.util.Arrays.stream(dev.hollowmoon.world.Chapter.values()).allMatch(chapter -> c.font.width(chapter.brief) <= ScrollScreen.W - 38 && c.font.width(chapter.title) <= 130 && c.font.width(chapter.restores) <= 150)), "every chapter's text fits its page");
 
 			// Commands.
 			check(cast(server, "moonfall") == Result.RANK_TOO_LOW, "an Initiate cannot cast Moonfall");

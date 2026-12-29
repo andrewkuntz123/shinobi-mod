@@ -4,8 +4,10 @@ import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.progression.Rank;
 import dev.hollowmoon.world.Rebuild;
-import dev.hollowmoon.world.Tsukikage;
+import dev.hollowmoon.world.Plan;
+import dev.hollowmoon.world.Town;
 import dev.hollowmoon.world.WorldSetup;
+import java.util.List;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -93,8 +95,8 @@ public final class ModEntities {
 			return false;
 		}
 		BlockPos village = WorldSetup.village(level);
-		boolean near = village != null && village.closerThan(player.blockPosition(), 120);
-		BlockPos at = near ? village.offset(-54, 9, 0) : player.blockPosition().relative(player.getDirection(), 12);
+		boolean near = village != null && Town.of(level).holds(village, player.blockPosition(), 50);
+		BlockPos at = near ? village.offset(Town.of(level).arena) : player.blockPosition().relative(player.getDirection(), 12);
 		if (level.getDifficulty() == Difficulty.PEACEFUL || !level.getEntitiesOfClass(RegentNull.class, new AABB(at).inflate(160)).isEmpty()) {
 			player.sendSystemMessage(Component.literal("The name is already open.").withStyle(ChatFormatting.GRAY));
 			return false;
@@ -112,13 +114,19 @@ public final class ModEntities {
 			settle(level, center, role);
 		}
 		settleSchool(level, center);
-		settleFolk(level, center, 0, 12);
+		settleFolk(level, center, 0, WorldSetup.large(level) ? Plan.FOLK : 12);
 	}
 
 	/** The people who keep the village running, by number. */
 	public static void settleFolk(ServerLevel level, BlockPos center, int from, int to) {
-		Role[] folk = {Role.WEAVER, Role.MASON, Role.GARDENER};
+		boolean large = WorldSetup.large(level);
+		Role[] folk = {Role.WEAVER, Role.MASON, Role.GARDENER, Role.LAMPLIGHTER, Role.CARPENTER, Role.FISHER, Role.TEAKEEPER};
 		for (int i = from; i < to; i++) {
+			if (large) {
+				int[] at = Plan.folk(i);
+				settle(level, center, folk[i % folk.length], at[0], at[1]);
+				continue;
+			}
 			double a = i * Math.TAU / 12 + 0.26;
 			double r = i % 3 == 2 ? 36 : 20;
 			settle(level, center, folk[i % 3], (int) (Math.cos(a) * r), (int) (Math.sin(a) * r));
@@ -127,7 +135,21 @@ public final class ModEntities {
 
 	/** Puts a named resident at their usual place. */
 	public static void settle(ServerLevel level, BlockPos center, Role role) {
-		int[] at = switch (role) {
+		int reach = Town.of(level).radius;
+		if (!level.getEntitiesOfClass(Resident.class, new AABB(center).inflate(reach, 110, reach), resident -> resident.role() == role).isEmpty()) {
+			// There is only one of each of them.
+			return;
+		}
+		int[] at = WorldSetup.large(level) ? switch (role) {
+			case ISHE -> new int[] {0, -111};
+			case TOMA -> new int[] {122, 6};
+			case QUILL -> new int[] {37, 56};
+			case BRAM -> new int[] {62, -27};
+			case VESPER -> new int[] {3, 150};
+			case NETTLE -> new int[] {-43, -52};
+			case SORREL -> new int[] {118, -8};
+			default -> new int[] {-109, 3};
+		} : switch (role) {
 			case ISHE -> new int[] {0, -42};
 			case TOMA -> new int[] {47, 5};
 			case QUILL -> new int[] {21, 21};
@@ -142,10 +164,13 @@ public final class ModEntities {
 
 	/** After the attack only the survivors stay, each in a cleared spot. */
 	public static void scatter(ServerLevel level, BlockPos center) {
-		for (Resident resident : level.getEntitiesOfClass(Resident.class, new AABB(center).inflate(Tsukikage.RADIUS + 20, 60, Tsukikage.RADIUS + 20))) {
-			resident.discard();
-		}
+		clear(level, center);
 		Rebuild.SURVIVORS.forEach(role -> settle(level, center, role));
+	}
+
+	public static void clear(ServerLevel level, BlockPos center) {
+		int reach = Town.of(level).radius + 20;
+		List.copyOf(level.getEntitiesOfClass(Resident.class, new AABB(center).inflate(reach, 110, reach))).forEach(Resident::discard);
 	}
 
 	/** Someone pinned under a fallen house, waiting to be found. */
@@ -168,7 +193,7 @@ public final class ModEntities {
 	}
 
 	private static void settle(ServerLevel level, BlockPos center, Role role, int dx, int dz) {
-		BlockPos home = center.offset(dx, Tsukikage.terrace(Math.hypot(dx, dz)) + 1, dz);
+		BlockPos home = center.offset(dx, Town.of(level).surface(dx, dz) + 1, dz);
 		Resident resident = RESIDENT.create(level, EntitySpawnReason.STRUCTURE);
 		if (resident == null) {
 			HollowMoon.LOGGER.warn("Could not settle {}", role.title);

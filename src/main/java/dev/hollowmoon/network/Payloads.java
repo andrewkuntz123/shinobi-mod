@@ -230,8 +230,13 @@ public final class Payloads {
 	}
 
 	public static void broadcast(ServerLevel level, String effect, Vec3 origin, Vec3 aim, long seed) {
+		broadcast(level, effect, origin, aim, seed, 160);
+	}
+
+	/** Sends an effect to everyone within a distance of it. */
+	public static void broadcast(ServerLevel level, String effect, Vec3 origin, Vec3 aim, long seed, double reach) {
 		Effect payload = new Effect(effect, origin, aim, seed);
-		PlayerLookup.around(level, origin, 160).forEach(player -> send(player, payload));
+		PlayerLookup.around(level, origin, reach).forEach(player -> send(player, payload));
 	}
 
 	/** Sends to the player and to everyone who can see them. */

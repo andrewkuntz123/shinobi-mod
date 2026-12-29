@@ -10,7 +10,16 @@ public final class FxFactory {
 	private FxFactory() {
 	}
 
-	public static boolean play(String name, Vec3 origin, Vec3 aim, long seed) {
+	/** @param full the effect's name, and after an @ how many times larger than usual it is */
+	public static boolean play(String full, Vec3 origin, Vec3 aim, long seed) {
+		int mark = full.indexOf('@');
+		String name = mark < 0 ? full : full.substring(0, mark);
+		double times = 1;
+		try {
+			times = mark < 0 ? 1 : Math.clamp(Double.parseDouble(full.substring(mark + 1)), 0.1, 8);
+		} catch (NumberFormatException e) {
+			HollowMoon.LOGGER.warn("Effect '{}' has no size", full);
+		}
 		FxSound.play(name, name.equals("thornbolt") || name.equals("coilwave") ? origin.lerp(aim, 0.5) : origin);
 		if (name.startsWith("bloodline_")) {
 			FxEngine.play(new BloodlineAura(name.substring(10), origin, aim, seed));
@@ -71,7 +80,10 @@ public final class FxFactory {
 			case "maw_claws" -> new Maw.Claws(origin, aim, seed);
 			case "maw_sweep" -> new Maw.Sweep(origin, aim, seed);
 			case "maw_charge" -> new Maw.Charge(origin, (Script.FIRES - Script.BREATHES) / 20.0, seed);
-			case "maw_beam" -> new Maw.Ray(origin, aim, seed);
+			case "maw_burn" -> new Maw.Burn(origin, seed);
+			case "maw_splinter" -> new Maw.Splinter(origin, seed);
+			case "errand" -> new Errand(origin, (int) aim.x);
+			case "errand_done" -> new Errand.Done(origin, (int) aim.x, seed);
 			case "maw_blast" -> new Maw.Blast(origin, seed);
 			case "maw_bind" -> new Maw.Bind(origin, seed);
 			case "maw_sealed" -> new Maw.Sealed(origin, seed);
@@ -111,7 +123,7 @@ public final class FxFactory {
 			HollowMoon.LOGGER.warn("Unknown effect '{}'", name);
 			return false;
 		}
-		FxEngine.play(effect);
+		FxEngine.play(times == 1 ? effect : new Enlarged(effect, times));
 		return true;
 	}
 }

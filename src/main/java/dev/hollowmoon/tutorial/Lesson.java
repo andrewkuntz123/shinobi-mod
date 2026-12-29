@@ -32,7 +32,7 @@ public enum Lesson {
 	WALL("Movement", "Run along a wall", "Sprint beside a wall and jump. Jump again to kick off."),
 	LEAP("Movement", "Leap from a tree", "Stand on leaves or a log, sprint, and jump. You land softly."),
 
-	REBUILD("The village", "Help rebuild Tsukikage", "Open {scroll}, then Village. Break rubble, bring materials and find people. Each finished chapter puts part of the village back."),
+	REBUILD("The village", "Help rebuild Tsukikage", "Open {scroll}, then Village. Do what the chapter asks: pillars of light show where. Each finished chapter puts part of the village back."),
 	TALK("The village", "Speak to someone", "Press {use} on a villager. Some mend wounds, sell food, give missions, or offer more once you have the rank."),
 	MISSION("The village", "Finish a mission", "Take one on the Missions page. One at a time. It pays renown, and renown raises your rank."),
 	RANK("The village", "Rise a rank", "Defeat monsters, finish missions and rebuild. Your rank is at the top of the Path page. New ranks open new techniques."),
@@ -43,7 +43,7 @@ public enum Lesson {
 	OWL("Mastery", "Seal the owl", "Craft a Sealing Tag from paper, moonsteel, an ink sac and a feather, and use it.", Rank.LANTERN),
 	UNSEAL("Mastery", "Let the owl out", "Press {unseal} when the seal bar is full. Losing health cracks the seal. Watch the grip bar: at zero she stops listening.", Rank.LANTERN),
 	BEAST("Mastery", "Call a beast", "Craft and use a contract scroll, then cast Beast Call. It fights beside you for 45 seconds.", Rank.BLADE),
-	RAID("Mastery", "Win a raid", "Defend the ward lamp in the south plaza. Keep the raiders away from it for three waves. They come by themselves some nights once the gate stands.", Rank.LANTERN),
+	RAID("Mastery", "Win a raid", "Defend the ward lamp south of the lake. Keep the raiders away from it for three waves. They come by themselves some nights once the gate stands.", Rank.LANTERN),
 	BOSS("Mastery", "Defeat a boss", "Meet the Glass Stag at night, or the Drowned Bell in the rain. Rings on the ground show where a blow will land.", Rank.BLADE),
 	HOLLOWMAW("Mastery", "Defeat Hollowmaw", "Once the shard is lit, open {scroll}, then Village, and step inside. Cut stuck hooks, bait its rush into pillars, and break the hearts that feed its sun.", Rank.SHADE);
 

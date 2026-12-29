@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.14.0 (2026-12-29)
+
+- **Tsukikage is six times as large.** 340 blocks across instead of 140, on three terraces, with canals and waterfalls, more than 130 homes, a wall with 16 towers you can climb, an eleven-tier spire, a larger school and arena, kitchens, a bathhouse, a forge, a teahouse, a shrine and one very old tree
+- **72 residents** instead of 20, with four new trades
+- **The night of the attack, remade:** over a minute long, with a Hollowmaw twice the size. The village fights back, the beast leaps across the lake, and its breath is drawn over the roofs until it cuts the spire. The ruin now spreads outward from each blow
+- **Twelve rebuilding chapters** instead of eight, with new things to do: light braziers and watch fires, break moon splinters out of the dry canals, find lost pages. Pillars of light show where
+- In a new world, a black screen shows how far the village is while it is raised
+- In a single-player world, the scene lends you a longer render distance and gives your own back afterwards
+
+Changed:
+
+- Rebuilding asks for more, and pays more renown
+- New worlds start you outside the village gate, and so does dying without a bed
+- `/tsukikage build` now replaces everything within about 200 blocks
+
+Worlds from before 0.14 keep their smaller village. If it was still in ruins, it is finished when you open the world. `/tsukikage ruin` and `/tsukikage attack` need a large one.
+
 ## 0.13.0 (2026-12-29)
 
 - **Hollowmaw is now a boss.** Once Tsukikage is rebuilt, a Shade can step into the shard and fight it inside the moon: three phases, eight attacks with marks on the ground, and three ways to open it up (cut its stuck tail hooks, bait its rush into a pillar, break the hearts of its black sun)

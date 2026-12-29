@@ -1,5 +1,7 @@
 package dev.hollowmoon.world;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /** Knocks the village down, one district at a time: broken walls, heaps of rubble, claw marks and smoke. The middle of each road stays open. */
@@ -26,7 +29,11 @@ public final class Ruin {
 
 	private static final Set<Block> RUBBLE = Set.of(Blocks.COBBLED_DEEPSLATE, Blocks.BLACKSTONE, Blocks.BASALT, Blocks.AMETHYST_BLOCK, Blocks.CAMPFIRE);
 	private static final Set<Block> SCORCH = Set.of(Blocks.BLACKSTONE, Blocks.COARSE_DIRT, Blocks.BASALT, Blocks.COBBLED_DEEPSLATE);
-	private static final Set<Block> FRAGILE = Set.of(Blocks.OCHRE_FROGLIGHT, Blocks.PEARLESCENT_FROGLIGHT, Blocks.BARREL, Blocks.SMOKER, Blocks.BREWING_STAND, Blocks.HAY_BLOCK, Blocks.TARGET);
+	private static final Set<Block> FRAGILE = Set.of(Blocks.OCHRE_FROGLIGHT, Blocks.PEARLESCENT_FROGLIGHT, Blocks.BARREL, Blocks.SMOKER, Blocks.BREWING_STAND, Blocks.HAY_BLOCK, Blocks.TARGET,
+		Blocks.SOUL_CAMPFIRE, Blocks.LOOM, Blocks.COMPOSTER, Blocks.BLAST_FURNACE, Blocks.LILY_PAD);
+	/** How many blocks a tick the ruin spreads while someone is watching. */
+	private static final double SPEED = 4;
+	private static final int SHARD_REACH = 25;
 	private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS;
 
 	private final ServerLevel level;
@@ -51,57 +58,86 @@ public final class Ruin {
 		return SCORCH.contains(state.getBlock());
 	}
 
-	/** Queues the fall of one district. */
+	/** Queues the fall of one district. When someone is watching, it falls outward from the blow like a wave. */
 	public static void strike(ServerLevel level, BlockPos center, District district, Vec3 blow) {
 		Ruin ruin = new Ruin(level, center, district, blow);
-		for (int x = -Tsukikage.RADIUS; x <= Tsukikage.RADIUS; x++) {
-			int dx = x;
-			BuildQueue.add(() -> {
-				for (int dz = -Tsukikage.RADIUS; dz <= Tsukikage.RADIUS; dz++) {
-					ruin.column(dx, dz);
+		List<List<int[]>> rings = new ArrayList<>();
+		for (int dx = -Plan.RADIUS; dx <= Plan.RADIUS; dx++) {
+			for (int dz = -Plan.RADIUS; dz <= Plan.RADIUS + 8; dz++) {
+				double r = Math.sqrt(dx * dx + dz * dz);
+				if (r > Plan.RADIUS && !eaves(dx, dz) || !ruin.falls(dx, dz, r)) {
+					continue;
 				}
-			});
+				int ring = blow == null ? (dx + Plan.RADIUS) / 3 : (int) (Math.hypot(center.getX() + dx - blow.x, center.getZ() + dz - blow.z) / SPEED);
+				while (rings.size() <= ring) {
+					rings.add(new ArrayList<>());
+				}
+				rings.get(ring).add(new int[] {dx, dz});
+			}
+		}
+		for (List<int[]> ring : rings) {
+			Runnable fall = () -> {
+				ruin.flying = 0;
+				ring.forEach(column -> ruin.column(column[0], column[1]));
+			};
+			if (blow == null) {
+				BuildQueue.add(fall);
+			} else if (!ring.isEmpty()) {
+				BuildQueue.addSlowly(fall);
+			}
 		}
 	}
 
-	/** Height of the walking surface above the plaza. */
-	static int surface(int dx, int dz, double r) {
-		int across = Math.min(Math.abs(dx), Math.abs(dz));
-		return across <= 3 && r > Tsukikage.LAKE + 1 ? Tsukikage.climb(Math.max(Math.abs(dx), Math.abs(dz))) : Tsukikage.terrace(r);
+	/** The roof of the gate reaches out past the edge of the village. */
+	private static boolean eaves(int dx, int dz) {
+		return Math.abs(dx) <= 32 && dz > Plan.WALL;
+	}
+
+	private boolean falls(int dx, int dz, double r) {
+		if (district == District.SHARD) {
+			return r < SHARD_REACH;
+		}
+		return r > Plan.LAKE - 0.5 && districtOf(dx, dz, r) == district;
 	}
 
 	private static District districtOf(int dx, int dz, double r) {
-		if (dz > 44) {
+		if (dz > 100) {
 			return District.GATE;
 		}
-		if (dz < -44) {
+		if (dz < -96) {
 			return District.SPIRE;
 		}
-		return r <= Tsukikage.STEP_1 ? District.PLAZA : dx < 0 ? District.WEST : District.EAST;
+		return r <= Plan.STEP_1 ? District.PLAZA : dx < 0 ? District.WEST : District.EAST;
 	}
 
 	private void column(int dx, int dz) {
 		double r = Math.sqrt(dx * dx + dz * dz);
-		if (r > Tsukikage.RADIUS) {
+		if (district == District.SHARD) {
+			shard(dx, dz);
 			return;
 		}
-		if (district == District.SHARD) {
-			if (r < 13) {
-				shard(dx, dz);
+		if (r > Plan.RADIUS) {
+			for (int h = 8; h <= 30; h++) {
+				BlockPos pos = at(dx, center.getY() + 2 * Plan.RISE + h, dz);
+				BlockState now = level.getBlockState(pos);
+				if (now.is(Blocks.DARK_PRISMARINE) || now.is(Blocks.DARK_PRISMARINE_STAIRS) || now.is(Blocks.DARK_PRISMARINE_SLAB) || now.is(Blocks.LANTERN)) {
+					level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+				}
 			}
 			return;
 		}
-		if (districtOf(dx, dz, r) != district || r < Tsukikage.LAKE - 0.5) {
+		if (Plan.canal(dx, dz)) {
+			drain(dx, dz, r);
 			return;
 		}
-		int top = center.getY() + surface(dx, dz, r);
+		int top = center.getY() + Plan.surface(dx, dz);
 		int across = Math.min(Math.abs(dx), Math.abs(dz));
 		boolean lane = across <= 1;
-		boolean spire = Math.abs(dx) <= 9 && Math.abs(dz + 57) <= 9;
 		int gouge = gouge(dx, dz, r);
-		double keep = gouge > 0 ? 0 : standing(dx, dz, r, spire);
+		double keep = gouge > 0 ? 0 : standing(dx, dz, r);
 		int lost = 0;
-		for (int h = 1; h <= 62 && !(r < 13 && h > 11); h++) {
+		int high = Math.min(125, level.getHeight(Heightmap.Types.WORLD_SURFACE, center.getX() + dx, center.getZ() + dz) - top);
+		for (int h = 1; h <= high && !(r < SHARD_REACH && h > 20); h++) {
 			BlockPos pos = at(dx, top + h, dz);
 			BlockState now = level.getBlockState(pos);
 			if (now.isAir() || level.getBlockEntity(pos) instanceof Container box && !box.isEmpty()) {
@@ -116,7 +152,7 @@ public final class Ruin {
 				level.setBlock(pos, next, QUIET);
 			}
 		}
-		if (r < Tsukikage.LAKE + 1.4) {
+		if (r < Plan.LAKE + 1.4) {
 			return;
 		}
 		if (gouge > 0) {
@@ -126,19 +162,44 @@ public final class Ruin {
 			return;
 		}
 		BlockPos floor = at(dx, top, dz);
-		if (noise(dx * 0.17 + 40, dz * 0.17) > 0.64 && hash(dx, dz, 5) > 0.25 && across > 3 && !level.getBlockState(floor).is(Blocks.LADDER)) {
+		BlockState ground = level.getBlockState(floor);
+		if (noise(dx * 0.17 + 40, dz * 0.17) > 0.64 && hash(dx, dz, 5) > 0.25 && !Plan.avenue(dx, dz) && !Plan.bank(dx, dz) && !ground.is(Blocks.LADDER) && ground.getFluidState().isEmpty()) {
 			level.setBlock(floor, (hash(dx, dz, 6) > 0.45 ? Blocks.COARSE_DIRT : Blocks.BLACKSTONE).defaultBlockState(), QUIET);
 		}
-		heap(dx, dz, r, top, lost, lane);
+		if (ground.getFluidState().isEmpty()) {
+			heap(dx, dz, r, top, lost, lane);
+		}
+	}
+
+	/** The canals run dry, dammed at both ends. The bridges hold. */
+	private void drain(int dx, int dz, double r) {
+		int top = center.getY() + Plan.terrace(r);
+		boolean dam = r < Plan.LAKE + 3.5;
+		for (int h = Plan.RISE; h >= -1; h--) {
+			BlockPos pos = at(dx, top + h, dz);
+			BlockState now = level.getBlockState(pos);
+			if (now.getFluidState().isEmpty() && !dam) {
+				continue;
+			}
+			if (dam && h <= 0) {
+				level.setBlock(pos, Blocks.COBBLED_DEEPSLATE.defaultBlockState(), QUIET);
+			} else if (!now.isAir()) {
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+			}
+		}
+		BlockPos bed = at(dx, top - 1, dz);
+		if (!dam && !Plan.bridge(dx, dz) && noise(dx * 0.3, dz * 0.3 + 40) > 0.62) {
+			level.setBlock(bed, (hash(dx, dz, 41) < 0.5 ? Blocks.COBBLED_DEEPSLATE : Blocks.BLACKSTONE).defaultBlockState(), QUIET);
+		}
 	}
 
 	/** Loose rubble: deeper where more came down. */
 	private void heap(int dx, int dz, double r, int top, int lost, boolean lane) {
 		// The ladder to the undercroft and the lanes stay clear.
-		if (lane || Math.abs(dx - 15) <= 2 && Math.abs(dz - 23) <= 2) {
+		if (lane || Math.abs(dx - 29) <= 2 && Math.abs(dz - 48) <= 2) {
 			return;
 		}
-		double bulk = noise(dx * 0.31, dz * 0.31 + 90) + Math.min(0.28, lost * 0.045) - (Math.min(Math.abs(dx), Math.abs(dz)) <= 3 ? 0.16 : 0);
+		double bulk = noise(dx * 0.31, dz * 0.31 + 90) + Math.min(0.28, lost * 0.045) - (Plan.avenue(dx, dz) || Plan.street(r) ? 0.16 : 0);
 		int height = bulk > 0.98 ? 2 : bulk > 0.72 ? 1 : 0;
 		for (int h = 1; h <= height; h++) {
 			BlockPos pos = at(dx, top + h, dz);
@@ -154,8 +215,8 @@ public final class Ruin {
 			if (level.getBlockState(pos).isAir()) {
 				level.setBlock(pos, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true), QUIET);
 			}
-		} else if (r < Tsukikage.STEP_1 && hash(dx, dz, 34) < 0.012) {
-			// Splinters of the moon, driven into the plaza.
+		} else if (hash(dx, dz, 34) < (r < Plan.STEP_1 ? 0.012 : 0.003)) {
+			// Splinters of the moon, driven into the ground.
 			for (int h = 1; h <= 2 + (int) (hash(dx, dz, 35) * 3); h++) {
 				level.setBlock(at(dx, top + h, dz), Blocks.AMETHYST_BLOCK.defaultBlockState(), QUIET);
 			}
@@ -163,21 +224,21 @@ public final class Ruin {
 	}
 
 	/** How many blocks of a wall are left here. */
-	private static double standing(int dx, int dz, double r, boolean spire) {
-		if (spire) {
+	private static double standing(int dx, int dz, double r) {
+		if (Math.abs(dx) <= 13 && Math.abs(dz - Plan.SPIRE_Z) <= 13) {
 			// Snapped off at a slant.
-			return 13 + dx * 0.95 + 4 * noise(dx * 0.4, dz * 0.4);
+			return 25 + dx * 1.15 + 6 * noise(dx * 0.3, dz * 0.3);
 		}
-		if (dz > 0 && Math.abs(dx) < 15 && r > Tsukikage.WALL - 4) {
+		if (dz > 0 && Math.abs(dx) < 26 && r > Plan.WALL - 7) {
 			// Where it came in.
-			return dx == -5 ? 8 : dx == 5 ? 3 : Math.abs(dx) < 6 ? 0 : noise(dx * 0.5, 3) * 3;
+			return dx <= -6 && dx >= -8 ? 13 : dx >= 6 && dx <= 8 ? 5 : Math.abs(dx) < 6 ? 0 : noise(dx * 0.4, 3) * 7;
 		}
-		if (r > Tsukikage.WALL - 1.3) {
-			double turn = Math.atan2(dz, dx) * 9;
+		if (Math.abs(r - Plan.WALL) < 6.5) {
+			double turn = Math.atan2(dz, dx) * 14;
 			double breach = noise(turn, 7);
-			return breach < 0.36 ? hash(dx, dz, 9) * 1.6 : 4 + breach * 4;
+			return breach < 0.36 ? hash(dx, dz, 9) * 1.6 : 5 + breach * 8;
 		}
-		return (noise(dx * 0.21, dz * 0.21 + 11) - 0.3) * 11 + hash(dx, dz, 2) * 1.4;
+		return (noise(dx * 0.17, dz * 0.17 + 11) - 0.3) * 14 + hash(dx, dz, 2) * 1.4;
 	}
 
 	private BlockState worn(BlockState now, int dx, int h, int dz) {
@@ -196,21 +257,22 @@ public final class Ruin {
 		return luck < 0.24 ? Blocks.COBBLED_DEEPSLATE.defaultBlockState() : now;
 	}
 
-	/** How deep the claws went here. Roads, the lake shore and the spire are spared. */
+	/** How deep the claws went here. Roads, water, the wall and the spire are spared. */
 	static int gouge(int dx, int dz, double r) {
-		boolean spared = Math.min(Math.abs(dx), Math.abs(dz)) <= 4 || r < Tsukikage.LAKE + 3 || Math.abs(dx) <= 9 && Math.abs(dz + 57) <= 9;
+		boolean spared = Math.min(Math.abs(dx), Math.abs(dz)) <= Plan.LANE + 1 || r < Plan.LAKE + 4 || r > Plan.WALL - 6 || dx * dz < 0 && (Plan.offCanal(dx, dz) < 6 || Plan.pool(dx, dz) < 13)
+			|| Math.abs(dx) <= 30 && dz < -106 || Math.hypot(dx - 101, dz - 101) < 14;
 		return spared ? 0 : claw(dx, dz);
 	}
 
 	/** Three long gouges, from the gate past the lake to the spire. Returns how deep. */
 	private static int claw(int dx, int dz) {
 		// Distance from a slanting line, a little bent.
-		double along = dz / 70.0;
-		double line = 21 * along + 17 + 3 * Math.sin(along * 4);
+		double along = dz / (double) Plan.RADIUS;
+		double line = 44 * along + 40 + 7 * Math.sin(along * 4);
 		for (int i = -1; i <= 1; i++) {
-			double off = Math.abs(dx - line - i * 7);
-			if (off < 1.7 && noise(dz * 0.12, i * 9 + 60) > 0.3) {
-				return off < 0.8 ? 2 : 1;
+			double off = Math.abs(dx - line - i * 12);
+			if (off < 2.8 && noise(dz * 0.07, i * 9 + 60) > 0.27) {
+				return off < 1.2 ? 3 : off < 2 ? 2 : 1;
 			}
 		}
 		return 0;
@@ -218,13 +280,13 @@ public final class Ruin {
 
 	/** The light goes out of the shard, and part of it is gone. */
 	private void shard(int dx, int dz) {
-		for (int h = 12; h <= 44; h++) {
+		for (int h = 24; h <= 92; h++) {
 			BlockPos pos = at(dx, center.getY() + h, dz);
 			BlockState now = level.getBlockState(pos);
 			if (now.isAir()) {
 				continue;
 			}
-			boolean gone = noise(dx * 0.3 + h * 0.13, dz * 0.3 - h * 0.21) > 0.7;
+			boolean gone = noise(dx * 0.18 + h * 0.08, dz * 0.18 - h * 0.12) > 0.7;
 			BlockState next = gone ? Blocks.AIR.defaultBlockState()
 				: now.is(Blocks.PEARLESCENT_FROGLIGHT) ? Blocks.CRYING_OBSIDIAN.defaultBlockState()
 				: now.is(Blocks.AMETHYST_BLOCK) ? Blocks.OBSIDIAN.defaultBlockState() : now.is(Blocks.SMOOTH_QUARTZ) ? Blocks.SMOOTH_BASALT.defaultBlockState() : now;
@@ -236,7 +298,7 @@ public final class Ruin {
 	}
 
 	private void fling(BlockPos pos, BlockState state, int salt) {
-		if (blow == null || flying >= 70 || !state.isSolid() || hash(pos.getX(), pos.getZ(), salt) > 0.035) {
+		if (blow == null || flying >= 9 || !state.isSolid() || hash(pos.getX(), pos.getZ(), salt) > 0.035) {
 			return;
 		}
 		flying++;
@@ -265,7 +327,7 @@ public final class Ruin {
 	}
 
 	/** Smooth noise from 0 to 1. */
-	private static double noise(double x, double z) {
+	static double noise(double x, double z) {
 		int ix = (int) Math.floor(x);
 		int iz = (int) Math.floor(z);
 		double fx = x - ix;

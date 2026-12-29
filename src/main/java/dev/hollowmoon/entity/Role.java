@@ -23,7 +23,11 @@ public enum Role {
 		"I have failed people who are statues now. Do not take it personally."),
 	WEAVER("Weaver", Service.NONE, "Mind the lamps. They are older than the houses."),
 	MASON("Mason", Service.NONE, "Seven tiers on that spire, and I carried stone for four."),
-	GARDENER("Gardener", Service.NONE, "The blossoms open toward the shard, not the sun. Strange, isn't it?");
+	GARDENER("Gardener", Service.NONE, "The blossoms open toward the shard, not the sun. Strange, isn't it?"),
+	LAMPLIGHTER("Lamplighter", Service.NONE, "Two hundred lamps, one ladder. Ask me about my knees.", "If a lamp goes out, someone is thinking of you. That is what my mother said. It is mostly wind."),
+	CARPENTER("Carpenter", Service.NONE, "Every door I hang, I knock on first. It is polite.", "Good beams remember the tree. Try not to upset them."),
+	FISHER("Fisher", Service.NONE, "The fish in the lake glow a little. We do not eat those.", "The water comes down two falls before it is ours. It has had a longer day than you."),
+	TEAKEEPER("Tea Keeper", Service.NONE, "The first cup is for the thirst, the second for the talk. There is no third cup.", "The shrine is past the arches. Leave your hurry at the first one.");
 
 	public enum Service { NONE, MISSIONS, TECHNIQUES, HEAL, FOOD, SEAL, SQUAD, EXAM }
 

@@ -75,11 +75,12 @@ public final class FxEngine {
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		// In the moon the marks on the ground are the fight, so a short effect distance must not hide them.
 		boolean must = Theater.playing() || Minecraft.getInstance().level.dimension() == InnerMoon.KEY;
-		double range = must ? 400 : VisualConfig.get().effectDistance;
+		double range = must ? 500 : VisualConfig.get().effectDistance;
 		CANVAS.begin(camera.pos, camera.orientation);
 		for (Active active : ACTIVE) {
 			Vec3 origin = active.effect.origin();
-			if (origin.distanceToSqr(camera.pos) < range * range) {
+			double seen = Math.max(range, active.effect.reach());
+			if (origin.distanceToSqr(camera.pos) < seen * seen) {
 				active.effect.draw(CANVAS, (active.ticks + partial) / 20.0);
 			}
 		}

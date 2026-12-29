@@ -28,7 +28,7 @@ A shinobi adventure mod for Minecraft: chakra combat with custom shader effects,
 | **The Glass Stag** | **Regent Null** |
 | ![The Glass Stag](docs/images/glass-stag.png) | ![Regent Null](docs/images/regent-null.png) |
 
-> **Version 0.13.0.** Everything described here is in the game. It is not called 1.0 yet because some things have not been tried, such as a dedicated server. See [Known limitations](#known-limitations).
+> **Version 0.14.0.** Everything described here is in the game. It is not called 1.0 yet because some things have not been tried, such as a dedicated server. See [Known limitations](#known-limitations).
 
 ## Install
 
@@ -38,7 +38,7 @@ You need Minecraft: Java Edition **26.4.1**, **Fabric Loader** 0.20.1 or newer, 
 
 1. Create a custom profile with Minecraft 26.4.1 and Fabric.
 2. In the profile, add **Fabric API** from the mod list.
-3. Open the profile's folder and put `hollowmoon-fabric-26.4.1-0.13.0.jar` in `mods`.
+3. Open the profile's folder and put `hollowmoon-fabric-26.4.1-0.14.0.jar` in `mods`.
 4. Press Play.
 
 **Fabric without CurseForge**
@@ -52,27 +52,33 @@ For multiplayer, the server and every player need both JARs.
 ## First steps
 
 1. Create a **new** world with structures turned on. The village, Tsukikage, builds itself near spawn.
-2. Watch the night it fell. The scene lasts about 40 seconds. Press any key twice to skip it. You wake at the south gate, in the ruins.
+2. Watch the night it fell. The village is raised first, behind a black screen that shows how far it is. The scene then lasts a little over a minute. Press any key twice to skip it. You wake at the south gate, in the ruins.
 3. Press **J** to choose a clan. The choice is permanent, and you get 24 Moon Slivers and 4 Ink Bombs. The **Path** page also shows your rank.
 4. Follow the lesson panel under the chakra bar. It teaches one thing at a time.
 5. Press **J** and open **Village** to start rebuilding.
 
-Existing worlds keep the village they have, whole. An operator can run `/tsukikage ruin` to start the rebuilding there too, or `/tsukikage build` to place a village where they stand. Building replaces everything within about 70 blocks, plus a road to the south, so back up the world first.
+**Worlds from before 0.14** keep their smaller village, whole and working. If you were still rebuilding it, it is finished for you when you open the world. The new missions and the attack scene need the large village: an operator can run `/tsukikage build` to raise one where they stand. Building replaces everything within about 200 blocks, plus a road to the south, so back up the world first.
 
 ## Rebuilding Tsukikage
 
-A beast with several tails, **Hollowmaw**, came through the moon and tore the village down. Five people are left. Eight chapters put it back, and each one raises its part of the village in front of you and brings its people home. Everyone on a server works on the same chapter.
+A beast with several tails, **Hollowmaw**, came through the moon and tore the village down. Five people are left. Twelve chapters put it back, and each one raises its part of the village in front of you and brings its people home. Everyone on a server works on the same chapter.
 
 | Chapter | What it takes | What returns |
 |---|---|---|
-| 1. Clear the Road | Break 20 rubble, defeat 3 monsters | The road and the plaza |
-| 2. A Roof for the Mender | Free 3 trapped villagers, bring 24 logs | Mender, archive and kitchen |
-| 3. Back to School | Cast 12 techniques, bring 32 stone | School and training yard, squad and exam |
-| 4. Lanterns for the Market | Bring 12 wool and 16 coal | The lantern market |
-| 5. The Broken Gate | Defeat 12 monsters, bring 64 stone | Gate and wall. Raids can come from now on |
-| 6. Somebody Lives Here | Bring 48 logs and 16 glass | Every home, and the last villagers |
-| 7. Seven Tiers | Win a raid, bring 16 iron ingots | The Warden's Spire |
-| 8. The Moon Over the Lake | Bring 12 amethyst shards, cast 25 techniques | The shard and the blossoms |
+| 1. Clear the Road | Light 8 road braziers, break 40 rubble | Avenues, streets and lamps |
+| 2. A Roof for the Mender | Free 6 trapped villagers, bring 32 logs | The Mender's House |
+| 3. Let the Water Through | Break 6 moon splinters in the dry canals, bring 48 stone | Canals and waterfalls |
+| 4. Back to School | Cast 20 techniques, bring 64 stone | Sign School and arena, squad and exam |
+| 5. Lanterns for the Market | Bring 24 wool and 24 coal | The market and the red arches |
+| 6. Steam and Sesame | Bring 24 food, defeat 10 monsters | Kitchens and bathhouse |
+| 7. Names in the Ash | Find 8 lost pages, bring 16 paper | Archive, teahouse and shrine |
+| 8. Somebody Lives Here | Bring 96 logs and 32 glass | The lower homes and the forge |
+| 9. The Broken Gate | Defeat 20 monsters, bring 128 stone | Gate, wall and 16 towers. Raids can come from now on |
+| 10. Eyes on the Wall | Light 8 watch fires on the towers, bring 128 logs | The upper homes, and the last villagers |
+| 11. Eleven Tiers | Win a raid, bring 32 iron ingots | The Warden's Spire |
+| 12. The Moon Over the Lake | Bring 24 amethyst shards, cast 40 techniques | The shard and the blossoms |
+
+**Pillars of light** show where something waits: gold for fires, violet for splinters, white for pages, green for people. Use a brazier or a page with your hand. Splinters have to be broken, and something may climb out. Techniques light braziers and break splinters too.
 
 Hand over materials on the Village page or by speaking to a resident, while you are in the village. On Peaceful, tasks that need fighting are skipped. Rebuilding replaces blocks where the old buildings stood, but never a container with something in it.
 
@@ -189,7 +195,7 @@ Use a **Sealing Tag** (paper + moonsteel ingot + ink sac + feather, or your firs
 
 ## Squad and exam
 
-Both of them come back with the school, in the third rebuilding chapter.
+Both of them come back with the school, in the fourth rebuilding chapter.
 
 - **Captain Sorrel Vane** gives you a squad from Lantern rank: Suzu Arden, who heals, and Jiro Fenn, who fights with a hammer. A teammate who falls returns after a minute. Missions pay 25% more with a squad, and the captain teaches one lesson a day.
 - **Examiner Odalys Crane** runs the promotion exam. First keep a lantern lit for a minute while others try to put it out. Then win three one-on-one duels without your squad. Passing raises you a full rank. Losing never kills you, but you must wait a minute to try again.
@@ -219,9 +225,9 @@ Ranks: Initiate (0 renown), Lantern (120), Blade (450), Shade (1,200), Eclipse (
 
 ## The world
 
-- **Tsukikage:** a village about 140 blocks wide around a crater lake, with 20 residents once it is rebuilt. Some offer missions, healing, food, a squad or the exam.
+- **Tsukikage:** a walled village 340 blocks across, on three terraces around a crater lake, with canals, waterfalls, more than 130 homes and 72 residents once it is rebuilt. Some offer missions, healing, food, a squad or the exam.
 - **Rival villages:** patrols from Shiosato (Mistblades and Needlecallers) and Tetsuhana (Ironflowers and Kilnbreathers) can find you at night from Lantern rank. Each school fights in its own way.
-- **Raids:** some nights a rival village attacks Tsukikage while you are there, once its gate stands. Hold the ward lamp in the south plaza through three waves.
+- **Raids:** some nights a rival village attacks Tsukikage while you are there, once its gate stands. Hold the ward lamp on the square inside the gate through three waves.
 - **The Five Fingers** lead the Ashen Hand. Open **Bonds** in the scroll and press Track to hunt them, one after another.
 - **Ashen Hand rogues** can ambush you at night from Lantern rank.
 - **The Glass Stag** can appear at night from Blade rank, outside the village.
@@ -247,9 +253,9 @@ For operators, or in a single-player world with cheats on. Add player names or `
 | `/shinobi squad join`, `leave` | Controls the squad |
 | `/shinobi lessons restart`, `finish` | Resets or completes the lessons |
 | `/shinobi show` | Shows a player's progress |
-| `/tsukikage ruin` | Knocks the village down and starts the rebuilding from chapter 1 |
+| `/tsukikage ruin` | Knocks the village down and starts the rebuilding from chapter 1. Needs a village from 0.14 or later |
 | `/tsukikage rebuild` | Completes the current chapter |
-| `/tsukikage attack` | Plays the attack again. Nothing is broken |
+| `/tsukikage attack` | Plays the attack again. Nothing is broken. Needs a village from 0.14 or later |
 | `/tsukikage build`, `raid` | Builds a village where you stand, starts a raid |
 | `/tsukikage moon` | Takes you into the fight with Hollowmaw, whatever your rank, even without a village |
 | `/tsukikage where` | Shows where the village is. Everyone can use it |
@@ -275,7 +281,8 @@ Press **J** and open **Settings** for screen shake, effect distance, effects at 
 
 - On the test PC, Minecraft sometimes crashes while loading, with or without this mod. Starting it again works.
 - Minecraft uses X for loading saved toolbars in creative mode, the same key as Guard. Change one of them if you use both.
-- Where the village cuts into a tall hill, it leaves a sheer, artificial-looking cliff.
+- The land around the village is levelled in steps down or up to the terrain outside. On steep ground these steps are plain to see.
+- The village is larger than a short render distance can show. The attack scene lengthens yours for its duration only in single-player worlds.
 - Regent Null can block your view when he stands right next to you.
 - Players who join while the attack scene is playing do not see it. They arrive in the ruins.
 - With a short render distance, the sky inside the moon is empty. It was empty at 5 chunks and fully there at 12.

@@ -24,7 +24,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-/** Three waves from a rival village, marching for the ward lamp in the south plaza. If it goes dark, they have won. */
+/** Three waves from a rival village, marching for the ward lamp south of the lake. If it goes dark, they have won. */
 public final class Raid {
 	public static final int WAVES = 3;
 	private static final int REST = 160;
@@ -74,7 +74,7 @@ public final class Raid {
 	/** Raids the village. */
 	public static boolean start(ServerLevel level) {
 		BlockPos village = WorldSetup.village(level);
-		return village != null && start(level, village.offset(0, Tsukikage.terrace(26) + 1, 26), Vec3.atCenterOf(village.offset(0, 9, Tsukikage.RADIUS + 8)));
+		return village != null && start(level, village.offset(Town.of(level).ward), Vec3.atCenterOf(village.offset(Town.of(level).gate)));
 	}
 
 	static boolean start(ServerLevel level, BlockPos ward, Vec3 gate) {

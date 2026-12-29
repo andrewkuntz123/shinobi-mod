@@ -1,12 +1,12 @@
 # Status
 
-Version 0.13.0, checked 2026-12-29 on one PC (Windows 11, RTX 4080, 32 threads).
+Version 0.14.0, checked 2026-12-29 on one PC (Windows 11, RTX 4080, 32 threads).
 
 ## What was tested
 
-All tests play the real game. 58 test runs with 495 checks pass, and so do the seven games that check the finished JAR. After that full run one line changed, so that the beast cannot be summoned outside the moon. The five `MoonTest` runs that check the fight, `UpgradeTest` and the finished JAR were run again after it.
+All tests play the real game. 65 test runs with 547 checks pass, and so do the seven games that check the finished JAR.
 
-In the first try of the finished JAR, one of the seven games crashed while loading (see below). It passed when run again.
+In the full run, 63 of the 65 passed at the first try. The other two were a text slightly too wide for its page, and a test that counted villagers before all of the village was loaded. Both were corrected and run again. Nothing else in the mod changed after the full run.
 
 | Area | Test | What it covers |
 |---|---|---|
@@ -21,16 +21,16 @@ In the first try of the finished JAR, one of the seven games crashed while loadi
 | Bosses | `BossTest`, `PeopleTest` | Attacks land, rewards, and the rank lock on Regent Null |
 | Hollowmaw, the fight | `MoonTest` | Who may enter and when, low gravity, the edge, the unbreakable floor, every attack landing on someone who stands still and missing someone who does the right thing, cutting a tail, the pillar, the black sun, falling and keeping everything, winning, and Hollow Breath |
 | Hollowmaw, how it looks | `MoonTest` pictures | Its entrance, every attack, all three phases and the ending, checked by eye |
-| The attack scene | `AttackTest` | Starts by itself in a new village, really breaks it, wakes you at the gate unhurt, breaks nothing when replayed, can be skipped, and survives quitting in the middle |
-| Ruins and rebuilding | `RuinTest` | Roads stay open, a player's chest is left alone, and after all eight chapters the village has the same blocks as before the attack, apart from grass growing |
-| Rebuilding missions | `StoryTest` | Digging, techniques, fighting, freeing people, handing over, a reload, Peaceful, and the raid, through chapters 1 to 7. The raiders were removed by the test, not fought. Chapter 8 was only completed by command |
+| The attack scene | `AttackTest` | Starts by itself in a new village, really breaks it, wakes you at the gate unhurt, breaks nothing when replayed, can be skipped, and survives quitting in the middle or while the village is still being raised. Also with a render distance of 6. Pictures of the whole scene, checked by eye |
+| Ruins and rebuilding | `RuinTest` | Roads stay open, a player's chest is left alone, and after all twelve chapters the village has the same blocks as before the attack, apart from the eight road braziers, which stay, and grass growing |
+| Rebuilding missions | `StoryTest` | All twelve chapters: braziers, splinters, pages, watch fires, digging, techniques, freeing people, handing over, a reload, Peaceful, and the raid. The raiders were removed by the test, not fought |
 | Lessons, commands, scroll pages | `LearnTest` | The `/shinobi` commands, who may use them, and pictures of every page. Across all tests, each of the first 28 lessons was learned at least once, and the 29th by winning in `MoonTest` |
 | Tools, loot, menu, settings | `ToolsTest` | Recipes, thrown tools, blade finisher, drops, and real mouse clicks |
 | Clans and missions | `ProgressTest`, `WildsTest` | Joining, all four bloodlines, element bonus, and slaying and scouting missions |
 | Night encounters | `WildsTest` | Rogues, Stag and Bell at the right rank and weather, and none by day |
 | Village and residents | `VillageTest`, `PeopleTest`, `SurvivalWorldTest` | Building, dialogue, services, and eight natural worlds: placement, the attack, waking up safely, the ruined gate road, and rebuilding everything |
 | Saving | `SaveTest` | Clan, renown, mastery, mission, village, residents, owl, squad and hunt after a reload |
-| Older worlds | `UpgradeTest` | A world saved by the real 0.11.0, and one saved minutes before 0.12.0 was released, open, keep their progress and their finished village, tick off lessons the player already knows, and let a Shade into the shard |
+| Older worlds | `UpgradeTest` | Worlds from 0.11.0, 0.12.0 and 0.13.0 open, keep their progress and their smaller village, tick off lessons the player already knows, and let a Shade into the shard. A 0.13.0 village left in ruins or half rebuilt is finished |
 | Effects | `EffectGalleryTest` | Pictures of the techniques, checked by eye |
 | Finished JAR | `tools/test_release.sh` | `CombatTest`, and two players in one hosted world: fighting, seeing each other's owl and wall running, watching the attack, rebuilding together, and fighting Hollowmaw, where one falls and the other wins |
 
@@ -40,24 +40,26 @@ Nobody has played the fight yet. `MoonTest:bout` lets a simple fighter with a Sh
 
 ## Performance
 
-`tools/measure_performance.sh`, 1920x1080, no frame limit, looking across the village at 20 residents, and inside the moon (`tools/measure_performance.sh moon`):
+`tools/measure_performance.sh`, 1920x1080, no frame limit, looking up the main avenue from inside the gate with 20 of the 72 residents near, and inside the moon (`tools/measure_performance.sh moon`):
 
 | Scene | Average | Slowest 1% of frames |
 |---|---|---|
-| No effects | 2,760 fps | 0.7 ms |
-| One technique at a time | 2,402 fps | 0.9 ms |
-| 10 large techniques at once | 1,403 fps | 1.5 ms |
-| 40 large techniques at once | 563 fps | 3.2 ms |
-| The attack scene, with the village falling | 1,523 fps | 2.1 ms |
-| Hollowmaw, first phase | 1,532 fps | 2.1 ms |
-| Hollowmaw, black sun and falling shards | 1,436 fps | 1.4 ms |
-| Hollowmaw, its breath | 1,189 fps | 1.5 ms |
+| No effects | 2,523 fps | 0.8 ms |
+| One technique at a time | 2,214 fps | 1.2 ms |
+| 10 large techniques at once | 1,310 fps | 2.0 ms |
+| 40 large techniques at once | 560 fps | 3.4 ms |
+| The attack scene, with the village falling | 846 fps | 8.6 ms |
+| Hollowmaw, first phase | 1,669 fps | 2.2 ms |
+| Hollowmaw, black sun and falling shards | 1,629 fps | 1.3 ms |
+| Hollowmaw, its breath | 1,305 fps | 1.4 ms |
 
-The owl was not measured. The world took about 0.9 to 1.7 ms of each 50 ms server tick. This is a fast PC, so read these as the relative cost of effects, not as what other computers will reach.
+The owl was not measured. The world took about 0.9 to 1.8 ms of each 50 ms server tick, and 3.7 ms during the attack. While the village is raised behind the black screen, the server falls 2 to 5 seconds behind, which nobody sees. In a new world the village stood 13 to 22 seconds after a place for it was chosen, with several games running at once. The first village measurement ended without results and its log was lost; the numbers above are from the second. This is a fast PC, so read these as the relative cost of effects, not as what other computers will reach.
 
 ## Crash while loading
 
-On the test PC the game sometimes crashes while loading, before any world opens (Windows error 0xC0000005). `tools/test_startup.sh` has now started it 64 times: 30 of 32 loaded with Hollow Moon, and 29 of 32 without it. It happens just as often without the mod, so it does not come from Hollow Moon. The cause is not known. Starting the game again works.
+On the test PC the game sometimes crashes while loading, before any world opens (Windows errors 0xC0000005 and 0xC0000409). `tools/test_startup.sh` has now started it 104 times: 49 of 52 loaded with Hollow Moon, and 48 of 52 without it. It happens just as often without the mod, so it does not come from Hollow Moon. The cause is not known. Starting the game again works.
+
+During the tests for 0.14.0, the game also froze twice at the same point of loading instead of crashing. That did not happen again in the full run or in the 40 newest starts, so it is not known whether it has the same cause.
 
 ## Not tested
 

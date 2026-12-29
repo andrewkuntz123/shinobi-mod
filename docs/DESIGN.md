@@ -78,16 +78,20 @@ Ranks: Initiate, Lantern, Blade, Shade, Eclipse. Rank rises through missions and
 trial fight. Technique mastery grows with use and changes how the technique looks.
 
 ## Tsukikage, the Village Under the Crack
-One large handcrafted village on terraces around a crater lake, with a fallen moon
-shard suspended above it. Districts: Warden's Spire, Sign School, Lantern Market,
-Terrace Homes, Mender's House, Archive of Names, Proving Grounds, Undercroft.
+One very large village, 340 blocks across, on three terraces around a crater lake, with a fallen moon
+shard suspended above it. Four avenues and two ring streets divide it, and two canals fall from the upper
+terrace to the lake. The gate is in the south, the Warden's Spire in the north, the Sign School in the east, the Proving
+Grounds in the west. Between them: Lantern Market, Mender's House, Archive of Names, kitchens, bathhouse,
+moon forge, teahouse, shrine, the Great Blossom, the Undercroft, and homes in five rings.
+
+Every landmark is visible from the gate or the lake, so nobody needs a map: the spire is north, the shard is the middle.
 
 People: Warden Ishe Morrow (leader), Toma Reed (sign teacher), Sister Quill (mender),
 Bram Okoro (noodle cook), Vesper Kane (scout captain), Old Nettle (archivist),
 Captain Sorrel Vane (squads), Examiner Odalys Crane (the exam). Teammates: Suzu Arden and Jiro Fenn.
 
 In new worlds the village starts in ruins. Hollowmaw, a many-tailed beast that lived inside the moon, came through
-for the light in the shard. The Warden shut it inside the shard, which went dark. Eight chapters rebuild the village
+for the light in the shard. The Warden shut it inside the shard, which went dark. Twelve chapters rebuild the village
 district by district, from the road to the shard, and each brings people home.
 
 ## Teaching

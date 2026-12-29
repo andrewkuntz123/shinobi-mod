@@ -13,44 +13,30 @@ import net.minecraft.world.phys.Vec3;
 public final class Theater {
 	private static final int OFF = -1;
 	private static final int WAITING = -2;
+	/** The village is not standing yet. */
+	private static final int BUILDING = -3;
+	/** A village this large needs to be seen from far away. Anyone who sees less is lent a longer view until it is over. */
+	private static final int VIEW = 20;
+	private static final int LENT = 8;
 	private static int tick = OFF;
 	private static int waited;
 	private static boolean told;
 	private static Vec3 center = Vec3.ZERO;
+	private static double built;
+	private static int ownView;
 
 	public record View(Vec3 at, float yaw, float pitch) {
 	}
-
-	/** One camera move. The camera glides from one place to the next while its gaze does the same; heed is how far the gaze is drawn to the beast. */
-	private record Shot(int from, Vec3 start, Vec3 end, Vec3 lookFrom, Vec3 lookTo, double heed) {
-	}
-
-	private static Vec3 v(double x, double y, double z) {
-		return new Vec3(x, y, z);
-	}
-
-	private static final Shot[] SHOTS = {
-		new Shot(0, v(62, 34, 66), v(38, 24, 58), v(0, 24, 0), v(0, 22, 4), 0),
-		new Shot(66, v(-5, 23, 8), v(-5, 24, 14), v(0, 20, 60), v(0, 50, 54), 0),
-		new Shot(Script.OPENS + 6, v(-20, 12, 4), v(-17, 12, 8), Script.RIFT, v(0, 14, 50), 0.6),
-		new Shot(Script.ROARS - 6, v(-24, 21, 10), v(-16, 24, 19), v(0, 19, 48), v(0, 22, 46), 0),
-		new Shot(Script.ROARS + 50, v(26, 30, 34), v(8, 26, 34), v(-10, 14, 40), v(-34, 12, 16), 0.8),
-		new Shot(Script.CLAWS - 10, v(-66, 22, -20), v(-68, 20, -14), v(-34, 12, 16), v(-38, 11, 10), 0.5),
-		new Shot(Script.SWEEPS - 18, v(14, 36, 44), v(10, 34, 40), v(-24, 8, 4), v(-14, 7, 4), 0.4),
-		new Shot(Script.SWEEPS + 22, v(0, 19, 54), v(3, 20, 54), v(-10, 18, 10), v(28, 14, -2), 0.9),
-		new Shot(Script.BREATHES - 6, v(6, 15, -40), v(9, 14, -37), v(33, 16, -4), v(31, 17, -8), 0.7),
-		new Shot(Script.FIRES + 2, v(-44, 34, -20), v(-48, 38, -16), v(6, 24, -34), v(2, 28, -52), 0),
-		new Shot(Script.BINDS - 4, v(-22, 15, 36), v(-26, 20, 40), v(14, 20, 0), v(0, 24, 0), 0.25),
-		new Shot(Script.DAWN - 4, v(-50, 40, 62), v(-22, 30, 58), v(0, 6, 0), v(4, 8, -20), 0),
-		new Shot(Script.DAWN + 100, v(-1, 13, 72), v(-3, 12, 60), v(0, 14, 0), v(0, 16, -20), 0),
-	};
 
 	private Theater() {
 	}
 
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Scene.TYPE, (payload, context) -> receive(context.client(), payload));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> tick = OFF);
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			tick = OFF;
+			giveBack(client);
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(Theater::tick);
 	}
 
@@ -58,16 +44,43 @@ public final class Theater {
 		center = payload.center();
 		if (payload.tick() == OFF) {
 			tick = OFF;
+			giveBack(client);
 			if (client.gui.screen() instanceof CutsceneScreen) {
 				client.gui.setScreen(null);
 			}
+		} else if (payload.tick() <= -100) {
+			tick = BUILDING;
+			built = Math.clamp((-100 - payload.tick()) / 100.0, 0.0, 1.0);
+			lend(client);
+			if (!(client.gui.screen() instanceof CutsceneScreen)) {
+				client.gui.setScreen(new CutsceneScreen());
+			}
 		} else if (payload.tick() == WAITING) {
 			tick = WAITING;
+			lend(client);
 			waited = 0;
 			told = false;
-			client.gui.setScreen(new CutsceneScreen());
+			if (!(client.gui.screen() instanceof CutsceneScreen)) {
+				client.gui.setScreen(new CutsceneScreen());
+			}
 		} else if (tick != OFF && (tick < 0 || Math.abs(tick - payload.tick()) > 4)) {
 			tick = payload.tick();
+		}
+	}
+
+	/** Only in a world of one's own: elsewhere the server decides how far anyone sees. The setting is not saved. */
+	private static void lend(Minecraft client) {
+		int now = client.options.renderDistance().get();
+		if (ownView == 0 && client.hasSingleplayerServer() && now < VIEW) {
+			ownView = now;
+			client.options.renderDistance().set(Math.min(VIEW, now + LENT));
+		}
+	}
+
+	private static void giveBack(Minecraft client) {
+		if (ownView != 0) {
+			client.options.renderDistance().set(ownView);
+			ownView = 0;
 		}
 	}
 
@@ -80,9 +93,12 @@ public final class Theater {
 		}
 		// Nobody touches the mouse while watching. Without this, Minecraft drops to 30 frames a second after a minute.
 		client.getFramerateLimitTracker().onInputReceived();
+		if (tick == BUILDING) {
+			return;
+		}
 		if (tick == WAITING) {
 			boolean drawn = client.levelExtractor.countRenderedSections() > 10 && client.levelRenderer.hasRenderedAllSections();
-			if (!told && ++waited > 30 && (drawn || waited > 300)) {
+			if (!told && ++waited > 30 && (drawn || waited > 400)) {
 				told = true;
 				send("ready");
 			}
@@ -109,6 +125,15 @@ public final class Theater {
 		return tick == WAITING;
 	}
 
+	public static boolean building() {
+		return tick == BUILDING;
+	}
+
+	/** How much of the village stands, from 0 to 1. */
+	public static double built() {
+		return built;
+	}
+
 	public static Vec3 center() {
 		return center;
 	}
@@ -118,21 +143,12 @@ public final class Theater {
 	}
 
 	public static View view(float partial) {
-		double now = time(partial);
-		int index = 0;
-		while (index + 1 < SHOTS.length && SHOTS[index + 1].from <= now) {
-			index++;
-		}
-		Shot shot = SHOTS[index];
-		int end = index + 1 < SHOTS.length ? SHOTS[index + 1].from : Script.END;
-		double k = Math.clamp((now - shot.from) / (end - shot.from), 0.0, 1.0);
-		double smooth = k * k * (3 - 2 * k) * 0.6 + k * 0.4;
-		Vec3 at = shot.start.lerp(shot.end, smooth);
-		Vec3 look = shot.lookFrom.lerp(shot.lookTo, smooth);
-		if (shot.heed > 0) {
-			look = look.lerp(Script.pose(now).at().add(0, 13, 0), shot.heed);
-		}
-		Vec3 way = look.subtract(at);
-		return new View(center.add(at), (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, Math.hypot(way.x, way.z))));
+		Script.View view = Script.camera(time(partial));
+		Vec3 way = view.look().subtract(view.at());
+		// Whoever cannot see that far is brought closer.
+		double sees = 12.0 * Minecraft.getInstance().options.getEffectiveRenderDistance();
+		double far = Math.hypot(way.x, way.z);
+		Vec3 at = far > sees ? view.at().add(way.scale(1 - sees / far)) : view.at();
+		return new View(center.add(at), (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, far)));
 	}
 }

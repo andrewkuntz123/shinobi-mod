@@ -14,6 +14,7 @@ import dev.hollowmoon.seal.Vessel;
 import dev.hollowmoon.squad.Squad;
 import dev.hollowmoon.world.BuildQueue;
 import dev.hollowmoon.world.Finger;
+import dev.hollowmoon.world.Plan;
 import dev.hollowmoon.world.WorldSetup;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -35,13 +36,15 @@ public final class SaveTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		TestWorldSave save;
 		Snapshot before;
+		// Everyone in the village has to be near enough to be counted.
+		context.runOnClient(client -> client.options.renderDistance().set(18));
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			save = world.getWorldSave();
 			TestServerContext server = world.getServer();
 			server.runCommand("gamemode creative @a");
 			server.runCommand("tp @a 0.5 -60 0.5 0 0");
 			server.runCommand("execute as @a at @s run tsukikage build");
-			server.waitFor(s -> BuildQueue.isIdle(), 1200);
+			server.waitFor(s -> BuildQueue.isIdle(), 4000);
 			ready(server, 500);
 			check(ask(server, p -> Bloodline.join(p, "ASAGIRI")), "join a clan before saving");
 			cast(server, "crescent_gale");
@@ -55,10 +58,10 @@ public final class SaveTest implements FabricClientGameTest {
 			});
 			context.waitTicks(40);
 			before = server.computeOnServer(SaveTest::snapshot);
-			check(before.people.size() == 20, "20 residents before saving");
+			check(before.people.size() == 8 + Plan.FOLK, "72 residents before saving: " + before.people.size());
 			check(server.computeOnServer(s -> {
 				BlockPos center = WorldSetup.village(s.overworld());
-				for (BlockPos at : BlockPos.betweenClosed(center.offset(-14, 0, -14), center.offset(14, 0, 14))) {
+				for (BlockPos at : BlockPos.betweenClosed(center.offset(-33, 0, -33), center.offset(33, 0, 33))) {
 					boolean floor = false;
 					for (int y = s.overworld().getMinY(); y <= center.getY(); y++) {
 						floor |= s.overworld().getBlockState(at.atY(y)).isSolid();
@@ -81,14 +84,14 @@ public final class SaveTest implements FabricClientGameTest {
 			check(after.mission.equals("first_forms 1"), "mission progress survives a reload: " + after.mission);
 			check(after.village.equals(before.village) && BuildQueue.isIdle(), "village is remembered and not built twice");
 			check(after.people.equals(before.people), "the same residents are still there, with their roles");
-			check(ask(server, p -> p.level().getEntitiesOfClass(Resident.class, p.getBoundingBox().inflate(120), r -> r.hasHome()).size()) == 20, "residents remember their homes");
+			check(ask(server, p -> p.level().getEntitiesOfClass(Resident.class, p.getBoundingBox().inflate(260), r -> r.hasHome()).size()) == 8 + Plan.FOLK, "residents remember their homes");
 			check(context.computeOnClient(c -> ShinobiData.of(c.player).clan()) == Clan.ASAGIRI, "client sees saved progress");
 		}
 	}
 
 	private static Snapshot snapshot(MinecraftServer server) {
 		BlockPos village = WorldSetup.village(server.overworld());
-		List<String> people = server.overworld().getEntitiesOfClass(Resident.class, AABB.ofSize(Vec3.atCenterOf(village), 200, 80, 200)).stream()
+		List<String> people = server.overworld().getEntitiesOfClass(Resident.class, AABB.ofSize(Vec3.atCenterOf(village), 440, 160, 440)).stream()
 			.map(Resident::role).map(Role::name).sorted().toList();
 		MissionLog log = MissionLog.of(player(server));
 		return new Snapshot(ShinobiData.of(player(server)), log.active() + " " + log.progress(), village, people);

@@ -4,8 +4,7 @@ import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.squad.Exam;
 import dev.hollowmoon.squad.Squad;
 import dev.hollowmoon.tutorial.Lesson;
-import dev.hollowmoon.world.Chapter;
-import dev.hollowmoon.world.Rebuild;
+import dev.hollowmoon.world.Errands;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -93,8 +92,7 @@ public final class Resident extends PathfinderMob {
 		if (trapped && hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server) {
 			setTrapped(false);
 			server.sendSystemMessage(Component.literal(role().title + ": \"I heard you digging. I heard you the whole time.\"").withStyle(net.minecraft.ChatFormatting.AQUA));
-			Payloads.broadcast(server.level(), "raise", position(), new net.minecraft.world.phys.Vec3(3, 0, 0));
-			Rebuild.advance(server, Chapter.Kind.FIND, 1);
+			Errands.freed(server, blockPosition());
 			return InteractionResult.SUCCESS;
 		}
 		if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server) {

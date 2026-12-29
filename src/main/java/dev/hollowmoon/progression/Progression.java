@@ -6,6 +6,9 @@ import dev.hollowmoon.entity.Beast;
 import dev.hollowmoon.mission.Mission;
 import dev.hollowmoon.mission.MissionLog;
 import dev.hollowmoon.movement.Stride;
+import dev.hollowmoon.tutorial.Lesson;
+import dev.hollowmoon.world.Chapter;
+import dev.hollowmoon.world.Rebuild;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
@@ -30,6 +33,7 @@ public final class Progression {
 			if (entity instanceof Enemy && player != null) {
 				PhaseEyes.grow(player, 2);
 				MissionLog.advance(player, Mission.Goal.SLAY, 1);
+				Rebuild.advance(player, Chapter.Kind.SLAY, 1);
 				award(player, 5 + Math.round(entity.getMaxHealth() / 4));
 			}
 		});
@@ -40,6 +44,9 @@ public final class Progression {
 		if (player.isAlive() && !PhaseEyes.isOpen(player) && !Stride.pays(player) && data.chakra() < data.maxChakra()) {
 			float rate = player.isCrouching() && player.onGround() ? 3.5F : 1.1F;
 			data.withChakra(data.chakra() + rate).save(player);
+			if (rate > 2 && data.chakra() + 20 < data.maxChakra()) {
+				Lesson.REST.done(player);
+			}
 		}
 	}
 
@@ -51,5 +58,8 @@ public final class Progression {
 			player.sendSystemMessage(Component.literal("You have risen to the rank of " + after.rank().title + ".").withStyle(ChatFormatting.GOLD));
 		}
 		after.save(player);
+		if (after.rank() != before.rank()) {
+			Lesson.RANK.done(player);
+		}
 	}
 }

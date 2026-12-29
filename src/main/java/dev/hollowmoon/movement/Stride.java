@@ -74,6 +74,7 @@ public final class Stride {
 		}
 		ShinobiData data = ShinobiData.of(player);
 		data.withChakra(data.chakra() - WATER_COST).save(player);
+		dev.hollowmoon.tutorial.Lesson.WATER.done(player);
 		return true;
 	}
 
@@ -102,6 +103,7 @@ public final class Stride {
 				data.withChakra(data.chakra() - LEAP_COST).save(player);
 				LEAPT.put(player.getUUID(), now(player));
 				player.resetFallDistance();
+				dev.hollowmoon.tutorial.Lesson.LEAP.done(player);
 				Payloads.broadcast(player.level(), "leap", player.position(), player.getLookAngle());
 			}
 			return;
@@ -110,6 +112,7 @@ public final class Stride {
 			let(player);
 		} else if (!Integer.valueOf(mode).equals(WALLS.put(player.getUUID(), mode))) {
 			Payloads.toWatchers(player, new Payloads.Striding(player.getId(), mode));
+			(mode == RUN ? dev.hollowmoon.tutorial.Lesson.WALL : dev.hollowmoon.tutorial.Lesson.CLIMB).done(player);
 		}
 	}
 

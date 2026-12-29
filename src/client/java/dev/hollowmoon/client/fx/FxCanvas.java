@@ -82,6 +82,15 @@ public final class FxCanvas {
 		quad(s, at.subtract(r).subtract(u), at.subtract(r).add(u), at.add(r).add(u), at.add(r).subtract(u), color, color);
 	}
 
+	/** A glow behind something, so its outline shows. Pushed away from the viewer by the given distance. */
+	public void halo(Vec3 at, double radius, double behind, int color) {
+		Vec3 away = at.subtract(camera).normalize();
+		Vec3 r = new Vec3(right.x, right.y, right.z).scale(radius);
+		Vec3 u = new Vec3(up.x, up.y, up.z).scale(radius);
+		at = at.add(away.scale(behind));
+		quad(FxSurface.GLOW, at.subtract(r).subtract(u), at.subtract(r).add(u), at.add(r).add(u), at.add(r).subtract(u), color, color);
+	}
+
 	/** Flat disc lying in the plane spanned by two unit axes. */
 	public void disc(FxSurface s, Vec3 at, Vec3 axisA, Vec3 axisB, double radius, int color) {
 		Vec3 a = axisA.scale(radius);

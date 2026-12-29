@@ -1,11 +1,21 @@
 package dev.hollowmoon.test;
 
 import static dev.hollowmoon.test.TestKit.check;
+import static dev.hollowmoon.test.TestKit.runs;
 
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.client.fx.FxEngine;
 import dev.hollowmoon.client.input.ShinobiInput;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.hollowmoon.client.state.Watched;
+import dev.hollowmoon.client.story.Theater;
+import dev.hollowmoon.story.Attack;
+import dev.hollowmoon.story.Script;
+import dev.hollowmoon.world.BuildQueue;
+import dev.hollowmoon.world.Chapter;
+import dev.hollowmoon.world.Rebuild;
+import dev.hollowmoon.world.WorldSetup;
+import net.minecraft.core.BlockPos;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.seal.Vessel;
 import java.io.IOException;
@@ -38,7 +48,9 @@ public final class PartyTest implements FabricClientGameTest {
 		if (port == null) {
 			return;
 		}
-		if ("Aoi".equals(System.getenv("HM_NAME"))) {
+		if (runs("scene") && !runs("fight")) {
+			scene(context, Integer.parseInt(port), "Aoi".equals(System.getenv("HM_NAME")));
+		} else if ("Aoi".equals(System.getenv("HM_NAME"))) {
 			host(context, Integer.parseInt(port));
 		} else {
 			join(context, Integer.parseInt(port));
@@ -49,14 +61,7 @@ public final class PartyTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			server.runCommand("tp @a 0.5 -60 0.5 0 0");
-			server.runOnServer(s -> {
-				s.setUsesAuthentication(false);
-				try {
-					s.getConnection().startTcpServerListener(InetAddress.getLoopbackAddress(), port);
-				} catch (IOException e) {
-					throw new AssertionError("Failed: could not open the world on port " + port, e);
-				}
-			});
+			listen(server, port);
 			context.waitFor(c -> c.getConnection().getOnlinePlayers().size() == 2, PATIENCE);
 			context.waitTicks(40);
 			server.runCommand("gamemode creative Aoi");
@@ -69,6 +74,23 @@ public final class PartyTest implements FabricClientGameTest {
 	}
 
 	private static void join(ClientGameTestContext context, int port) {
+		connect(context, port);
+		context.waitFor(c -> other(c) != null && Math.abs(c.player.getZ() - 8.5) < 0.6, PATIENCE);
+		defend(context);
+	}
+
+	private static void listen(TestServerContext server, int port) {
+		server.runOnServer(s -> {
+			s.setUsesAuthentication(false);
+			try {
+				s.getConnection().startTcpServerListener(InetAddress.getLoopbackAddress(), port);
+			} catch (IOException e) {
+				throw new AssertionError("Failed: could not open the world on port " + port, e);
+			}
+		});
+	}
+
+	private static void connect(ClientGameTestContext context, int port) {
 		for (int tries = 0; !open(port); tries++) {
 			if (tries > PATIENCE / 20) {
 				throw new AssertionError("Failed: the host never opened its world");
@@ -78,8 +100,64 @@ public final class PartyTest implements FabricClientGameTest {
 		String address = "127.0.0.1:" + port;
 		context.runOnClient(c -> ConnectScreen.startConnecting(new TitleScreen(), c, ServerAddress.parseString(address), new ServerData("test", address, ServerData.Type.OTHER), false, null));
 		context.waitFor(c -> c.player != null && c.gui.screen() == null, PATIENCE);
-		context.waitFor(c -> other(c) != null && Math.abs(c.player.getZ() - 8.5) < 0.6, PATIENCE);
-		defend(context);
+	}
+
+	private static void leave(ClientGameTestContext context) {
+		context.runOnClient(c -> c.getConnection().getConnection().disconnect(net.minecraft.network.chat.Component.literal("done")));
+		context.waitTicks(40);
+		context.setScreen(TitleScreen::new);
+		context.waitTicks(5);
+	}
+
+	/** Both watch the village fall. One leaves early, the other sees it out, and then they rebuild it together. */
+	private static void scene(ClientGameTestContext context, int port, boolean host) {
+		if (!host) {
+			connect(context, port);
+			await(context, c -> Theater.playing() && !Theater.waiting(), "guest sees the scene start");
+			await(context, c -> Theater.time(0) > Script.ROARS + 30, "guest sees the beast");
+			context.takeScreenshot("party_scene_guest");
+			skip(context);
+			await(context, c -> !Theater.playing() && c.gui.screen() == null, "guest can leave early");
+			await(context, c -> Watched.stage() == 0, "guest knows the village has fallen");
+			await(context, c -> Watched.progress(0) >= 5, "guest sees the host's work counted");
+			await(context, c -> Watched.stage() == 1, "guest sees the first chapter done");
+			check(context.computeOnClient(c -> ShinobiData.of(c.player).xp()) >= 40, "and is paid for it too");
+			leave(context);
+			return;
+		}
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			TestServerContext server = world.getServer();
+			BlockPos center = new BlockPos(0, -48, 0);
+			server.runCommand("gamemode survival @a");
+			server.runCommand("tp @a 0.5 -60 100.5 180 0");
+			server.runOnServer(s -> WorldSetup.place(s.overworld(), center));
+			server.waitFor(s -> BuildQueue.isIdle(), PATIENCE);
+			listen(server, port);
+			context.waitFor(c -> c.getConnection().getOnlinePlayers().size() == 2, PATIENCE);
+			context.waitTicks(80);
+			server.runOnServer(s -> WorldSetup.setStage(s.overworld(), Chapter.BEFORE));
+			await(context, c -> Theater.playing() && !Theater.waiting(), "host sees the scene start");
+			server.waitFor(s -> !s.getPlayerList().getPlayerByName("Ren").isSpectator(), PATIENCE);
+			check(server.computeOnServer(s -> Attack.running()) && context.computeOnClient(c -> Theater.playing()), "it goes on for the host when the guest leaves");
+			check(server.computeOnServer(s -> s.getPlayerList().getPlayerByName("Ren").position().distanceTo(new net.minecraft.world.phys.Vec3(0.5, -39, 61.5)) < 8), "the guest wakes at the gate");
+			skip(context);
+			await(context, c -> !Theater.playing() && c.gui.screen() == null, "host leaves too");
+			server.waitFor(s -> WorldSetup.stage(s.overworld()) == 0 && BuildQueue.isIdle(), PATIENCE);
+			check(server.computeOnServer(s -> s.getPlayerList().getPlayers().stream().allMatch(p -> p.gameMode.isSurvival())), "both are back in survival");
+			server.runOnServer(s -> Rebuild.advance(s.getPlayerList().getPlayerByName("Aoi"), Chapter.Kind.CLEAR, 12));
+			context.waitTicks(20);
+			server.runOnServer(s -> Rebuild.advance(s.getPlayerList().getPlayerByName("Ren"), Chapter.Kind.CLEAR, 8));
+			server.runOnServer(s -> Rebuild.advance(s.getPlayerList().getPlayerByName("Ren"), Chapter.Kind.SLAY, 3));
+			check(server.computeOnServer(s -> WorldSetup.stage(s.overworld())) == 1, "work by both players counts for the same chapter");
+			await(context, c -> c.getConnection().getOnlinePlayers().size() == 1, "guest finished and left");
+		}
+	}
+
+	private static void skip(ClientGameTestContext context) {
+		context.getInput().pressKey(InputConstants.KEY_SPACE);
+		context.waitTicks(4);
+		context.getInput().pressKey(InputConstants.KEY_SPACE);
+		context.waitTicks(4);
 	}
 
 	private static boolean open(int port) {
@@ -161,10 +239,7 @@ public final class PartyTest implements FabricClientGameTest {
 		context.getInput().releaseKey(ShinobiInput.GUARD);
 		context.runOnClient(c -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.hollowmoon.network.Payloads.Choose("clan", "HOSHIKAWA")));
 		await(context, c -> ShinobiData.of(c.player).clan().name().equals("HOSHIKAWA"), "defender joins a clan through the server");
-		context.runOnClient(c -> c.getConnection().getConnection().disconnect(net.minecraft.network.chat.Component.literal("done")));
-		context.waitTicks(40);
-		context.setScreen(TitleScreen::new);
-		context.waitTicks(5);
+		leave(context);
 	}
 
 	private static void await(ClientGameTestContext context, Predicate<Minecraft> what, String name) {

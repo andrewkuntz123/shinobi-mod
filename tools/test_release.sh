@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the finished JAR in production copies of the game, outside the development setup:
-# two players in one world, and one player running the combat test.
+# two players fighting in one world, two players watching the attack and rebuilding together, and one player running the combat test.
 # Logs: build/lanes/release-*.log   Screenshots: build/run/release-*/screenshots
 cd "$(dirname "$0")/.." || exit 2
 mkdir -p build/lanes
@@ -12,10 +12,12 @@ client() {
 export -f client
 HM_LANE=Aoi HM_NAME=Aoi HM_TEST=PartyTest HM_PARTY=25599 bash -c client &
 HM_LANE=Ren HM_NAME=Ren HM_TEST=PartyTest HM_PARTY=25599 bash -c client &
+HM_LANE=AoiScene HM_NAME=Aoi HM_TEST=PartyTest HM_SEED=scene HM_PARTY=25598 bash -c client &
+HM_LANE=RenScene HM_NAME=Ren HM_TEST=PartyTest HM_SEED=scene HM_PARTY=25598 bash -c client &
 HM_LANE=solo HM_TEST=CombatTest bash -c client &
 wait
 code=0
-for name in Aoi Ren solo; do
+for name in Aoi Ren AoiScene RenScene solo; do
 	result=$(cat "build/lanes/release-$name.exit")
 	[ "$result" = 0 ] || code=1
 	echo "== $name: exit $result"

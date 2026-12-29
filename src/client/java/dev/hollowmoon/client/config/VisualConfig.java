@@ -24,6 +24,8 @@ public final class VisualConfig {
 	public boolean screenEffects = true;
 	/** Shows the chakra panel in the corner. */
 	public boolean showHud = true;
+	/** Shows the next lesson under the chakra panel. */
+	public boolean showLessons = true;
 
 	public static VisualConfig get() {
 		return current;

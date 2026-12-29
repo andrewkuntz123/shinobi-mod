@@ -17,7 +17,10 @@ import dev.hollowmoon.seal.Vessel;
 import dev.hollowmoon.squad.Exam;
 import dev.hollowmoon.squad.Squad;
 import dev.hollowmoon.world.Hunt;
+import dev.hollowmoon.story.Attack;
+import dev.hollowmoon.command.ShinobiCommand;
 import dev.hollowmoon.world.Raid;
+import dev.hollowmoon.world.Rebuild;
 import dev.hollowmoon.world.WorldEvents;
 import dev.hollowmoon.world.WorldSetup;
 import net.fabricmc.api.ModInitializer;
@@ -55,6 +58,9 @@ public final class HollowMoon implements ModInitializer {
 		WorldEvents.init();
 		Hunt.init();
 		Raid.init();
+		Rebuild.init();
+		Attack.init();
+		ShinobiCommand.init();
 		LOGGER.info("Hollow Moon is rising with {} techniques", JutsuRegistry.all().size());
 	}
 }

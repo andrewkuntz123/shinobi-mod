@@ -51,6 +51,7 @@ public abstract class Beast extends PathfinderMob {
 				beast.snapTo(at.x, at.y, at.z, player.getYRot(), 0);
 				beast.setHealth(beast.getMaxHealth());
 				c.level().addFreshEntity(beast);
+				dev.hollowmoon.tutorial.Lesson.BEAST.done(player);
 				c.burst(at, 6, 10, 1.2);
 			}
 		});

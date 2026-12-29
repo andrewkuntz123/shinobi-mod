@@ -43,7 +43,7 @@ public final class WildsTest implements FabricClientGameTest {
 			check(walked >= 149 && walked <= 152, "scouting counts distance: " + walked);
 			server.runCommand("tp @a 310 -60 0.5 0 0");
 			context.waitTicks(25);
-			check(ask(server, p -> MissionLog.of(p).completed() == 1 && ShinobiData.of(p).xp() == 220), "scouting completes and pays renown");
+			check(ask(server, p -> MissionLog.of(p).completed() == 1 && ShinobiData.of(p).xp() == 220 + dev.hollowmoon.tutorial.Lesson.REWARD), "scouting completes and pays renown, and the first mission is a lesson");
 
 			ready(server, 0);
 			check(!meet(server, 0.2F), "an Initiate is left alone");

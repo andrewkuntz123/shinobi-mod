@@ -76,6 +76,7 @@ public final class LogSwap {
 			return false;
 		}
 		READY.remove(player.getUUID());
+		dev.hollowmoon.tutorial.Lesson.SWAP.done(player);
 		leaveLog(player.level(), player);
 		player.connection.teleport(to.x, to.y, to.z, player.getYRot(), 0);
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, attacker.getEyePosition());

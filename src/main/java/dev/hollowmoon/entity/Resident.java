@@ -3,6 +3,9 @@ package dev.hollowmoon.entity;
 import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.squad.Exam;
 import dev.hollowmoon.squad.Squad;
+import dev.hollowmoon.tutorial.Lesson;
+import dev.hollowmoon.world.Chapter;
+import dev.hollowmoon.world.Rebuild;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -28,6 +31,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public final class Resident extends PathfinderMob {
+	private boolean trapped;
 	private static final EntityDataAccessor<String> ROLE = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.STRING);
 
 	public Resident(EntityType<? extends Resident> type, Level level) {
@@ -50,6 +54,17 @@ public final class Resident extends PathfinderMob {
 		goalSelector.addGoal(4, new RandomLookAroundGoal(this));
 	}
 
+	/** Whether they are still pinned under a fallen house. */
+	public boolean trapped() {
+		return trapped;
+	}
+
+	public void setTrapped(boolean value) {
+		trapped = value;
+		setNoAi(value);
+		setGlowingTag(value);
+	}
+
 	public Role role() {
 		return Role.byName(entityData.get(ROLE));
 	}
@@ -63,16 +78,28 @@ public final class Resident extends PathfinderMob {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putString("Role", role().name());
+		output.putBoolean("Trapped", trapped);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		setRole(Role.byName(input.getStringOr("Role", Role.WEAVER.name())));
+		trapped = input.getBooleanOr("Trapped", false);
 	}
 
 	@Override
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+		if (trapped && hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server) {
+			setTrapped(false);
+			server.sendSystemMessage(Component.literal(role().title + ": \"I heard you digging. I heard you the whole time.\"").withStyle(net.minecraft.ChatFormatting.AQUA));
+			Payloads.broadcast(server.level(), "raise", position(), new net.minecraft.world.phys.Vec3(3, 0, 0));
+			Rebuild.advance(server, Chapter.Kind.FIND, 1);
+			return InteractionResult.SUCCESS;
+		}
+		if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server) {
+			Lesson.TALK.done(server);
+		}
 		if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server && ServerPlayNetworking.canSend(server, Payloads.Talk.TYPE)) {
 			getNavigation().stop();
 			getLookControl().setLookAt(player);

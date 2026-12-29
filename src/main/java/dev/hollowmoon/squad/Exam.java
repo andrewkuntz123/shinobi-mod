@@ -225,6 +225,7 @@ public final class Exam {
 		Rank next = Rank.values()[Math.min(Rank.values().length - 1, data.rank().ordinal() + 1)];
 		boolean first = data.masteryOf("exams") == 0;
 		data.practised("exams").save(player);
+		dev.hollowmoon.tutorial.Lesson.EXAM.done(player);
 		Payloads.send(player, new Payloads.Intro(next.title, "Odalys lowers her lantern to you", 0xFFFFD27A));
 		Payloads.broadcast(player.level(), "contract", player.position(), Vec3.ZERO);
 		Progression.award(player, Math.max(50, next.xpNeeded - data.xp()));

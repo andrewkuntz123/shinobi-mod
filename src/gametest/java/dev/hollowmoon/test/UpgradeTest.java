@@ -39,6 +39,9 @@ public final class UpgradeTest implements FabricClientGameTest {
 			List<Role> roles = ask(server, p -> p.level().getEntitiesOfClass(Resident.class, p.getBoundingBox().inflate(120)).stream().map(Resident::role).toList());
 			System.out.println("[HM-TEST] residents after the upgrade: " + roles);
 			check(roles.size() == 20 && roles.stream().filter(r -> r == Role.SORREL).count() == 1 && roles.stream().filter(r -> r == Role.ODALYS).count() == 1, "the captain and the examiner have moved in, once");
+			check(server.computeOnServer(s -> dev.hollowmoon.world.WorldSetup.stage(s.overworld())) == dev.hollowmoon.world.Chapter.COMPLETE && !server.computeOnServer(s -> dev.hollowmoon.story.Attack.running()), "a village from before the attack is left standing");
+			check(context.computeOnClient(c -> dev.hollowmoon.client.state.Watched.stage()) == dev.hollowmoon.world.Chapter.COMPLETE, "and the client knows it");
+			check(dev.hollowmoon.tutorial.Lesson.CLAN.learned(data) && dev.hollowmoon.tutorial.Lesson.CAST.learned(data) && dev.hollowmoon.tutorial.Lesson.NEXT.learned(data) && !dev.hollowmoon.tutorial.Lesson.DASH.learned(data), "lessons the player clearly knows are ticked off");
 			server.runCommand("execute as @a at @e[type=hollowmoon:resident,limit=1] run tp @s ~ ~ ~2 facing entity @e[type=hollowmoon:resident,limit=1]");
 			context.waitTicks(20);
 			context.takeScreenshot("upgraded_world");

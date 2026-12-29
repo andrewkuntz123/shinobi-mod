@@ -102,6 +102,7 @@ public final class Guard {
 			state.sharp = false;
 			data.withChakra(data.chakra() + 12).save(player);
 			PhaseEyes.grow(player, 3);
+			dev.hollowmoon.tutorial.Lesson.AFTERIMAGE.done(player);
 			afterimage(player, source.getEntity() instanceof LivingEntity attacker ? attacker : null);
 			return true;
 		}
@@ -115,6 +116,7 @@ public final class Guard {
 		}
 		state.blocked = now;
 		data.withChakra(data.chakra() - cost).save(player);
+		dev.hollowmoon.tutorial.Lesson.GUARD.done(player);
 		Payloads.broadcast(player.level(), "guard_spark", front, look.normalize());
 		return true;
 	}

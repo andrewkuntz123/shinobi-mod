@@ -20,6 +20,10 @@ The server decides everything. A client only says what the player wants to do, a
 
 **To add a technique:** register it in `JutsuRegistry` with its cost, cooldown, rank, hand signs and behaviour. If it flies along the aim, add it to `AIMED` in `JutsuCaster` so it can clash. Then add its effect in `client/fx/effect`, a line in `FxFactory`, a sound in `FxSound`, and its name in `en_us.json`.
 
+**To change the attack scene:** `story/Script` is the timetable that both sides follow. `story/Attack` breaks the village on the server, `client/story/Theater` holds the camera shots, and `client/fx/effect/Maw` the effects.
+
+**To change a rebuilding chapter:** tasks and rewards are in `world/Chapter`, what it builds is in `Tsukikage.restore`, and who returns is in `Rebuild.comeHome`. `RuinTest` checks that the village ends up exactly as it was.
+
 ## Tests
 
 Run these from Git Bash or another Bash shell. They open real game windows, so expect several at once.
@@ -27,7 +31,7 @@ Run these from Git Bash or another Bash shell. They open real game windows, so e
 | Command | What it checks |
 |---|---|
 | `tools/test.sh CombatTest BossTest ...` | The named tests, each in its own game. `HM_JOBS` sets how many run at once |
-| `tools/test_release.sh` | The finished JAR outside the development setup: two players in one world, and the combat test |
+| `tools/test_release.sh` | The finished JAR outside the development setup: two players fighting, two players watching the attack and rebuilding, and the combat test |
 | `tools/measure_performance.sh` | Frame and server times in the village. Run `SaveTest` first |
 | `tools/test_startup.sh` | Starts the game repeatedly with and without the mod and counts crashes |
 
@@ -40,8 +44,11 @@ A name after a colon runs one part of a test, so the parts can run side by side:
 | `OwlTest` | `seal`, `wild` |
 | `RivalTest` | `schools`, `hunt`, `raid` |
 | `SquadTest` | `squad`, `exam` |
+| `RuinTest` | `ruin`, `first`, `last` |
+| `AttackTest` | `scene`, `memory`, `leave` |
+| `StoryTest` | `road`, `gate`, `raid` |
 | `GrandGalleryTest` | `small`, or the id of one of the five large techniques |
 
-`UpgradeTest` opens a world from an older version. Set `HM_OLD_WORLD` to the world folder left by that version's `SaveTest`; without it, the test does nothing. The raid and squad tests need `HM_LIMIT=300`.
+`UpgradeTest` opens a world from an older version. Set `HM_OLD_WORLD` to the world folder left by that version's `SaveTest`; without it, the test does nothing. The raid, squad, world, ruin, attack and story tests need `HM_LIMIT=300`.
 
  `SurvivalWorldTest:1001` runs that test with world seed 1001. Logs go to `build/lanes/`, screenshots to `build/run/<lane>/screenshots/`.

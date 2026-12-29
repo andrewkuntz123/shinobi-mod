@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.clan.Clan;
+import dev.hollowmoon.jutsu.Jutsu;
 import dev.hollowmoon.progression.Rank;
 import java.util.HashMap;
 import java.util.Map;
@@ -49,6 +50,31 @@ public record ShinobiData(float chakra, int xp, Clan clan, Map<String, Integer> 
 
 	public int masteryOf(String jutsu) {
 		return mastery.getOrDefault(jutsu, 0);
+	}
+
+	/** Whether a technique may be cast: by rank, or because it was taught by command. */
+	public boolean knows(Jutsu jutsu) {
+		return rank().atLeast(jutsu.rank()) || masteryOf(taught(jutsu)) > 0;
+	}
+
+	public static String taught(Jutsu jutsu) {
+		return "taught_" + jutsu.id();
+	}
+
+	/** What a technique costs this player. One learned early may take everything they have, but never more. */
+	public float costOf(Jutsu jutsu) {
+		return Math.min(jutsu.cost(), maxChakra());
+	}
+
+	/** Sets a remembered number outright. */
+	public ShinobiData with(String key, int value) {
+		Map<String, Integer> next = new HashMap<>(mastery);
+		if (value == 0) {
+			next.remove(key);
+		} else {
+			next.put(key, value);
+		}
+		return new ShinobiData(chakra, xp, clan, Map.copyOf(next), contract);
 	}
 
 	public ShinobiData withChakra(float value) {

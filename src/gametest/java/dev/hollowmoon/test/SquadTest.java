@@ -113,8 +113,10 @@ public final class SquadTest implements FabricClientGameTest {
 		ready(server, Rank.LANTERN.xpNeeded);
 		check(ask(server, Exam::begin) && ask(server, Exam::duel) == 0, "the Long Wick begins");
 		server.runCommand("effect give @a resistance infinite 5 true");
-		context.waitTicks(300);
-		check(ask(server, p -> rivals(p).size()) >= 2, "candidates come for the lantern");
+		// Standing still loses the exam sooner or later, so look as soon as two of them are there.
+		int came = server.waitFor(s -> !Exam.sitting(player(s)) || rivals(player(s)).size() >= 2, 400);
+		System.out.println("[HM-TEST] two candidates after " + came + " ticks");
+		check(ask(server, Exam::sitting) && ask(server, p -> rivals(p).size()) >= 2, "candidates come for the lantern");
 		context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
 		context.waitTicks(5);
 		context.takeScreenshot("exam_wick");

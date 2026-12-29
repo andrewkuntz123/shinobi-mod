@@ -111,6 +111,7 @@ public abstract class Boss extends Monster {
 		if (level() instanceof ServerLevel level) {
 			Payloads.broadcast(level, "moonfall_echo", position(), Vec3.ZERO);
 			for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(48))) {
+				dev.hollowmoon.tutorial.Lesson.BOSS.done(player);
 				Progression.award(player, renown());
 				defeated(player);
 			}

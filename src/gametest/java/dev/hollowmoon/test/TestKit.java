@@ -12,6 +12,13 @@ import net.minecraft.world.entity.monster.Enemy;
 
 /** Shared helpers for the in-game tests. */
 final class TestKit {
+	/** True when the whole test was asked for, or this part of it (tools/test.sh Test:part). */
+	static boolean runs(String part) {
+		String asked = System.getenv("HM_SEED");
+		return asked == null || asked.isBlank() || asked.equals(part);
+	}
+
+
 	private TestKit() {
 	}
 

@@ -59,6 +59,7 @@ public final class Squad {
 		}
 		if (!has(player)) {
 			data.practised(KEY).save(player);
+			dev.hollowmoon.tutorial.Lesson.SQUAD.done(player);
 			say(player, "\"Suzu, Jiro: this one leads. Try to bring them back in one piece.\"");
 			muster(player);
 			return true;

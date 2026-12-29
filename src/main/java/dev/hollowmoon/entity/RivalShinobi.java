@@ -345,6 +345,7 @@ public final class RivalShinobi extends Monster {
 				ShinobiData data = ShinobiData.of(player);
 				if (finger.open(data)) {
 					data.practised(finger.key()).save(player);
+					dev.hollowmoon.tutorial.Lesson.HUNT.done(player);
 					Progression.award(player, 120 + 60 * finger.ordinal());
 					player.sendSystemMessage(Component.literal(finger.title + " is finished. " + (finger == Finger.NOBODY
 						? "The Ashen Hand closes on nothing." : "They were carrying a map to the next one.")).withStyle(ChatFormatting.GOLD));

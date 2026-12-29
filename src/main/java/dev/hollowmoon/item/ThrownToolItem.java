@@ -26,6 +26,9 @@ public final class ThrownToolItem extends Item {
 			Projectile.spawnProjectileFromRotation(ThrownTool::new, server, stack, player, 0, sliver ? 2.6F : 1.1F, 0.4F);
 			player.getCooldowns().addCooldown(stack, sliver ? 5 : 40);
 		}
+		if (player instanceof net.minecraft.server.level.ServerPlayer thrower) {
+			dev.hollowmoon.tutorial.Lesson.TOOL.done(thrower);
+		}
 		stack.consume(1, player);
 		return InteractionResult.SUCCESS;
 	}

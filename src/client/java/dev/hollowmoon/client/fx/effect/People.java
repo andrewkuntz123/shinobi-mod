@@ -5,6 +5,9 @@ import static dev.hollowmoon.client.fx.FxMath.*;
 
 import dev.hollowmoon.client.fx.*;
 import dev.hollowmoon.client.state.Watched;
+import dev.hollowmoon.client.story.Theater;
+import dev.hollowmoon.entity.Hollowmaw;
+import dev.hollowmoon.story.Script;
 import dev.hollowmoon.jutsu.Sign;
 import dev.hollowmoon.movement.Stride;
 import dev.hollowmoon.seal.Vessel;
@@ -27,6 +30,15 @@ public final class People {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null || client.player == null) {
 			return;
+		}
+		for (Entity entity : client.level.entitiesForRendering()) {
+			if (entity instanceof Hollowmaw) {
+				double tick = Theater.time(partial);
+				double size = Theater.playing() ? Script.size(tick) : 1;
+				Vec3 body = (Theater.playing() ? Theater.center().add(Script.pose(tick).at()) : entity.getPosition(partial)).add(0, 14 * size, 0);
+				c.halo(body, 40 * size, 16 * size, color(0x5A48D8, 0.75));
+				c.halo(body.add(0, 4 * size, 0), 24 * size, 14 * size, color(0x9FC4FF, 0.45));
+			}
 		}
 		boolean firstPerson = client.options.getCameraType().isFirstPerson();
 		double time = (client.level.getGameTime() % 24000 + partial) / 20.0;

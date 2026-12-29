@@ -168,6 +168,9 @@ public final class Clash {
 		Vec3 way = at.subtract(winner.owner.getBoundingBox().getCenter());
 		way = way.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : way.normalize();
 		Payloads.broadcast(level, "clash_end", at, way, (long) winner.color << 32 | loser.color & 0xFFFFFFFFL);
+		if (winner.owner instanceof ServerPlayer player) {
+			dev.hollowmoon.tutorial.Lesson.CLASH.done(player);
+		}
 		loser.owner.damageCooldownTime = 0;
 		loser.owner.hurtServer(level, level.damageSources().indirectMagic(winner.owner, winner.owner), 14 * Math.min(2.2F, winner.power));
 		loser.owner.push(way.x * 1.3, 0.5, way.z * 1.3);

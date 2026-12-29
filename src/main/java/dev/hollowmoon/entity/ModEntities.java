@@ -3,6 +3,7 @@ package dev.hollowmoon.entity;
 import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.progression.Rank;
+import dev.hollowmoon.world.Rebuild;
 import dev.hollowmoon.world.Tsukikage;
 import dev.hollowmoon.world.WorldSetup;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -38,6 +39,8 @@ public final class ModEntities {
 	public static final EntityType<SwapLog> SWAP_LOG = register("swap_log", EntityType.Builder.of(SwapLog::new, MobCategory.MISC).sized(0.6F, 1.4F).fireImmune().noSave().clientTrackingRange(6));
 	public static final EntityType<ThrownTool> THROWN_TOOL = register("thrown_tool", EntityType.Builder.<ThrownTool>of(ThrownTool::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
 
+	public static final EntityType<Hollowmaw> HOLLOWMAW = register("hollowmaw", EntityType.Builder.of(Hollowmaw::new, MobCategory.MISC).sized(18F, 24F).fireImmune().noSave().noSummon().clientTrackingRange(16).updateInterval(1));
+
 	private ModEntities() {
 	}
 
@@ -54,6 +57,7 @@ public final class ModEntities {
 			.add(Attributes.MOVEMENT_SPEED, 0.33).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.FOLLOW_RANGE, 40).add(Attributes.STEP_HEIGHT, 1.1));
 		FabricDefaultAttributeRegistry.register(SQUADMATE, Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 60).add(Attributes.ARMOR, 8)
 			.add(Attributes.MOVEMENT_SPEED, 0.36).add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.FOLLOW_RANGE, 32).add(Attributes.STEP_HEIGHT, 1.1));
+		FabricDefaultAttributeRegistry.register(HOLLOWMAW, Mob.createMobAttributes());
 		FabricDefaultAttributeRegistry.register(SWAP_LOG, Mob.createMobAttributes());
 		FabricDefaultAttributeRegistry.register(GLASS_STAG, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 320).add(Attributes.ARMOR, 6)
 			.add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 9).add(Attributes.FOLLOW_RANGE, 48)
@@ -98,25 +102,63 @@ public final class ModEntities {
 
 	/** Moves the residents in once the village stands. */
 	public static void populate(ServerLevel level, BlockPos center) {
-		settle(level, center, Role.ISHE, 0, -42);
-		settle(level, center, Role.TOMA, 47, 5);
-		settle(level, center, Role.QUILL, 21, 21);
-		settle(level, center, Role.BRAM, 20, -18);
-		settle(level, center, Role.VESPER, 2, 56);
-		settle(level, center, Role.NETTLE, -20, -20);
+		for (Role role : new Role[] {Role.ISHE, Role.TOMA, Role.QUILL, Role.BRAM, Role.VESPER, Role.NETTLE}) {
+			settle(level, center, role);
+		}
 		settleSchool(level, center);
+		settleFolk(level, center, 0, 12);
+	}
+
+	/** The people who keep the village running, by number. */
+	public static void settleFolk(ServerLevel level, BlockPos center, int from, int to) {
 		Role[] folk = {Role.WEAVER, Role.MASON, Role.GARDENER};
-		for (int i = 0; i < 12; i++) {
+		for (int i = from; i < to; i++) {
 			double a = i * Math.TAU / 12 + 0.26;
 			double r = i % 3 == 2 ? 36 : 20;
 			settle(level, center, folk[i % 3], (int) (Math.cos(a) * r), (int) (Math.sin(a) * r));
 		}
 	}
 
+	/** Puts a named resident at their usual place. */
+	public static void settle(ServerLevel level, BlockPos center, Role role) {
+		int[] at = switch (role) {
+			case ISHE -> new int[] {0, -42};
+			case TOMA -> new int[] {47, 5};
+			case QUILL -> new int[] {21, 21};
+			case BRAM -> new int[] {20, -18};
+			case VESPER -> new int[] {2, 56};
+			case NETTLE -> new int[] {-20, -20};
+			case SORREL -> new int[] {44, -6};
+			default -> new int[] {-46, 3};
+		};
+		settle(level, center, role, at[0], at[1]);
+	}
+
+	/** After the attack only the survivors stay, each in a cleared spot. */
+	public static void scatter(ServerLevel level, BlockPos center) {
+		for (Resident resident : level.getEntitiesOfClass(Resident.class, new AABB(center).inflate(Tsukikage.RADIUS + 20, 60, Tsukikage.RADIUS + 20))) {
+			resident.discard();
+		}
+		Rebuild.SURVIVORS.forEach(role -> settle(level, center, role));
+	}
+
+	/** Someone pinned under a fallen house, waiting to be found. */
+	public static void trap(ServerLevel level, BlockPos at, Role role) {
+		Resident resident = RESIDENT.create(level, EntitySpawnReason.STRUCTURE);
+		if (resident != null) {
+			Rebuild.pocket(level, at);
+			resident.setRole(role);
+			resident.snapTo(at, level.getRandom().nextFloat() * 360, 0);
+			resident.setHomeTo(at, 14);
+			resident.setTrapped(true);
+			level.addFreshEntity(resident);
+		}
+	}
+
 	/** The captain and the examiner, who came later than the rest. */
 	public static void settleSchool(ServerLevel level, BlockPos center) {
-		settle(level, center, Role.SORREL, 44, -6);
-		settle(level, center, Role.ODALYS, -46, 3);
+		settle(level, center, Role.SORREL);
+		settle(level, center, Role.ODALYS);
 	}
 
 	private static void settle(ServerLevel level, BlockPos center, Role role, int dx, int dz) {
@@ -126,6 +168,7 @@ public final class ModEntities {
 			HollowMoon.LOGGER.warn("Could not settle {}", role.title);
 			return;
 		}
+		Rebuild.pocket(level, home);
 		resident.setRole(role);
 		resident.snapTo(home, level.getRandom().nextFloat() * 360, 0);
 		resident.setHomeTo(home, role.ordinal() < Role.WEAVER.ordinal() ? 4 : 14);

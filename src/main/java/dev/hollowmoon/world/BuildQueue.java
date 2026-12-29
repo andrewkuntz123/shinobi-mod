@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 public final class BuildQueue {
 	private static final long BUDGET_NANOS = 22_000_000L;
 	private static final Deque<Runnable> STEPS = new ArrayDeque<>();
+	private static boolean rest;
 
 	private BuildQueue() {
 	}
@@ -17,7 +18,8 @@ public final class BuildQueue {
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			long end = System.nanoTime() + BUDGET_NANOS;
-			while (!STEPS.isEmpty() && System.nanoTime() < end) {
+			rest = false;
+			while (!rest && !STEPS.isEmpty() && System.nanoTime() < end) {
 				runNext();
 			}
 		});
@@ -39,6 +41,14 @@ public final class BuildQueue {
 
 	public static void add(Runnable step) {
 		STEPS.add(step);
+	}
+
+	/** A step that is the last of its tick, so that work can be watched. */
+	public static void addSlowly(Runnable step) {
+		STEPS.add(() -> {
+			rest = true;
+			step.run();
+		});
 	}
 
 	public static boolean isIdle() {

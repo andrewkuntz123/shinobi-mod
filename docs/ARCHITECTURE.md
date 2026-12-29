@@ -23,10 +23,13 @@ but is not used: rendering and animation are in-house, keeping one dependency.
 - A technique is one registered definition plus a server behaviour and a client effect.
 - Movement is the exception: like all walking in Minecraft, wall running and leaping are moved by the
   player's own client. The server checks for a wall or branch, takes the chakra, and decides on fall damage.
+- The attack scene is one timetable (`story/Script`) that both sides follow. The server sends the current tick once a
+  second, the client works out everything in between. Watchers are spectators, and their old place and game mode are saved with them.
+- Rebuilding compares a sketch of the finished village with the world and places only what differs.
 - Effects are distance-culled and capped by a quality setting.
 
 ## Packages
 Main: `chakra`, `jutsu`, `combat`, `clan`, `progression`, `mission`, `entity`,
-`world`, `item`, `network`, `movement`, `seal` (the owl), `squad` (teammates and exam), `mixin`.
+`world`, `item`, `network`, `movement`, `seal` (the owl), `squad` (teammates and exam), `story` (the attack), `tutorial` (lessons), `command`, `mixin`.
 Client: `fx` (effects and their sounds), `state` (signs, eyes and clashes seen so far), `render`,
-`ui`, `input`, `config`.
+`story` (camera), `ui`, `input`, `config`.

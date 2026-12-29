@@ -182,7 +182,33 @@ public final class Payloads {
 		}
 	}
 
+	/** How far the rebuilding has come, and the count for each of its two tasks. */
+	public record Village(int stage, int first, int second) implements CustomPacketPayload {
+		public static final Type<Village> TYPE = new Type<>(HollowMoon.id("village"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Village> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Village::stage, ByteBufCodecs.VAR_INT, Village::first, ByteBufCodecs.VAR_INT, Village::second, Village::new);
+
+		@Override
+		public Type<Village> type() {
+			return TYPE;
+		}
+	}
+
+	/** Where the cutscene is: -2 to get ready behind a black screen, 0 and up for the tick it is on, -1 when it is over. */
+	public record Scene(int tick, Vec3 center) implements CustomPacketPayload {
+		public static final Type<Scene> TYPE = new Type<>(HollowMoon.id("scene"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Scene> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Scene::tick, Vec3.STREAM_CODEC, Scene::center, Scene::new);
+
+		@Override
+		public Type<Scene> type() {
+			return TYPE;
+		}
+	}
+
 	public static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(Village.TYPE, Village.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Scene.TYPE, Scene.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Striding.TYPE, Striding.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Owl.TYPE, Owl.CODEC);

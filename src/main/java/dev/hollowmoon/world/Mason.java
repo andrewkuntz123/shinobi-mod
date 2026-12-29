@@ -1,8 +1,11 @@
 package dev.hollowmoon.world;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -21,6 +24,8 @@ public final class Mason {
 
 	private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS;
 	private final ServerLevel level;
+	/** When set, blocks are written down here instead of being placed. */
+	private Map<BlockPos, BlockState> sketch;
 
 	public Mason(ServerLevel level) {
 		this.level = level;
@@ -28,7 +33,22 @@ public final class Mason {
 
 	public void set(int x, int y, int z, BlockState state) {
 		BlockPos pos = new BlockPos(x, y, z);
-		if (level.getBlockState(pos) != state) {
+		if (sketch != null) {
+			sketch.put(pos, state);
+		} else if (level.getBlockState(pos) != state) {
+			level.setBlock(pos, state, QUIET);
+		}
+	}
+
+	/** From now on, only remember what would be built. */
+	Map<BlockPos, BlockState> sketch() {
+		sketch = new LinkedHashMap<>();
+		return sketch;
+	}
+
+	/** Places one block without touching anything a player has stored things in. */
+	static void place(ServerLevel level, BlockPos pos, BlockState state) {
+		if (level.getBlockState(pos) != state && !(level.getBlockEntity(pos) instanceof Container box && !box.isEmpty())) {
 			level.setBlock(pos, state, QUIET);
 		}
 	}

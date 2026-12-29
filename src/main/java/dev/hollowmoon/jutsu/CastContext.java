@@ -63,6 +63,9 @@ public record CastContext(ServerLevel level, ServerPlayer caster, float power, V
 	}
 
 	public List<LivingEntity> near(Vec3 center, double radius) {
+		if (radius < 4) {
+			dev.hollowmoon.world.Rebuild.shatter(caster, center, radius);
+		}
 		return targets(AABB.ofSize(center, radius * 2, radius * 2, radius * 2)).stream()
 			.filter(target -> target.getBoundingBox().getCenter().distanceTo(center) <= radius + target.getBbWidth()).toList();
 	}
@@ -73,6 +76,7 @@ public record CastContext(ServerLevel level, ServerPlayer caster, float power, V
 	}
 
 	public void burst(Vec3 center, double radius, float damage, double force) {
+		dev.hollowmoon.world.Rebuild.shatter(caster, center, radius);
 		for (LivingEntity target : near(center, radius)) {
 			double falloff = 1 - 0.5 * Math.min(1, target.position().distanceTo(center) / radius);
 			if (hurt(target, (float) (damage * falloff))) {

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.12.0 (2026-12-28)
+
+- **The night of the attack:** a cutscene in which Hollowmaw, a giant many-tailed beast, comes through the moon and tears the village down. In a new world it is real, and the village falls as you watch. Press any key twice to skip
+- **Rebuilding:** new worlds start with Tsukikage in ruins. Eight chapters of missions put it back piece by piece, and its people return as you go
+- **Lessons:** 28 hands-on lessons for every system, one at a time on screen, all readable on a new Guide page
+- **Rank:** your rank and progress now lead the first page of the scroll (J)
+- **Commands:** `/shinobi` teaches techniques and changes rank, renown, mastery, clan, chakra, beast, owl, squad and lessons. `/tsukikage` can now ruin, rebuild and replay the attack
+- A Village page in the scroll
+
+Changed:
+
+- A technique never costs more than your full chakra, so a taught high-rank technique can be cast at any rank
+- In new worlds, the squad captain and the examiner arrive with the third chapter, and raids start after the fifth
+
+A 0.11.0 world was opened in this version. It kept its progress and its finished village. Back up your world first anyway.
+
 ## 0.11.0 (2026-12-28)
 
 - **The sealed owl:** a Sealing Tag binds Nagihane inside you. Damage cracks the seal, first into a feather mantle and then into the full owl, with three attacks and the risk of losing control

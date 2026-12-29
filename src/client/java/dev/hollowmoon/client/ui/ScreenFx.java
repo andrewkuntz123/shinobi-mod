@@ -6,10 +6,12 @@ import dev.hollowmoon.client.fx.FxMath;
 import dev.hollowmoon.client.fx.Glyphs;
 import dev.hollowmoon.client.input.ShinobiInput;
 import dev.hollowmoon.client.state.Watched;
+import dev.hollowmoon.client.story.Theater;
 import dev.hollowmoon.jutsu.Sign;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -32,6 +34,11 @@ public final class ScreenFx {
 
 	public static void init() {
 		HudElementRegistry.addLast(HollowMoon.id("screen"), ScreenFx::draw);
+		HudElementRegistry.replaceElement(VanillaHudElements.CHAT, chat -> g -> {
+			if (!Theater.playing()) {
+				chat.extractRenderState(g);
+			}
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (!client.isPaused()) {
 				clock++;
@@ -211,7 +218,8 @@ public final class ScreenFx {
 		int alpha = Math.max(8, Math.round(255 * out));
 		float slam = 3 + 3 * Math.max(0, 1 - (age - 5) / 4);
 		int y = Math.round(h * 0.3F);
-		int half = Math.round(w * 0.32F * Math.min(1, (age - 5) / 6));
+		slam *= Math.min(1, w * 0.86F / (3 * font.width(title)));
+		int half = Math.round(Math.max(w * 0.32F, Math.min(3, w * 0.86F / font.width(title)) * font.width(title) / 2 + 12) * Math.min(1, (age - 5) / 6));
 		g.fill(w / 2 - half, y - 20, w / 2 + half, y + 20, (alpha * 5 / 8) << 24 | 0x080A18);
 		g.fill(w / 2 - half, y + 20, w / 2 + half, y + 21, alpha << 24 | tint & 0xFFFFFF);
 		g.pose().pushMatrix();

@@ -41,7 +41,7 @@ public final class ToolsTest implements FabricClientGameTest {
 			// Menu, clicked at real screen positions.
 			context.setScreen(() -> new ScrollScreen(ScrollScreen.Tab.PATH));
 			context.waitTicks(3);
-			click(context, 60, 34 + 61 + 19 + 8);
+			click(context, 60, 34 + 14 + 61 + 19 + 8);
 			context.waitTicks(5);
 			check(ask(server, p -> ShinobiData.of(p).clan()) == Clan.KUROGANE, "clicking a clan joins it");
 			check(ask(server, p -> p.getInventory().countItem(ModItems.MOON_SLIVER)) == 24, "joining gives the starter kit");
@@ -138,7 +138,7 @@ public final class ToolsTest implements FabricClientGameTest {
 	private static void click(ClientGameTestContext context, int x, int y) {
 		double[] at = context.computeOnClient(client -> {
 			double scale = client.getWindow().getGuiScale();
-			return new double[] {((client.gui.screen().width - 316) / 2 + x) * scale, ((client.gui.screen().height - 196) / 2 + y) * scale};
+			return new double[] {((client.gui.screen().width - ScrollScreen.W) / 2 + x) * scale, ((client.gui.screen().height - ScrollScreen.H) / 2 + y) * scale};
 		});
 		context.getInput().setCursorPos(at[0], at[1]);
 		context.waitTick();

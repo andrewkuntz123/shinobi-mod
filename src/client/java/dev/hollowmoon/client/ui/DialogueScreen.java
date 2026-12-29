@@ -1,7 +1,9 @@
 package dev.hollowmoon.client.ui;
 
+import dev.hollowmoon.client.state.Watched;
 import dev.hollowmoon.entity.Role;
 import dev.hollowmoon.network.Payloads;
+import dev.hollowmoon.world.Chapter;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -23,9 +25,13 @@ public final class DialogueScreen extends Screen {
 		this.line = role.lines.get(Math.floorMod(line, role.lines.size()));
 	}
 
+	private static boolean rebuilding() {
+		return Chapter.at(Watched.stage()) != null;
+	}
+
 	private String offer() {
 		return switch (role.service) {
-			case MISSIONS -> "Ask for work";
+			case MISSIONS -> rebuilding() ? "Help rebuild the village" : "Ask for work";
 			case TECHNIQUES -> "Study techniques";
 			case HEAL -> "Mend my wounds";
 			case FOOD -> "One bowl, one egg";
@@ -82,7 +88,7 @@ public final class DialogueScreen extends Screen {
 			return true;
 		}
 		switch (role.service) {
-			case MISSIONS -> minecraft.gui.setScreen(new ScrollScreen(ScrollScreen.Tab.MISSIONS));
+			case MISSIONS -> minecraft.gui.setScreen(new ScrollScreen(rebuilding() ? ScrollScreen.Tab.VILLAGE : ScrollScreen.Tab.MISSIONS));
 			case TECHNIQUES -> minecraft.gui.setScreen(new ScrollScreen(ScrollScreen.Tab.TECHNIQUES));
 			default -> {
 				if (ClientPlayNetworking.canSend(Payloads.Choose.TYPE)) {

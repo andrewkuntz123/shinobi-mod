@@ -37,7 +37,7 @@ public final class WorldEvents {
 		if (!level.isDarkOutside() || level.getDifficulty() == Difficulty.PEACEFUL) {
 			return 0;
 		}
-		if (level.getRandom().nextFloat() < 0.08F && WorldSetup.village(level) != null && defended(level)) {
+		if (level.getRandom().nextFloat() < 0.08F && WorldSetup.village(level) != null && Rebuild.raidsAllowed(level) && defended(level)) {
 			Raid.start(level);
 		}
 		return (int) level.players().stream().filter(player -> player.isAlive() && !player.isCreative() && !player.isSpectator())

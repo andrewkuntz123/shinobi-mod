@@ -1,10 +1,10 @@
 # Status
 
-Version 0.11.0, checked 2026-12-28 on one PC (Windows 11, RTX 4080, 32 threads).
+Version 0.12.0, checked 2026-12-28 on one PC (Windows 11, RTX 4080, 32 threads).
 
 ## What was tested
 
-All tests play the real game. 41 test runs with 324 checks pass. After the last change, to the Drowned Bell's attacks, only `BossTest` (eight times), `WildsTest` and the finished JAR were run again.
+All tests play the real game. 53 test runs with 442 checks pass, and so do the five games that check the finished JAR. In the first full run three failed. Two were checks that had to change (the new lesson bonus, and a check that looked too late), and one game stopped responding while loading. All three then passed. After the last change, which keeps the attack scene at full frame rate, `AttackTest`, `LearnTest` and the finished JAR were run again.
 
 | Area | Test | What it covers |
 |---|---|---|
@@ -17,14 +17,18 @@ All tests play the real game. 41 test runs with 324 checks pass. After the last 
 | Squad and exam | `SquadTest` | Teammates fighting, healing, falling and returning, lessons, the whole exam, and failing it |
 | Large techniques | `GrandGalleryTest` | Rank lock and damage of all five, and pictures of every new effect, checked by eye |
 | Bosses | `BossTest`, `PeopleTest` | Attacks land, rewards, and the rank lock on Regent Null |
+| The attack scene | `AttackTest` | Starts by itself in a new village, really breaks it, wakes you at the gate unhurt, breaks nothing when replayed, can be skipped, and survives quitting in the middle |
+| Ruins and rebuilding | `RuinTest` | Roads stay open, a player's chest is left alone, and after all eight chapters the village has the same blocks as before the attack, apart from grass growing |
+| Rebuilding missions | `StoryTest` | Digging, techniques, fighting, freeing people, handing over, a reload, Peaceful, and the raid, through chapters 1 to 7. The raiders were removed by the test, not fought. Chapter 8 was only completed by command |
+| Lessons, commands, scroll pages | `LearnTest` | The `/shinobi` commands, who may use them, and pictures of every page. Across all tests, each of the 28 lessons was learned at least once |
 | Tools, loot, menu, settings | `ToolsTest` | Recipes, thrown tools, blade finisher, drops, and real mouse clicks |
 | Clans and missions | `ProgressTest`, `WildsTest` | Joining, all four bloodlines, element bonus, and slaying and scouting missions |
 | Night encounters | `WildsTest` | Rogues, Stag and Bell at the right rank and weather, and none by day |
-| Village and residents | `VillageTest`, `PeopleTest`, `SurvivalWorldTest` | Building, dialogue, services, and placement in eight natural worlds |
+| Village and residents | `VillageTest`, `PeopleTest`, `SurvivalWorldTest` | Building, dialogue, services, and eight natural worlds: placement, the attack, waking up safely, the ruined gate road, and rebuilding everything |
 | Saving | `SaveTest` | Clan, renown, mastery, mission, village, residents, owl, squad and hunt after a reload |
-| Older worlds | `UpgradeTest` | A world saved by the real 0.10.0 opens, keeps its progress and gains the two new residents |
+| Older worlds | `UpgradeTest` | A world saved by the real 0.11.0 opens, keeps its progress and its finished village, and ticks off lessons the player already knows |
 | Effects | `EffectGalleryTest` | Pictures of the techniques, checked by eye |
-| Finished JAR | `tools/test_release.sh` | `CombatTest`, and two players in one hosted world: fighting, and seeing each other's owl and wall running |
+| Finished JAR | `tools/test_release.sh` | `CombatTest`, and two players in one hosted world: fighting, seeing each other's owl and wall running, watching the attack, and rebuilding together |
 
 ## Performance
 
@@ -32,16 +36,17 @@ All tests play the real game. 41 test runs with 324 checks pass. After the last 
 
 | Scene | Average | Slowest 1% of frames |
 |---|---|---|
-| No effects | 2,693 fps | 0.7 ms |
-| One technique at a time | 2,306 fps | 1.0 ms |
-| 10 large techniques at once | 1,201 fps | 1.8 ms |
-| 40 large techniques at once | 459 fps | 4.1 ms |
+| No effects | 2,644 fps | 0.8 ms |
+| One technique at a time | 2,248 fps | 1.1 ms |
+| 10 large techniques at once | 1,181 fps | 1.9 ms |
+| 40 large techniques at once | 469 fps | 4.3 ms |
+| The attack scene, with the village falling | 1,414 fps | 2.4 ms |
 
-The last two rows are lower than in 0.10.0 because the test now includes the new, heavier techniques. The owl was not measured. The world took about 1.6 ms of each 50 ms server tick. This is a fast PC, so read these as the relative cost of effects, not as what other computers will reach.
+The owl was not measured. The world took about 1.5 to 1.8 ms of each 50 ms server tick. This is a fast PC, so read these as the relative cost of effects, not as what other computers will reach.
 
 ## Crash while loading
 
-The game crashed once while loading during the 0.9.0 tests (Windows error 0xC0000005). `tools/test_startup.sh` then started it 24 times: 12 of 12 loaded with Hollow Moon, and 11 of 12 without it. The same crash happened without the mod, so it does not come from Hollow Moon. The cause is not known.
+On the test PC the game sometimes crashes while loading, before any world opens (Windows error 0xC0000005). `tools/test_startup.sh` has now started it 48 times: 22 of 24 loaded with Hollow Moon, and 22 of 24 without it. It happens just as often without the mod, so it does not come from Hollow Moon. The cause is not known. Starting the game again works.
 
 ## Not tested
 

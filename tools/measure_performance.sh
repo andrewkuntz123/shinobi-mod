@@ -9,7 +9,7 @@ mkdir -p "$profile/saves/Perf"
 cp -r "$world/." "$profile/saves/Perf/"
 rm -f "$profile/saves/Perf/session.lock"
 printf '%s\n' onboardAccessibility:false enableVsync:false maxFps:260 tutorialStep:none pauseOnLostFocus:false overrideWidth:1920 overrideHeight:1080 > "$profile/options.txt"
-HM_LANE=perf HM_PERF=1 HM_WORLD=Perf HM_PROFILE=$profile timeout 110 ./gradlew releaseClient --console=plain > build/lanes/release-perf.log 2>&1
+HM_LANE=perf HM_PERF=1 HM_WORLD=Perf HM_PROFILE=$profile timeout 170 ./gradlew releaseClient --console=plain > build/lanes/release-perf.log 2>&1
 code=$?
 grep -hoE '\[HM-PERF\].*' build/lanes/release-perf.log
 grep -q INVALID build/lanes/release-perf.log && code=1

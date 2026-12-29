@@ -74,6 +74,19 @@ public final class FxSound {
 		Map.entry("null_step", List.of(cue("ink", 0, 1, 0.5))),
 		Map.entry("null_lance", List.of(cue("hollow", 0, 0.7, 1.4), cue("bolt", 0, 0.6, 0.6))),
 		Map.entry("eclipse", List.of(cue("bell", 0, 1.5, 0.35), cue("charge", 0, 1.3, 0.5), cue("hollow", 60, 1.4, 0.4), cue("blast", 60, 1.4, 0.45))),
+		Map.entry("rift", List.of(cue("wake", 0, 2, 0.5), cue("boom", 14, 2, 0.5), cue("growl", 34, 2, 0.5))),
+		Map.entry("maw_step", List.of(cue("quake", 0, 1.4, 0.6))),
+		Map.entry("maw_land", List.of(cue("quake", 0, 3, 0.4), cue("boom", 1, 2, 0.6))),
+		Map.entry("maw_roar", List.of(cue("roar", 0, 3, 0.6), cue("growl", 4, 3, 0.45))),
+		Map.entry("maw_claws", List.of(cue("growl", 0, 2, 0.8), cue("quake", 0, 2.5, 0.7), cue("quake", 5, 2, 0.5))),
+		Map.entry("maw_sweep", List.of(cue("quake", 0, 3, 0.5), cue("quake", 4, 2, 0.8), cue("boom", 5, 1.5, 0.8))),
+		Map.entry("maw_charge", List.of(cue("wake", 0, 3, 0.55), cue("growl", 10, 2, 0.4))),
+		Map.entry("maw_beam", List.of(cue("boom", 0, 3, 0.5), cue("boom", 8, 2, 0.7))),
+		Map.entry("maw_blast", List.of(cue("quake", 0, 3, 0.35), cue("boom", 0, 3, 0.4), cue("quake", 8, 2, 0.6))),
+		Map.entry("maw_bind", List.of(cue("wake", 0, 2, 1.1), cue("roar", 16, 3, 0.8), cue("growl", 44, 2, 0.7))),
+		Map.entry("maw_sealed", List.of(cue("boom", 0, 3, 0.8), cue("wake", 4, 1.5, 0.4))),
+		Map.entry("shard_lit", List.of(cue("wake", 0, 1.5, 1.3), cue("bell", 20, 1.2, 0.8), cue("chime", 26, 1.2, 0.8), cue("chime", 32, 1.2, 1.2))),
+		Map.entry("raise", List.of(cue("stone", 0, 0.9, 1.2), cue("chime", 6, 0.7, 1.0), cue("stone", 20, 0.8, 1.3))),
 		Map.entry("ink_cloud", List.of(cue("ink", 0, 1, 0.9))));
 
 	private static final List<Cue> BLOODLINE = List.of(cue("charge", 0, 0.9, 1.3), cue("chime", 2, 0.9, 0.9));

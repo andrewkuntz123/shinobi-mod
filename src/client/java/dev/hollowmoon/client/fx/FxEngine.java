@@ -2,6 +2,7 @@ package dev.hollowmoon.client.fx;
 
 import dev.hollowmoon.client.config.VisualConfig;
 import dev.hollowmoon.client.fx.effect.People;
+import dev.hollowmoon.client.story.Theater;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -71,7 +72,7 @@ public final class FxEngine {
 	private static void collect(LevelSubmitContext context) {
 		CameraRenderState camera = context.levelState().cameraRenderState;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		double range = VisualConfig.get().effectDistance;
+		double range = Theater.playing() ? 400 : VisualConfig.get().effectDistance;
 		CANVAS.begin(camera.pos, camera.orientation);
 		for (Active active : ACTIVE) {
 			Vec3 origin = active.effect.origin();

@@ -1,5 +1,9 @@
 package dev.hollowmoon.test;
 
+import dev.hollowmoon.client.story.Theater;
+import dev.hollowmoon.story.Script;
+import dev.hollowmoon.world.Chapter;
+import dev.hollowmoon.world.WorldSetup;
 import dev.hollowmoon.client.fx.FxEngine;
 import dev.hollowmoon.client.fx.FxPreviewCommand;
 import dev.hollowmoon.entity.Resident;
@@ -19,6 +23,8 @@ public final class PerfProbe implements ClientModInitializer {
 	private final List<Long> frames = new ArrayList<>();
 	private long last;
 	private int ticks;
+	private boolean scene;
+	private boolean measuring;
 
 	@Override
 	public void onInitializeClient() {
@@ -50,6 +56,10 @@ public final class PerfProbe implements ClientModInitializer {
 					.performPrefixedCommand(client.getSingleplayerServer().createCommandSourceStack(), command));
 			}
 		}
+		if (scene) {
+			scene(client);
+			return;
+		}
 		int into = ticks++ - WARMUP;
 		if (into < 0) {
 			return;
@@ -62,7 +72,9 @@ public final class PerfProbe implements ClientModInitializer {
 			}
 			frames.clear();
 			if (phase == PHASES.length) {
-				client.stop();
+				// Last, the attack, for real: this is a copy of the world.
+				scene = true;
+				client.getSingleplayerServer().execute(() -> WorldSetup.setStage(client.getSingleplayerServer().overworld(), Chapter.BEFORE));
 				return;
 			}
 		}
@@ -76,6 +88,17 @@ public final class PerfProbe implements ClientModInitializer {
 		int wanted = phase == 2 ? 10 : phase == 3 ? 40 : 0;
 		for (int i = FxEngine.activeCount(); i < wanted; i++) {
 			FxPreviewCommand.play(heavy[(i + step) % heavy.length]);
+		}
+	}
+
+	private void scene(Minecraft client) {
+		double now = Theater.playing() ? Theater.time(0) : -1;
+		if (!measuring && now >= Script.OPENS) {
+			measuring = true;
+			frames.clear();
+		} else if (measuring && (now < 0 || now >= Script.DAWN - 5)) {
+			report(client, "the attack scene, with the village falling");
+			client.stop();
 		}
 	}
 

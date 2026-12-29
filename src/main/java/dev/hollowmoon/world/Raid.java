@@ -137,9 +137,13 @@ public final class Raid {
 		current = null;
 		bar.removeAllPlayers();
 		raiders.forEach(RivalShinobi::discard);
+		if (held && !defenders.isEmpty()) {
+			Rebuild.advance(defenders.getFirst(), Chapter.Kind.DEFEND, 1);
+		}
 		for (ServerPlayer player : defenders) {
 			if (held) {
 				Payloads.send(player, new Payloads.Intro("The lamp still burns", from.title + " goes home hungry", 0xFFFFD27A));
+				dev.hollowmoon.tutorial.Lesson.RAID.done(player);
 				Progression.award(player, 220);
 				player.getInventory().placeItemBackInInventory(new ItemStack(ModItems.MOONSTEEL), Prediction.SERVER_ONLY);
 			} else {

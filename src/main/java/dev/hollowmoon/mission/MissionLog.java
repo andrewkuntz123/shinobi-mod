@@ -85,5 +85,6 @@ public record MissionLog(String active, int progress, int completed, double star
 		int renown = Squad.has(player) ? mission.grade().xp * 5 / 4 : mission.grade().xp;
 		player.sendSystemMessage(Component.literal("Mission complete: " + mission.title() + " (+" + renown + " renown)").withStyle(ChatFormatting.AQUA));
 		Progression.award(player, renown);
+		dev.hollowmoon.tutorial.Lesson.MISSION.done(player);
 	}
 }

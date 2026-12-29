@@ -10,7 +10,11 @@ import dev.hollowmoon.movement.LogSwap;
 import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.seal.Vessel;
 import dev.hollowmoon.squad.Squad;
+import dev.hollowmoon.story.Attack;
+import dev.hollowmoon.tutorial.Lesson;
+import dev.hollowmoon.world.Chapter;
 import dev.hollowmoon.world.Hunt;
+import dev.hollowmoon.world.Rebuild;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -26,6 +30,7 @@ public final class JutsuCaster {
 	private static final String DASH = "dash";
 	/** Techniques that fly along the aim, with how far they reach and how many ticks they can be met. */
 	private static final Map<String, int[]> AIMED = Map.of("crescent_gale", new int[] {22, 24}, "thornbolt", new int[] {32, 8}, "coilwave", new int[] {22, 12});
+	private static final Map<UUID, String> LAST = new HashMap<>();
 	private static final Map<UUID, Map<String, Long>> READY_AT = new HashMap<>();
 
 	public enum Result { CAST, UNKNOWN, UNABLE, RANK_TOO_LOW, COOLING_DOWN, NO_CHAKRA, WEAVING, PUSHED }
@@ -49,13 +54,19 @@ public final class JutsuCaster {
 				case "swap" -> LogSwap.prepare(context.player());
 				case "unseal" -> Vessel.toggle(context.player());
 				case "hunt" -> Hunt.track(context.player(), payload.id());
+				case "deliver" -> Rebuild.deliver(context.player());
+				case "ward" -> Rebuild.light(context.player());
+				case "scene" -> Attack.hear(context.player(), payload.id());
 				case "disband" -> Squad.disband(context.player());
 				case "service" -> dev.hollowmoon.entity.Resident.serve(context.player(), payload.id());
 				default -> {
 				}
 			}
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> READY_AT.remove(handler.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			READY_AT.remove(handler.player.getUUID());
+			LAST.remove(handler.player.getUUID());
+		});
 	}
 
 	public static Result tryCast(ServerPlayer player, String id) {
@@ -86,7 +97,7 @@ public final class JutsuCaster {
 			return Result.CAST;
 		}
 		ShinobiData data = ShinobiData.of(player);
-		if (!data.rank().atLeast(jutsu.rank())) {
+		if (!data.knows(jutsu)) {
 			return Result.RANK_TOO_LOW;
 		}
 		if (!ready(player, id)) {
@@ -99,17 +110,23 @@ public final class JutsuCaster {
 			player.sendSystemMessage(Component.literal("No beast knows your name yet. Sign a contract scroll first.").withStyle(ChatFormatting.GRAY));
 			return Result.UNABLE;
 		}
-		if (data.chakra() < jutsu.cost()) {
+		if (data.chakra() < data.costOf(jutsu)) {
 			return Result.NO_CHAKRA;
 		}
 		float mastery = 1 + Math.min(100, data.masteryOf(id)) * 0.004F;
 		float power = (1 + 0.15F * data.rank().ordinal()) * mastery * data.clan().powerFor(jutsu.element());
-		data.withChakra(data.chakra() - jutsu.cost()).practised(id).save(player);
+		data.withChakra(data.chakra() - data.costOf(jutsu)).practised(id).save(player);
 		cool(player, id, jutsu.cooldown());
 		int weave = jutsu.weaveTicks(data.masteryOf(id));
 		HandSigns.begin(player, jutsu, PhaseEyes.has(player, PhaseEyes.Phase.ECLIPSE) ? Math.max(2, weave / 2) : weave, () -> release(player, jutsu, power));
 		PhaseEyes.grow(player, 1);
 		MissionLog.advance(player, Mission.Goal.PRACTICE, 1);
+		Rebuild.advance(player, Chapter.Kind.PRACTICE, 1);
+		Lesson.CAST.done(player);
+		String before = LAST.put(player.getUUID(), id);
+		if (before != null && !before.equals(id)) {
+			Lesson.NEXT.done(player);
+		}
 		return Result.CAST;
 	}
 
@@ -134,7 +151,11 @@ public final class JutsuCaster {
 			return Result.UNABLE;
 		}
 		if (data.clan() == Clan.KAGAMORI) {
-			return PhaseEyes.use(new CastContext(player.level(), player, 1)) ? Result.CAST : Result.NO_CHAKRA;
+			boolean used = PhaseEyes.use(new CastContext(player.level(), player, 1));
+			if (used) {
+				Lesson.BLOODLINE.done(player);
+			}
+			return used ? Result.CAST : Result.NO_CHAKRA;
 		}
 		if (!ready(player, Bloodline.KEY)) {
 			return Result.COOLING_DOWN;
@@ -143,6 +164,7 @@ public final class JutsuCaster {
 			return Result.NO_CHAKRA;
 		}
 		data.withChakra(data.chakra() - Bloodline.COST).save(player);
+		Lesson.BLOODLINE.done(player);
 		cool(player, Bloodline.KEY, Bloodline.COOLDOWN);
 		Bloodline.awaken(new CastContext(player.level(), player, 1), data.clan(), data.rank().ordinal());
 		return Result.CAST;
@@ -160,6 +182,7 @@ public final class JutsuCaster {
 			return Result.NO_CHAKRA;
 		}
 		data.withChakra(data.chakra() - 8).save(player);
+		Lesson.DASH.done(player);
 		cool(player, DASH, 14);
 		double yaw = Math.toRadians(player.getYRot());
 		double force = backward ? -1.25 : 1.55;

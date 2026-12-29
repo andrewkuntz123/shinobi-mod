@@ -8,6 +8,7 @@ import dev.hollowmoon.jutsu.Jutsu;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.jutsu.Sign;
 import dev.hollowmoon.network.Payloads;
+import dev.hollowmoon.world.Chapter;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -49,6 +50,7 @@ public final class Watched {
 	private static final Map<Integer, Integer> EYES = new HashMap<>();
 	private static final Map<Integer, OwlState> OWLS = new HashMap<>();
 	private static final Map<Integer, Integer> WALLS = new HashMap<>();
+	private static Payloads.Village village = new Payloads.Village(Chapter.COMPLETE + 1, 0, 0);
 	private static float balance;
 	private static int clashTicks;
 	private static Object level;
@@ -75,6 +77,7 @@ public final class Watched {
 				FxEngine.drop(effect -> effect instanceof ClashFx);
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(Payloads.Village.TYPE, (payload, context) -> village = payload);
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Intro.TYPE, (payload, context) -> ScreenFx.introduce(payload.title(), payload.line(), payload.color()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
 		ClientTickEvents.END_CLIENT_TICK.register(Watched::tick);
@@ -174,6 +177,15 @@ public final class Watched {
 	public static int ownEyes() {
 		Minecraft client = Minecraft.getInstance();
 		return client.player == null ? 0 : EYES.getOrDefault(client.player.getId(), 0);
+	}
+
+	/** Which rebuilding chapter the village is on, see {@link Chapter}. */
+	public static int stage() {
+		return village.stage();
+	}
+
+	public static int progress(int task) {
+		return task == 0 ? village.first() : village.second();
 	}
 
 	public static boolean clashing() {

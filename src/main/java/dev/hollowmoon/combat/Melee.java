@@ -50,6 +50,9 @@ public final class Melee {
 		float bonus = (player.getMainHandItem().isEmpty() ? 1.5F + rank : 0) + (finisher ? 4 + rank * 1.5F : 0);
 		Vec3 look = player.getLookAngle();
 		Payloads.broadcast(level, finisher ? "finisher" : "slash_" + hits, target.getBoundingBox().getCenter(), look);
+		if (finisher) {
+			dev.hollowmoon.tutorial.Lesson.COMBO.done(player);
+		}
 		if (finisher && player.getMainHandItem().is(ModItems.CRESCENT_BLADE)) {
 			// The blade finishes with a free, weaker Crescent Gale.
 			JutsuRegistry.get("crescent_gale").behavior().cast(new CastContext(level, player, 0.5F + rank * 0.1F));

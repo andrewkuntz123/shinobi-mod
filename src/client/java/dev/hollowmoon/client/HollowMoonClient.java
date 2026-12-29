@@ -9,6 +9,7 @@ import dev.hollowmoon.client.input.ShinobiInput;
 import dev.hollowmoon.client.render.ModRenderers;
 import dev.hollowmoon.client.ui.DialogueScreen;
 import dev.hollowmoon.client.state.Watched;
+import dev.hollowmoon.client.story.Theater;
 import dev.hollowmoon.client.ui.ScreenFx;
 import dev.hollowmoon.client.ui.ShinobiHud;
 import dev.hollowmoon.entity.Role;
@@ -28,6 +29,7 @@ public final class HollowMoonClient implements ClientModInitializer {
 		ShinobiHud.init();
 		Watched.init();
 		ModRenderers.init();
+		Theater.init();
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Talk.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new DialogueScreen(Role.byName(payload.role()), payload.line())));
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.Effect.TYPE,

@@ -297,5 +297,110 @@
 				"attenuation_distance": 48
 			}
 		]
+	},
+	"roar": {
+		"subtitle": "subtitles.hollowmoon.roar",
+		"sounds": [
+			{
+				"name": "minecraft:mob/warden/roar_1",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/roar_2",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/roar_3",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/roar_4",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/roar_5",
+				"attenuation_distance": 220
+			}
+		]
+	},
+	"growl": {
+		"subtitle": "subtitles.hollowmoon.growl",
+		"sounds": [
+			{
+				"name": "minecraft:mob/enderdragon/growl1",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/enderdragon/growl2",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/enderdragon/growl3",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/enderdragon/growl4",
+				"attenuation_distance": 220
+			}
+		]
+	},
+	"quake": {
+		"subtitle": "subtitles.hollowmoon.quake",
+		"sounds": [
+			{
+				"name": "minecraft:item/mace/smash_ground1",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:item/mace/smash_ground2",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:item/mace/smash_ground3",
+				"attenuation_distance": 220
+			}
+		]
+	},
+	"boom": {
+		"subtitle": "subtitles.hollowmoon.boom",
+		"sounds": [
+			{
+				"name": "minecraft:mob/warden/sonic_boom1",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_boom2",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_boom3",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_boom4",
+				"attenuation_distance": 220
+			}
+		]
+	},
+	"wake": {
+		"subtitle": "subtitles.hollowmoon.wake",
+		"sounds": [
+			{
+				"name": "minecraft:mob/warden/sonic_charge1",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_charge2",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_charge3",
+				"attenuation_distance": 220
+			},
+			{
+				"name": "minecraft:mob/warden/sonic_charge4",
+				"attenuation_distance": 220
+			}
+		]
 	}
 }

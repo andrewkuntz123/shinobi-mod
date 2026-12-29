@@ -70,6 +70,7 @@ public final class Vessel {
 			return false;
 		}
 		ShinobiData.of(player).practised(KEY).save(player);
+		dev.hollowmoon.tutorial.Lesson.OWL.done(player);
 		Payloads.broadcast(player.level(), "owl_wake", player.position(), player.getLookAngle());
 		Payloads.send(player, new Payloads.Intro("Nagihane", "The owl under the moon has a new cage: you", 0xFFFFD98A));
 		return true;
@@ -141,6 +142,7 @@ public final class Vessel {
 		State state = state(player);
 		HandSigns.breakOff(player);
 		state.stage = LOOSED;
+		dev.hollowmoon.tutorial.Lesson.UNSEAL.done(player);
 		state.grip = grip;
 		state.leak = 100;
 		player.setHealth(Math.max(player.getHealth(), player.getMaxHealth() * 0.6F));

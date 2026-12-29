@@ -2,14 +2,22 @@ package dev.hollowmoon.world;
 
 import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.world.Mason.Style;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -18,10 +26,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
  */
 public final class Tsukikage {
 	public static final int RADIUS = 70;
-	private static final int LAKE = 15;
-	private static final int STEP_1 = 31;
+	static final int LAKE = 15;
+	static final int STEP_1 = 31;
 	private static final int STEP_2 = 50;
-	private static final int WALL = 67;
+	static final int WALL = 67;
+	private static final int RAISE_TICKS = 110;
 	private static final Style HOME = new Style(Blocks.DYED_TERRACOTTA.pick(DyeColor.WHITE), Blocks.STRIPPED_DARK_OAK_LOG, Blocks.CHERRY_PLANKS,
 		Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILE_SLAB, Blocks.DEEPSLATE_TILES);
 	private static final Style CIVIC = new Style(Blocks.CALCITE, Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS,
@@ -69,7 +78,7 @@ public final class Tsukikage {
 		BuildQueue.add(this::undercroft);
 		BuildQueue.add(this::gate);
 		BuildQueue.add(this::approach);
-		homes();
+		homes().forEach(home -> BuildQueue.add(() -> home(home)));
 		BuildQueue.add(this::greenery);
 		BuildQueue.add(() -> {
 			HollowMoon.LOGGER.info("Tsukikage finished at {} {} {}", cx, cy, cz);
@@ -105,10 +114,14 @@ public final class Tsukikage {
 			} else if (r < LAKE + 1.4) {
 				mason.set(x, top + 1, z, Blocks.POLISHED_DEEPSLATE_WALL);
 			}
-			if (r > WALL - 1.2 && r <= WALL + 1.2) {
-				for (int h = 1; h <= 7; h++) {
-					mason.set(x, top + h, z, h == 7 ? Blocks.DEEPSLATE_TILES : h == 1 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_BRICKS);
-				}
+			wall(dx, dz, r);
+		}
+	}
+
+	private void wall(int dx, int dz, double r) {
+		if (r > WALL - 1.2 && r <= WALL + 1.2) {
+			for (int h = 1; h <= 7; h++) {
+				mason.set(cx + dx, cy + terrace(r) + h, cz + dz, h == 7 ? Blocks.DEEPSLATE_TILES : h == 1 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_BRICKS);
 			}
 		}
 	}
@@ -157,7 +170,7 @@ public final class Tsukikage {
 		}
 	}
 
-	private static int climb(int d) {
+	static int climb(int d) {
 		return Math.clamp(d - (STEP_1 - 3), 0, 4) + Math.clamp(d - (STEP_2 - 3), 0, 4);
 	}
 
@@ -375,7 +388,12 @@ public final class Tsukikage {
 		return at.getY();
 	}
 
-	private void homes() {
+	/** One home: where it stands, which way it opens, and how tall it is. */
+	record Home(int dx, int dz, int ring, Direction front, int floors) {
+	}
+
+	static List<Home> homes() {
+		List<Home> homes = new ArrayList<>();
 		for (int ring = 0; ring < 2; ring++) {
 			int count = ring == 0 ? 12 : 20;
 			double r = ring == 0 ? 40.5 : 58;
@@ -390,9 +408,131 @@ public final class Tsukikage {
 					continue;
 				}
 				Direction front = Math.abs(dx) > Math.abs(dz) ? dx > 0 ? Direction.WEST : Direction.EAST : dz > 0 ? Direction.NORTH : Direction.SOUTH;
-				int floors = 1 + (i * 7 + ring) % 2;
-				int level = terrace(r);
-				BuildQueue.add(() -> mason.house(cx + dx, cy + level, cz + dz, 3, 3, floors, front, HOME));
+				homes.add(new Home(dx, dz, ring, front, 1 + (i * 7 + ring) % 2));
+			}
+		}
+		return homes;
+	}
+
+	private void home(Home home) {
+		mason.house(cx + home.dx, cy + (home.ring == 0 ? 4 : 8), cz + home.dz, 3, 3, home.floors, home.front, HOME);
+	}
+
+	/**
+	 * Puts one chapter of the village back the way it was, from the ground up over a few seconds.
+	 * Rubble in the way is cleared, and chests with something in them are left alone.
+	 */
+	static void restore(ServerLevel level, BlockPos center, Chapter chapter, Runnable whenDone) {
+		Tsukikage work = new Tsukikage(level, center);
+		Map<BlockPos, BlockState> plan = work.mason.sketch();
+		switch (chapter) {
+			case ROAD -> {
+				work.mend();
+				Direction.Plane.HORIZONTAL.forEach(work::road);
+			}
+			case MENDER -> work.civicHouses();
+			case SCHOOL -> {
+				work.signSchool();
+				work.provingGrounds();
+			}
+			case MARKET -> work.market();
+			case GATE -> {
+				for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+					for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+						work.wall(dx, dz, Math.sqrt(dx * dx + dz * dz));
+					}
+				}
+				// The other three roads end in an alcove.
+				for (int w = -3; w <= 3; w++) {
+					for (int h = 1; h <= 6; h++) {
+						for (Direction way : List.of(Direction.EAST, Direction.WEST, Direction.NORTH)) {
+							int d = WALL - 1;
+							work.mason.set(center.getX() + way.getStepX() * d + way.getStepZ() * w, center.getY() + climb(d) + h, center.getZ() + way.getStepZ() * d + way.getStepX() * w, Blocks.AIR);
+						}
+					}
+				}
+				work.gate();
+			}
+			case HOMES -> homes().forEach(work::home);
+			case SPIRE -> work.spire();
+			case SHARD -> {
+				work.mend();
+				work.moonShard();
+				work.greenery();
+			}
+		}
+		work.sweep(plan, chapter);
+		// Clear first, then build upward.
+		List<Map.Entry<BlockPos, BlockState>> order = plan.entrySet().stream().filter(entry -> level.getBlockState(entry.getKey()) != entry.getValue())
+			.sorted(Comparator.comparingInt(entry -> entry.getValue().isAir() ? Integer.MIN_VALUE : entry.getKey().getY())).toList();
+		int slice = Math.max(1, order.size() / RAISE_TICKS + 1);
+		for (int from = 0; from < order.size(); from += slice) {
+			List<Map.Entry<BlockPos, BlockState>> part = order.subList(from, Math.min(order.size(), from + slice));
+			BuildQueue.addSlowly(() -> {
+				part.forEach(entry -> Mason.place(level, entry.getKey(), entry.getValue()));
+				BlockPos spark = part.get(part.size() / 2).getKey();
+				level.sendParticles(ParticleTypes.END_ROD, true, false, spark.getX() + 0.5, spark.getY() + 0.5, spark.getZ() + 0.5, 6, 2, 1, 2, 0.02);
+			});
+		}
+		BuildQueue.add(whenDone);
+	}
+
+	/** Fills the gouges and scorch marks, but not the floors of houses. */
+	private void mend() {
+		for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+			for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+				double r = Math.sqrt(dx * dx + dz * dz);
+				if (r > RADIUS || r < LAKE) {
+					continue;
+				}
+				int top = cy + terrace(r);
+				if (r < LAKE + 1.4) {
+					mason.set(cx + dx, top + 1, cz + dz, Blocks.POLISHED_DEEPSLATE_WALL);
+				}
+				if (Math.min(Math.abs(dx), Math.abs(dz)) <= 3) {
+					continue;
+				}
+				boolean ledge = Math.abs(r - STEP_1) < 1.2 || Math.abs(r - STEP_2) < 1.2;
+				int gouge = Ruin.gouge(dx, dz, r);
+				for (int y = top - gouge; y <= top; y++) {
+					BlockState now = level.getBlockState(new BlockPos(cx + dx, y, cz + dz));
+					if (gouge > 0 && now.isAir() || Ruin.isScorched(now) || y == top && now.is(Blocks.DIRT)) {
+						mason.set(cx + dx, y, cz + dz, y == top ? ground(r, dx, dz, ledge) : ledge || r > WALL - 1 ? Blocks.DEEPSLATE_BRICKS : Blocks.DIRT);
+					}
+				}
+			}
+		}
+	}
+
+	/** Adds the rubble lying where this chapter builds, and under the last chapter all that is left. */
+	private void sweep(Map<BlockPos, BlockState> plan, Chapter chapter) {
+		Set<Long> columns = new HashSet<>();
+		for (BlockPos pos : plan.keySet()) {
+			for (int x = -1; x <= 1; x++) {
+				for (int z = -1; z <= 1; z++) {
+					columns.add(BlockPos.asLong(pos.getX() + x, 0, pos.getZ() + z));
+				}
+			}
+		}
+		for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+			for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+				double r = Math.sqrt(dx * dx + dz * dz);
+				boolean here = chapter == Chapter.SHARD || chapter == Chapter.ROAD && r <= STEP_1 || columns.contains(BlockPos.asLong(cx + dx, 0, cz + dz)) && chapter != Chapter.ROAD;
+				if (r > RADIUS || r < LAKE + 1 || !here) {
+					continue;
+				}
+				int top = Ruin.surface(dx, dz, r);
+				BlockPos lawn = new BlockPos(cx + dx, cy + top, cz + dz);
+				if (level.getBlockState(lawn).is(Blocks.DIRT)) {
+					// Grass dies under rubble.
+					plan.putIfAbsent(lawn, Blocks.GRASS_BLOCK.defaultBlockState());
+				}
+				for (int h = 1; h <= 14; h++) {
+					BlockPos pos = new BlockPos(cx + dx, cy + top + h, cz + dz);
+					if (Ruin.isRubble(level.getBlockState(pos))) {
+						plan.putIfAbsent(pos, Blocks.AIR.defaultBlockState());
+					}
+				}
 			}
 		}
 	}

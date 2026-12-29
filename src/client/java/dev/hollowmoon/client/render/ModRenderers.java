@@ -2,10 +2,12 @@ package dev.hollowmoon.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.hollowmoon.HollowMoon;
+import dev.hollowmoon.client.story.Theater;
 import dev.hollowmoon.entity.AshenRogue;
 import dev.hollowmoon.entity.DrownedBell;
 import dev.hollowmoon.entity.GatePangolin;
 import dev.hollowmoon.entity.GlassStag;
+import dev.hollowmoon.entity.Hollowmaw;
 import dev.hollowmoon.entity.LanternMoth;
 import dev.hollowmoon.entity.ModEntities;
 import dev.hollowmoon.entity.RegentNull;
@@ -14,12 +16,14 @@ import dev.hollowmoon.entity.RivalShinobi;
 import dev.hollowmoon.entity.Role;
 import dev.hollowmoon.entity.Squadmate;
 import dev.hollowmoon.entity.SwapLog;
+import dev.hollowmoon.story.Script;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -27,6 +31,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
 
 public final class ModRenderers {
 	private static final ModelLayerLocation PERSON = new ModelLayerLocation(HollowMoon.id("resident"), "main");
@@ -39,6 +44,8 @@ public final class ModRenderers {
 	private static final ModelLayerLocation MOTH = new ModelLayerLocation(HollowMoon.id("lantern_moth"), "main");
 
 	private static final ModelLayerLocation LOG = new ModelLayerLocation(HollowMoon.id("swap_log"), "main");
+
+	private static final ModelLayerLocation MAW = new ModelLayerLocation(HollowMoon.id("hollowmaw"), "main");
 
 	private ModRenderers() {
 	}
@@ -54,6 +61,8 @@ public final class ModRenderers {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.SWAP_LOG, LogRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.GLASS_STAG, StagRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.THROWN_TOOL, ThrownItemRenderer::new);
+		ModelLayerRegistry.registerModelLayer(MAW, HollowmawModel::create);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HOLLOWMAW, MawRenderer::new);
 		ModelLayerRegistry.registerModelLayer(BELL, BellModel::create);
 		ModelLayerRegistry.registerModelLayer(REGENT, RegentModel::create);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.DROWNED_BELL, BellRenderer::new);
@@ -125,6 +134,68 @@ public final class ModRenderers {
 		@Override
 		public Identifier getTextureLocation(LivingEntityRenderState state) {
 			return texture("swap_log");
+		}
+	}
+
+	private static final class MawRenderer extends MobRenderer<Hollowmaw, HollowmawState, HollowmawModel> {
+		private static final float SCALE = 5.4F;
+
+		MawRenderer(EntityRendererProvider.Context context) {
+			super(context, new HollowmawModel(context.bakeLayer(MAW)), 0);
+			addLayer(new EyesLayer<>(this) {
+				private static final RenderType GLOW = RenderTypes.eyes(texture("hollowmaw_glow"));
+
+				@Override
+				public RenderType renderType() {
+					return GLOW;
+				}
+			});
+		}
+
+		@Override
+		public HollowmawState createRenderState() {
+			return new HollowmawState();
+		}
+
+		@Override
+		public void extractRenderState(Hollowmaw entity, HollowmawState state, float partialTicks) {
+			super.extractRenderState(entity, state, partialTicks);
+			state.act = entity.act();
+			state.since = entity.actAge(partialTicks);
+			state.size = 1;
+			if (Theater.playing()) {
+				// The camera and the beast run on one clock, so neither ever trembles against the other.
+				double tick = Theater.time(partialTicks);
+				Script.Pose pose = Script.pose(tick);
+				Vec3 at = Theater.center().add(pose.at());
+				state.x = at.x;
+				state.y = at.y;
+				state.z = at.z;
+				state.bodyRot = pose.yaw();
+				state.act = pose.act();
+				state.since = (float) (tick - pose.since()) / 20;
+				state.size = Script.size(tick);
+			}
+		}
+
+		@Override
+		protected boolean affectedByCulling(Hollowmaw entity) {
+			return false;
+		}
+
+		@Override
+		public Identifier getTextureLocation(HollowmawState state) {
+			return texture("hollowmaw");
+		}
+
+		@Override
+		protected int getBlockLightLevel(Hollowmaw entity, BlockPos pos) {
+			return 15;
+		}
+
+		@Override
+		protected void scale(HollowmawState state, PoseStack pose) {
+			pose.scale(SCALE * state.size, SCALE * state.size, SCALE * state.size);
 		}
 	}
 

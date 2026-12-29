@@ -86,6 +86,13 @@ People: Warden Ishe Morrow (leader), Toma Reed (sign teacher), Sister Quill (men
 Bram Okoro (noodle cook), Vesper Kane (scout captain), Old Nettle (archivist),
 Captain Sorrel Vane (squads), Examiner Odalys Crane (the exam). Teammates: Suzu Arden and Jiro Fenn.
 
+In new worlds the village starts in ruins. Hollowmaw, a many-tailed beast that lived inside the moon, came through
+for the light in the shard. The Warden shut it inside the shard, which went dark. Eight chapters rebuild the village
+district by district, from the road to the shard, and each brings people home.
+
+## Teaching
+Lessons are learned by doing, one on screen at a time, in the order a new player needs them. Nothing is locked behind them.
+
 ## Threats
 Ashen Hand rogues, hollowborn beasts, and three bosses: the Glass Stag, the Drowned
 Bell and Regent Null.

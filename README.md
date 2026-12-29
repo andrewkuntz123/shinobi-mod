@@ -1,11 +1,15 @@
 # Hollow Moon: Shinobi Legacy
 
-A shinobi adventure mod for Minecraft: chakra combat with custom shader effects, animated hand signs, wall running, clans with bloodline powers, an owl spirit sealed inside you, a squad, rival villages, three bosses, and a hidden village under a broken moon. It is inspired by ninja anime, but the world, characters, techniques and art are original.
+A shinobi adventure mod for Minecraft: chakra combat with custom shader effects, animated hand signs, wall running, clans with bloodline powers, an owl spirit sealed inside you, a squad, rival villages, three bosses, and a village under a broken moon that you watch fall and then rebuild. It is inspired by ninja anime, but the world, characters, techniques and art are original.
 
 ![Tsukikage, the village under the moon shard](docs/images/village.png)
 
-| Nagihane, the sealed owl | Kiln Sun |
+| Hollowmaw attacks the village | The morning after |
 |---|---|
+| ![Hollowmaw attacks the village](docs/images/hollowmaw.png) | ![The ruined village](docs/images/ruins.png) |
+| **Hollowmaw's breath** | **Rebuilding the market** |
+| ![Hollowmaw's breath](docs/images/hollowmaw-breath.png) | ![Rebuilding the market](docs/images/rebuilding.png) |
+| **Nagihane, the sealed owl** | **Kiln Sun** |
 | ![Nagihane, the sealed owl](docs/images/nagihane.png) | ![Kiln Sun](docs/images/kiln-sun.png) |
 | **Stitched Sky** | **Sunken Cathedral** |
 | ![Stitched Sky](docs/images/stitched-sky.png) | ![Sunken Cathedral](docs/images/sunken-cathedral.png) |
@@ -22,7 +26,7 @@ A shinobi adventure mod for Minecraft: chakra combat with custom shader effects,
 | **The Glass Stag** | **Regent Null** |
 | ![The Glass Stag](docs/images/glass-stag.png) | ![Regent Null](docs/images/regent-null.png) |
 
-> **Version 0.11.0.** Everything described here is in the game. It is not called 1.0 yet because some things have not been tried, such as a dedicated server. See [Known limitations](#known-limitations).
+> **Version 0.12.0.** Everything described here is in the game. It is not called 1.0 yet because some things have not been tried, such as a dedicated server. See [Known limitations](#known-limitations).
 
 ## Install
 
@@ -32,7 +36,7 @@ You need Minecraft: Java Edition **26.4.1**, **Fabric Loader** 0.20.1 or newer, 
 
 1. Create a custom profile with Minecraft 26.4.1 and Fabric.
 2. In the profile, add **Fabric API** from the mod list.
-3. Open the profile's folder and put `hollowmoon-fabric-26.4.1-0.11.0.jar` in `mods`.
+3. Open the profile's folder and put `hollowmoon-fabric-26.4.1-0.12.0.jar` in `mods`.
 4. Press Play.
 
 **Fabric without CurseForge**
@@ -46,12 +50,33 @@ For multiplayer, the server and every player need both JARs.
 ## First steps
 
 1. Create a **new** world with structures turned on. The village, Tsukikage, builds itself near spawn.
-2. The chat tells you where it is, or run `/tsukikage where`. Enter through the south gate.
-3. Press **J** to choose a clan. The choice is permanent, and you get 24 Moon Slivers and 4 Ink Bombs.
-4. Take a mission from the scroll or from a resident.
-5. Press **R** to cast. Defeating monsters and finishing missions earns renown, which raises your rank and unlocks techniques.
+2. Watch the night it fell. The scene lasts about 40 seconds. Press any key twice to skip it. You wake at the south gate, in the ruins.
+3. Press **J** to choose a clan. The choice is permanent, and you get 24 Moon Slivers and 4 Ink Bombs. The **Path** page also shows your rank.
+4. Follow the lesson panel under the chakra bar. It teaches one thing at a time.
+5. Press **J** and open **Village** to start rebuilding.
 
-Existing worlds are never changed automatically. An operator can run `/tsukikage build` to place the village where they stand. It replaces everything within about 70 blocks, plus a road to the south, so back up the world first.
+Existing worlds keep the village they have, whole. An operator can run `/tsukikage ruin` to start the rebuilding there too, or `/tsukikage build` to place a village where they stand. Building replaces everything within about 70 blocks, plus a road to the south, so back up the world first.
+
+## Rebuilding Tsukikage
+
+A beast with several tails, **Hollowmaw**, came through the moon and tore the village down. Five people are left. Eight chapters put it back, and each one raises its part of the village in front of you and brings its people home. Everyone on a server works on the same chapter.
+
+| Chapter | What it takes | What returns |
+|---|---|---|
+| 1. Clear the Road | Break 20 rubble, defeat 3 monsters | The road and the plaza |
+| 2. A Roof for the Mender | Free 3 trapped villagers, bring 24 logs | Mender, archive and kitchen |
+| 3. Back to School | Cast 12 techniques, bring 32 stone | School and training yard, squad and exam |
+| 4. Lanterns for the Market | Bring 12 wool and 16 coal | The lantern market |
+| 5. The Broken Gate | Defeat 12 monsters, bring 64 stone | Gate and wall. Raids can come from now on |
+| 6. Somebody Lives Here | Bring 48 logs and 16 glass | Every home, and the last villagers |
+| 7. Seven Tiers | Win a raid, bring 16 iron ingots | The Warden's Spire |
+| 8. The Moon Over the Lake | Bring 12 amethyst shards, cast 25 techniques | The shard and the blossoms |
+
+Hand over materials on the Village page or by speaking to a resident, while you are in the village. On Peaceful, tasks that need fighting are skipped. Rebuilding replaces blocks where the old buildings stood, but never a container with something in it.
+
+## Lessons
+
+28 short lessons cover every system, from the first technique to letting the owl out. Each is ticked off when you do the thing it describes, and pays 5 renown. Read any of them on the **Guide** page. The panel can be hidden in Settings.
 
 ## Controls
 
@@ -64,7 +89,7 @@ Existing worlds are never changed automatically. An operator can run `/tsukikage
 | V | Use your clan's bloodline power (Kagamori: open or close the eyes; sneak + V for Standstill) |
 | Z | Log Swap |
 | B | Unseal the owl, or fold it away |
-| J | Open the Shinobi Scroll: clan, techniques, missions, bonds and settings |
+| J | Open the Shinobi Scroll: rank, clan, techniques, missions, village, bonds, guide and settings |
 | Sneak | Recover chakra faster while standing on the ground |
 
 Keys can be changed in Minecraft's Controls screen.
@@ -138,6 +163,8 @@ Use a **Sealing Tag** (paper + moonsteel ingot + ink sac + feather, or your firs
 
 ## Squad and exam
 
+Both of them come back with the school, in the third rebuilding chapter.
+
 - **Captain Sorrel Vane** gives you a squad from Lantern rank: Suzu Arden, who heals, and Jiro Fenn, who fights with a hammer. A teammate who falls returns after a minute. Missions pay 25% more with a squad, and the captain teaches one lesson a day.
 - **Examiner Odalys Crane** runs the promotion exam. First keep a lantern lit for a minute while others try to put it out. Then win three one-on-one duels without your squad. Passing raises you a full rank. Losing never kills you, but you must wait a minute to try again.
 
@@ -166,20 +193,44 @@ Ranks: Initiate (0 renown), Lantern (120), Blade (450), Shade (1,200), Eclipse (
 
 ## The world
 
-- **Tsukikage:** a village about 140 blocks wide around a crater lake, with 20 residents. Some offer missions, healing, food, a squad or the exam.
+- **Tsukikage:** a village about 140 blocks wide around a crater lake, with 20 residents once it is rebuilt. Some offer missions, healing, food, a squad or the exam.
 - **Rival villages:** patrols from Shiosato (Mistblades and Needlecallers) and Tetsuhana (Ironflowers and Kilnbreathers) can find you at night from Lantern rank. Each school fights in its own way.
-- **Raids:** some nights a rival village attacks Tsukikage while you are there. Hold the ward lamp in the south plaza through three waves.
+- **Raids:** some nights a rival village attacks Tsukikage while you are there, once its gate stands. Hold the ward lamp in the south plaza through three waves.
 - **The Five Fingers** lead the Ashen Hand. Open **Bonds** in the scroll and press Track to hunt them, one after another.
 - **Ashen Hand rogues** can ambush you at night from Lantern rank.
 - **The Glass Stag** can appear at night from Blade rank, outside the village.
 - **The Drowned Bell** takes the Stag's place on rainy nights.
 - **Regent Null**, the final boss, is called by reading the struck name with Old Nettle once you reach Shade.
 
+## Commands
+
+For operators, or in a single-player world with cheats on. Add player names or `@a` at the end to change someone else. Tab completes every name.
+
+| Command | Effect |
+|---|---|
+| `/shinobi learn <jutsu>` or `learn all` | Teaches a technique, whatever your rank |
+| `/shinobi forget <jutsu>` or `forget all` | Takes back what `learn` taught |
+| `/shinobi mastery <jutsu> <0-100>` | Sets practice |
+| `/shinobi rank up`, `rank down`, `rank set <rank>` | Changes rank |
+| `/shinobi renown <amount>` | Adds renown |
+| `/shinobi chakra` | Fills chakra and readies every technique |
+| `/shinobi clan <clan>` | Changes clan |
+| `/shinobi beast <beast>` | Sets the contract, or `none` |
+| `/shinobi owl seal`, `crack`, `remove` | Controls the sealed owl |
+| `/shinobi squad join`, `leave` | Controls the squad |
+| `/shinobi lessons restart`, `finish` | Resets or completes the lessons |
+| `/shinobi show` | Shows a player's progress |
+| `/tsukikage ruin` | Knocks the village down and starts the rebuilding from chapter 1 |
+| `/tsukikage rebuild` | Completes the current chapter |
+| `/tsukikage attack` | Plays the attack again. Nothing is broken |
+| `/tsukikage build`, `raid` | Builds a village where you stand, starts a raid |
+| `/tsukikage where` | Shows where the village is. Everyone can use it |
+
 ## Settings
 
-Press **J** and open **Settings** for screen shake, effect distance, effects at once, flashes and speed lines, the chakra panel, and three presets. Technique volume follows Minecraft's Players slider. [docs/CONFIGURATION.md](docs/CONFIGURATION.md) has the details and commands.
+Press **J** and open **Settings** for screen shake, effect distance, effects at once, flashes and streaks, the chakra and lesson panels, and three presets. Technique volume follows Minecraft's Players slider. [docs/CONFIGURATION.md](docs/CONFIGURATION.md) has the details and commands.
 
-> **Flashing images:** heavy hits flash the screen black and white for a moment. Turn off **Flashes and speed lines** in Settings if that could affect you. Techniques themselves are still bright.
+> **Flashing images:** heavy hits flash the screen black and white for a moment. Turn off **Flashes and streaks** in Settings if that could affect you. Techniques themselves are still bright, and so is the attack scene, which you can skip.
 
 ## Known limitations
 
@@ -188,15 +239,17 @@ Press **J** and open **Settings** for screen shake, effect distance, effects at 
 - A dedicated server. Two players in one hosted world were tested; on a dedicated server, only loading the mod was.
 - The CurseForge app itself. The released JAR was tested in a normal Fabric setup with only Fabric API.
 - How the sounds come across. They all load and play, but nobody has judged them by ear.
-- How the movement, clashes, eyes, beasts, owl, squad, exam, rivals and raids feel and balance for real players.
+- How the movement, clashes, eyes, beasts, owl, squad, exam, rivals, raids and rebuilding feel and balance for real players.
 - Boss difficulty for real players, and long survival playthroughs.
 - Computers slower than the test PC, other shader or rendering mods, macOS and Linux.
 
 **Known issues**
 
+- On the test PC, Minecraft sometimes crashes while loading, with or without this mod. Starting it again works.
 - Minecraft uses X for loading saved toolbars in creative mode, the same key as Guard. Change one of them if you use both.
 - Where the village cuts into a tall hill, it leaves a sheer, artificial-looking cliff.
 - Regent Null can block your view when he stands right next to you.
+- Players who join while the attack scene is playing do not see it. They arrive in the ruins.
 - Many large techniques in the same spot wash out to white. Lower **Effects at once** if it bothers you.
 
 ## More

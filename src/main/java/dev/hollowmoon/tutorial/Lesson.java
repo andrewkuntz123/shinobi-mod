@@ -44,7 +44,8 @@ public enum Lesson {
 	UNSEAL("Mastery", "Let the owl out", "Press {unseal} when the seal bar is full. Losing health cracks the seal. Watch the grip bar: at zero she stops listening.", Rank.LANTERN),
 	BEAST("Mastery", "Call a beast", "Craft and use a contract scroll, then cast Beast Call. It fights beside you for 45 seconds.", Rank.BLADE),
 	RAID("Mastery", "Win a raid", "Defend the ward lamp in the south plaza. Keep the raiders away from it for three waves. They come by themselves some nights once the gate stands.", Rank.LANTERN),
-	BOSS("Mastery", "Defeat a boss", "Meet the Glass Stag at night, or the Drowned Bell in the rain. Rings on the ground show where a blow will land.", Rank.BLADE);
+	BOSS("Mastery", "Defeat a boss", "Meet the Glass Stag at night, or the Drowned Bell in the rain. Rings on the ground show where a blow will land.", Rank.BLADE),
+	HOLLOWMAW("Mastery", "Defeat Hollowmaw", "Once the shard is lit, open {scroll}, then Village, and step inside. Cut stuck hooks, bait its rush into pillars, and break the hearts that feed its sun.", Rank.SHADE);
 
 	public static final int REWARD = 5;
 	public final String group;

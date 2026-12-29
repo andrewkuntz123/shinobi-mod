@@ -9,6 +9,9 @@ import dev.hollowmoon.client.input.ShinobiInput;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.hollowmoon.client.state.Watched;
 import dev.hollowmoon.client.story.Theater;
+import dev.hollowmoon.entity.Hollowmaw;
+import dev.hollowmoon.entity.WakingMaw;
+import dev.hollowmoon.moon.InnerMoon;
 import dev.hollowmoon.story.Attack;
 import dev.hollowmoon.story.Script;
 import dev.hollowmoon.world.BuildQueue;
@@ -48,7 +51,9 @@ public final class PartyTest implements FabricClientGameTest {
 		if (port == null) {
 			return;
 		}
-		if (runs("scene") && !runs("fight")) {
+		if (runs("moon") && !runs("fight")) {
+			moon(context, Integer.parseInt(port), "Aoi".equals(System.getenv("HM_NAME")));
+		} else if (runs("scene") && !runs("fight")) {
 			scene(context, Integer.parseInt(port), "Aoi".equals(System.getenv("HM_NAME")));
 		} else if ("Aoi".equals(System.getenv("HM_NAME"))) {
 			host(context, Integer.parseInt(port));
@@ -151,6 +156,72 @@ public final class PartyTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> WorldSetup.stage(s.overworld())) == 1, "work by both players counts for the same chapter");
 			await(context, c -> c.getConnection().getOnlinePlayers().size() == 1, "guest finished and left");
 		}
+	}
+
+	/** Both step into the shard. One falls, the other finishes it, and both come home. */
+	private static void moon(ClientGameTestContext context, int port, boolean host) {
+		if (!host) {
+			connect(context, port);
+			await(context, c -> c.level.dimension() == InnerMoon.KEY, "guest follows into the shard");
+			await(context, c -> beast(c) != null && beast(c).act() == Hollowmaw.Act.ROAR, "guest sees it wake");
+			await(context, c -> other(c) != null, "and the host beside it");
+			context.takeScreenshot("party_moon_guest");
+			await(context, c -> c.level.dimension() != InnerMoon.KEY, "guest is thrown out when they fall");
+			check(context.computeOnClient(c -> c.player.isAlive() && c.player.getHealth() >= 10), "alive");
+			int before = context.computeOnClient(c -> ShinobiData.of(c.player).xp());
+			await(context, c -> ShinobiData.of(c.player).xp() >= before + 500, "guest is paid a share when the host wins");
+			leave(context);
+			return;
+		}
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("gamemode survival @a");
+			server.runCommand("tp @a 0.5 -60 0.5 0 0");
+			listen(server, port);
+			context.waitFor(c -> c.getConnection().getOnlinePlayers().size() == 2, PATIENCE);
+			context.waitTicks(40);
+			server.runCommand("gamemode survival @a");
+			server.runCommand("tp Ren 6.5 -60 0.5 0 0");
+			server.runCommand("execute as Aoi run tsukikage moon");
+			server.waitFor(s -> InnerMoon.state() == InnerMoon.State.WAITING, PATIENCE);
+			server.runCommand("execute as Ren run tsukikage moon");
+			server.waitFor(s -> InnerMoon.standing() == 2, PATIENCE);
+			server.runCommand("effect give @a resistance infinite 255 true");
+			server.waitFor(s -> InnerMoon.beast() != null && InnerMoon.beast().isAwake(), PATIENCE);
+			context.waitTicks(10);
+			context.takeScreenshot("party_moon_host");
+			float whole = server.computeOnServer(s -> InnerMoon.beast().getHealth());
+			server.runOnServer(s -> InnerMoon.beast().hurtServer(s.getLevel(InnerMoon.KEY), s.getLevel(InnerMoon.KEY).damageSources().magic(), 32));
+			check(Math.abs(whole - server.computeOnServer(s -> InnerMoon.beast().getHealth()) - 20) < 1.5, "a blow counts for less against two");
+			server.runCommand("effect clear Ren");
+			server.waitFor(s -> s.getPlayerList().getPlayerByName("Ren").connection.hasClientLoaded(), PATIENCE);
+			server.runOnServer(s -> {
+				ServerPlayer ren = s.getPlayerList().getPlayerByName("Ren");
+				ren.hurtServer(ren.level(), ren.damageSources().magic(), 100);
+			});
+			server.waitFor(s -> InnerMoon.standing() == 1, PATIENCE);
+			check(server.computeOnServer(s -> InnerMoon.state() == InnerMoon.State.FIGHT), "the fight goes on for the one who still stands");
+			check(server.computeOnServer(s -> !InnerMoon.enter(s.getPlayerList().getPlayerByName("Ren"))), "and the fallen cannot walk back in");
+			context.waitTicks(60);
+			for (int phase = 1; phase <= 3; phase++) {
+				int now = phase;
+				server.waitFor(s -> InnerMoon.beast().phase() == now, PATIENCE);
+				server.runOnServer(s -> InnerMoon.beast().setHealth(1));
+			}
+			server.waitFor(s -> InnerMoon.state() == InnerMoon.State.QUIET, PATIENCE);
+			await(context, c -> c.level.dimension() != InnerMoon.KEY, "host comes home after winning");
+			check(context.computeOnClient(c -> ShinobiData.of(c.player).knows(JutsuRegistry.get(InnerMoon.BREATH))), "and has learned its breath");
+			await(context, c -> c.getConnection().getOnlinePlayers().size() == 1, "guest finished and left");
+		}
+	}
+
+	private static WakingMaw beast(Minecraft client) {
+		for (net.minecraft.world.entity.Entity entity : client.level.entitiesForRendering()) {
+			if (entity instanceof WakingMaw maw) {
+				return maw;
+			}
+		}
+		return null;
 	}
 
 	private static void skip(ClientGameTestContext context) {

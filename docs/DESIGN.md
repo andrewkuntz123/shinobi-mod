@@ -94,5 +94,12 @@ district by district, from the road to the shard, and each brings people home.
 Lessons are learned by doing, one on screen at a time, in the order a new player needs them. Nothing is locked behind them.
 
 ## Threats
-Ashen Hand rogues, hollowborn beasts, and three bosses: the Glass Stag, the Drowned
-Bell and Regent Null.
+Ashen Hand rogues, hollowborn beasts, and four bosses: the Glass Stag, the Drowned
+Bell, Regent Null, and Hollowmaw, awake inside the moon.
+
+## The fight inside the moon
+- Red on the ground always means "not here", and it fills up until the blow lands. Gold means "now".
+- Every attack can be avoided without a technique, and three of them can be turned against it: the stuck hook, the pillar, the black sun.
+- Pillars are cover and bait. The beast breaks them, and each new phase raises them again.
+- Its light is violet and cold until the last phase, then red.
+- Losing costs time, never items. Phases cannot be skipped, however strong the blow.

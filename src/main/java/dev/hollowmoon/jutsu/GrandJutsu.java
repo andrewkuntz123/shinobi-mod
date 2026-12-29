@@ -2,7 +2,9 @@ package dev.hollowmoon.jutsu;
 
 import dev.hollowmoon.progression.Rank;
 import dev.hollowmoon.seal.Vessel;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,6 +21,7 @@ final class GrandJutsu {
 		JutsuRegistry.register(new Jutsu("stone_sundial", "Stone Sundial", Element.STONE, Rank.SHADE, 100, 700, List.of(Sign.PEAK, Sign.MOON, Sign.FLAME, Sign.PEAK), GrandJutsu::sundial));
 		JutsuRegistry.register(new Jutsu("stitched_sky", "Stitched Sky", Element.VOLT, Rank.SHADE, 110, 700, List.of(Sign.SPARK, Sign.FEATHER, Sign.MOON, Sign.SPARK), GrandJutsu::stitchedSky));
 		JutsuRegistry.register(new Jutsu("kiln_sun", "Kiln Sun", Element.EMBER, Rank.SHADE, 120, 800, List.of(Sign.FLAME, Sign.PEAK, Sign.FEATHER, Sign.FLAME), GrandJutsu::kilnSun));
+		JutsuRegistry.register(new Jutsu("hollow_breath", "Hollow Breath", Element.HOLLOW, Rank.ECLIPSE, 140, 900, List.of(Sign.MOON, Sign.FLAME, Sign.WAVE, Sign.SPARK, Sign.MOON), GrandJutsu::hollowBreath));
 		JutsuRegistry.registerOwl(new Jutsu("talon_fall", "Talon Fall", Element.HOLLOW, Rank.INITIATE, 0, 50, List.of(), GrandJutsu::talonFall));
 		JutsuRegistry.registerOwl(new Jutsu("thousand_feathers", "Thousand Feathers", Element.HOLLOW, Rank.INITIATE, 0, 90, List.of(), GrandJutsu::feathers));
 		JutsuRegistry.registerOwl(new Jutsu("hush", "Hush", Element.HOLLOW, Rank.INITIATE, 0, 160, List.of(), GrandJutsu::hush));
@@ -99,6 +102,30 @@ final class GrandJutsu {
 			c.burst(at.add(0, 1, 0), 13, 46, 1.7);
 			c.near(at, 13).forEach(target -> target.igniteForSeconds(8));
 		});
+	}
+
+	/** What Hollowmaw did to the spire, from a much smaller mouth. The caster's own eyes steer it while it lasts. */
+	private static void hollowBreath(CastContext c) {
+		c.show("hollow_breath", c.eye(), c.look());
+		c.caster().addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 3, true, false, false));
+		for (int beat = 0; beat < 9; beat++) {
+			boolean end = beat == 8;
+			c.after(18 + beat * 4, () -> {
+				Set<LivingEntity> struck = new HashSet<>();
+				CastContext now = new CastContext(c.level(), c.caster(), c.power());
+				Vec3 hit = now.aim(44);
+				double far = hit.distanceTo(now.eye());
+				for (double d = 2; d < far + 2; d += 2.5) {
+					now.near(now.eye().add(now.look().scale(d)), 2.4).stream().filter(struck::add).forEach(target -> {
+						now.hurt(target, 5);
+						shove(target, now.look().x * 0.25, 0.05, now.look().z * 0.25);
+					});
+				}
+				if (end) {
+					now.burst(hit, 5, 16, 1);
+				}
+			});
+		}
 	}
 
 	private static void talonFall(CastContext c) {

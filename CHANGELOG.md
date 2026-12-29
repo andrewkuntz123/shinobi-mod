@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0 (2026-12-29)
+
+- **Hollowmaw is now a boss.** Once Tsukikage is rebuilt, a Shade can step into the shard and fight it inside the moon: three phases, eight attacks with marks on the ground, and three ways to open it up (cut its stuck tail hooks, bait its rush into a pillar, break the hearts of its black sun)
+- **A new place:** the inside of the moon, with low gravity, crystal pillars that shield you and a broken sky
+- **Falling there does not kill you.** You are thrown out with everything you carried
+- **Hollow Breath,** a new technique that only Hollowmaw can teach you. That makes 15
+- Friends can join while the fight lasts, and it gets tougher with more players
+- A 29th lesson, and the command `/tsukikage moon`
+
+Worlds from 0.11.0 and 0.12.0 were opened in this version, and the shard opens in both. Back up your world first anyway.
+
 ## 0.12.0 (2026-12-28)
 
 - **The night of the attack:** a cutscene in which Hollowmaw, a giant many-tailed beast, comes through the moon and tears the village down. In a new world it is real, and the village falls as you watch. Press any key twice to skip

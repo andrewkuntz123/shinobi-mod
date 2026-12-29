@@ -7,6 +7,9 @@ import dev.hollowmoon.client.fx.*;
 import dev.hollowmoon.client.state.Watched;
 import dev.hollowmoon.client.story.Theater;
 import dev.hollowmoon.entity.Hollowmaw;
+import dev.hollowmoon.entity.MawLimb;
+import dev.hollowmoon.entity.WakingMaw;
+import dev.hollowmoon.moon.InnerMoon;
 import dev.hollowmoon.story.Script;
 import dev.hollowmoon.jutsu.Sign;
 import dev.hollowmoon.movement.Stride;
@@ -30,6 +33,16 @@ public final class People {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null || client.player == null) {
 			return;
+		}
+		WakingMaw maw = null;
+		for (Entity entity : client.level.entitiesForRendering()) {
+			if (entity instanceof WakingMaw found) {
+				maw = found;
+			}
+		}
+		MawFight.rage = maw != null && maw.phase() == 3;
+		if (client.level.dimension() == InnerMoon.KEY) {
+			inside(c, client, maw, partial);
 		}
 		for (Entity entity : client.level.entitiesForRendering()) {
 			if (entity instanceof Hollowmaw) {
@@ -78,6 +91,24 @@ public final class People {
 		if (Watched.ownEyes() > 0) {
 			for (LivingEntity foe : client.level.getEntitiesOfClass(LivingEntity.class, client.player.getBoundingBox().inflate(24), e -> e instanceof Enemy && e.isAlive())) {
 				foresee(c, foe, partial, time);
+			}
+		}
+	}
+
+	/** What belongs to the fight in the moon for as long as it lasts. */
+	private static void inside(FxCanvas c, Minecraft client, WakingMaw maw, float partial) {
+		double now = (client.level.getGameTime() % 240000 + partial) / 20.0;
+		int phase = maw == null ? 1 : maw.phase();
+		MawFight.sky(c, now, phase);
+		if (maw != null) {
+			double size = maw.size(partial);
+			Vec3 body = maw.getPosition(partial).add(0, 13 * size, 0);
+			c.halo(body, 38 * size, 15 * size, color(phase == 3 ? 0xD8304A : 0x5A48D8, 0.7));
+			c.halo(body.add(0, 3 * size, 0), 22 * size, 13 * size, color(phase == 3 ? 0xFF9A5A : 0x9FC4FF, 0.4));
+		}
+		for (Entity entity : client.level.entitiesForRendering()) {
+			if (entity instanceof MawLimb limb) {
+				MawFight.limb(c, limb.getPosition(partial), limb.isHeart(), maw == null ? null : WakingMaw.rump(maw.getPosition(partial), maw.getYRot(partial)), phase, now, limb.getId());
 			}
 		}
 	}

@@ -41,6 +41,11 @@ public abstract class Boss extends Monster {
 
 	protected abstract int barColor();
 
+	/** Whether its name is shown as soon as it sees someone. */
+	protected boolean introduces() {
+		return true;
+	}
+
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
@@ -53,7 +58,7 @@ public abstract class Boss extends Monster {
 			return;
 		}
 		alone = 0;
-		if (!introduced) {
+		if (!introduced && introduces()) {
 			introduced = true;
 			for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(48))) {
 				Payloads.send(player, new Payloads.Intro(getType().getDescription().getString(), epithet(), barColor()));
@@ -62,6 +67,11 @@ public abstract class Boss extends Monster {
 		if (--nextMove <= 0) {
 			nextMove = act(level, target, isEnraged());
 		}
+	}
+
+	/** Waits this long before the next move. */
+	protected void rest(int ticks) {
+		nextMove = ticks;
 	}
 
 	public boolean isEnraged() {

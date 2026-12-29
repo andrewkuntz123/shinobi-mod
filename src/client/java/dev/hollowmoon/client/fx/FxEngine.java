@@ -3,6 +3,7 @@ package dev.hollowmoon.client.fx;
 import dev.hollowmoon.client.config.VisualConfig;
 import dev.hollowmoon.client.fx.effect.People;
 import dev.hollowmoon.client.story.Theater;
+import dev.hollowmoon.moon.InnerMoon;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -72,7 +73,9 @@ public final class FxEngine {
 	private static void collect(LevelSubmitContext context) {
 		CameraRenderState camera = context.levelState().cameraRenderState;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		double range = Theater.playing() ? 400 : VisualConfig.get().effectDistance;
+		// In the moon the marks on the ground are the fight, so a short effect distance must not hide them.
+		boolean must = Theater.playing() || Minecraft.getInstance().level.dimension() == InnerMoon.KEY;
+		double range = must ? 400 : VisualConfig.get().effectDistance;
 		CANVAS.begin(camera.pos, camera.orientation);
 		for (Active active : ACTIVE) {
 			Vec3 origin = active.effect.origin();

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks the finished JAR in production copies of the game, outside the development setup:
-# two players fighting in one world, two players watching the attack and rebuilding together, and one player running the combat test.
+# two players fighting in one world, two players watching the attack and rebuilding together, two players fighting Hollowmaw,
+# and one player running the combat test. Five games at a time at most.
 # Logs: build/lanes/release-*.log   Screenshots: build/run/release-*/screenshots
 cd "$(dirname "$0")/.." || exit 2
 mkdir -p build/lanes
@@ -10,14 +11,20 @@ client() {
 	echo $? > "build/lanes/release-$HM_LANE.exit"
 }
 export -f client
-HM_LANE=Aoi HM_NAME=Aoi HM_TEST=PartyTest HM_PARTY=25599 bash -c client &
-HM_LANE=Ren HM_NAME=Ren HM_TEST=PartyTest HM_PARTY=25599 bash -c client &
-HM_LANE=AoiScene HM_NAME=Aoi HM_TEST=PartyTest HM_SEED=scene HM_PARTY=25598 bash -c client &
-HM_LANE=RenScene HM_NAME=Ren HM_TEST=PartyTest HM_SEED=scene HM_PARTY=25598 bash -c client &
-HM_LANE=solo HM_TEST=CombatTest bash -c client &
+pair() { # lane suffix, part, port
+	HM_LANE=Aoi$1 HM_NAME=Aoi HM_TEST=PartyTest HM_SEED=$2 HM_PARTY=$3 bash -c client &
+	HM_LANE=Ren$1 HM_NAME=Ren HM_TEST=PartyTest HM_SEED=$2 HM_PARTY=$3 bash -c client &
+}
+# Name one part (fight, scene, moon or solo) to run only that.
+names=""
+if [ -z "$1" ] || [ "$1" = fight ]; then pair "" "" 25599; names+=" Aoi Ren"; fi
+if [ -z "$1" ] || [ "$1" = scene ]; then pair Scene scene 25598; names+=" AoiScene RenScene"; fi
+if [ -z "$1" ] || [ "$1" = solo ]; then HM_LANE=solo HM_TEST=CombatTest bash -c client & names+=" solo"; fi
+wait
+if [ -z "$1" ] || [ "$1" = moon ]; then pair Moon moon 25597; names+=" AoiMoon RenMoon"; fi
 wait
 code=0
-for name in Aoi Ren AoiScene RenScene solo; do
+for name in $names; do
 	result=$(cat "build/lanes/release-$name.exit")
 	[ "$result" = 0 ] || code=1
 	echo "== $name: exit $result"

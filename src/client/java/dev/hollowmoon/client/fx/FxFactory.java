@@ -2,6 +2,7 @@ package dev.hollowmoon.client.fx;
 
 import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.client.fx.effect.*;
+import dev.hollowmoon.story.Script;
 import net.minecraft.world.phys.Vec3;
 
 /** Turns an effect name from the server into something to draw. */
@@ -14,6 +15,11 @@ public final class FxFactory {
 		if (name.startsWith("bloodline_")) {
 			FxEngine.play(new BloodlineAura(name.substring(10), origin, aim, seed));
 			return true;
+		}
+		switch (name) {
+			case "maw_down", "maw_turn", "maw_end", "maw_sun_falls", "maw_sun_bursts" -> FxEngine.drop(MawFight::ofMove);
+			default -> {
+			}
 		}
 		FxEffect effect = switch (name) {
 			case "eyes_1", "eyes_2", "eyes_3", "eyes_4" -> new PhaseEye(origin, aim, name.charAt(5) - '0', seed);
@@ -64,11 +70,30 @@ public final class FxFactory {
 			case "maw_roar" -> new Maw.Roar(origin, aim);
 			case "maw_claws" -> new Maw.Claws(origin, aim, seed);
 			case "maw_sweep" -> new Maw.Sweep(origin, aim, seed);
-			case "maw_charge" -> new Maw.Charge(origin, aim, seed);
+			case "maw_charge" -> new Maw.Charge(origin, (Script.FIRES - Script.BREATHES) / 20.0, seed);
 			case "maw_beam" -> new Maw.Ray(origin, aim, seed);
 			case "maw_blast" -> new Maw.Blast(origin, seed);
 			case "maw_bind" -> new Maw.Bind(origin, seed);
 			case "maw_sealed" -> new Maw.Sealed(origin, seed);
+			case "maw_mark" -> new MawFight.Mark(origin, Math.clamp(aim.x, 1, 20), Math.clamp(aim.y, 0.1, 10), aim.z > 0, seed);
+			case "maw_cone" -> new MawFight.Cone(origin, aim);
+			case "maw_lane" -> new MawFight.Lane(origin, aim);
+			case "maw_wave" -> new MawFight.Wave(origin, seed);
+			case "maw_hook" -> new MawFight.Hook(origin, aim, seed);
+			case "maw_cut" -> new MawFight.Cut(origin, aim, seed);
+			case "maw_down" -> new MawFight.Down(origin, Math.clamp(aim.x, 0.5, 20), seed);
+			case "maw_turn" -> new MawFight.Turn(origin, (int) aim.x, seed);
+			case "maw_inhale" -> new MawFight.Inhale(origin, aim.x, aim.y, seed);
+			case "maw_fire" -> new MawFight.Fire(origin, aim.x, aim.y, seed);
+			case "maw_rain" -> new MawFight.Rain(origin, Math.clamp(aim.x, 1, 20), Math.clamp(aim.y, 0.1, 10), seed);
+			case "maw_shatter" -> new MawFight.Shatter(origin, seed);
+			case "maw_heart" -> new MawFight.Heart(origin, seed);
+			case "maw_sun" -> new MawFight.Sun(origin, Math.clamp(aim.x, 1, 60), seed);
+			case "maw_sun_falls" -> new MawFight.SunFalls(origin, aim, seed);
+			case "maw_sun_bursts" -> new MawFight.SunBursts(origin, seed);
+			case "maw_end" -> new MawFight.End(origin, aim, seed);
+			case "moon_door" -> new MawFight.Door(origin, seed);
+			case "hollow_breath" -> new MawFight.Breath(origin, aim, seed);
 			case "shard_lit" -> new Maw.Lit(origin, seed);
 			case "raise" -> new Maw.Raise(origin, Math.clamp(aim.x, 1, 60), seed);
 			case "warning" -> new Warning(origin);

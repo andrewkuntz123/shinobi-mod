@@ -211,6 +211,78 @@ public final class HollowmawModel extends EntityModel<HollowmawState> {
 				curl = 0.2F + 0.22F * set;
 				whip = fire ? 0.05F : 0.1F;
 			}
+			case PROWL -> {
+				float p = time * 4.2F;
+				for (int i = 0; i < 4; i++) {
+					// Diagonal pairs, low and slow.
+					float phase = p + (i == 0 || i == 3 ? 0 : Mth.PI);
+					legs[i].xRot = Mth.sin(phase) * 0.42F - 0.12F;
+					shins[i].xRot = 0.22F + Math.max(0, Mth.cos(phase)) * 0.55F;
+				}
+				core.y += 2 + Math.abs(Mth.sin(p)) * 1.2F;
+				core.zRot = Mth.sin(p) * 0.05F;
+				neck.xRot += 0.3F;
+				head.xRot -= 0.2F;
+				neck.yRot = -Mth.sin(p) * 0.08F;
+				raise = 0.75F;
+				curl = 0.24F;
+				jaw.xRot = 0.25F;
+			}
+			case STAB -> {
+				float set = ramp(t, 0, 0.35F);
+				crouch(0.32F * set);
+				core.y += 4 * set;
+				core.xRot = 0.16F * set;
+				neck.xRot += 0.15F * set;
+				jaw.xRot = 0.12F + 0.5F * set;
+				// Over its own back and down, one after another.
+				raise = 0.5F + 0.95F * set;
+				curl = 0.2F + 0.16F * set;
+				whip = 0.3F;
+			}
+			case CROUCH -> {
+				float set = ramp(t, 0, 0.4F);
+				crouch(0.75F * set);
+				core.y += 11 * set;
+				core.xRot = 0.12F * set;
+				core.zRot = Mth.sin(time * 26) * 0.02F * set;
+				neck.xRot += 0.3F * set;
+				head.xRot -= 0.3F * set;
+				jaw.xRot = 0.12F + 0.4F * set;
+				raise = 0.5F + 0.45F * set;
+				whip = 0.3F;
+			}
+			case STAGGER -> {
+				float down = ramp(t, 0, 0.3F);
+				for (int i = 0; i < 4; i++) {
+					legs[i].xRot = (i < 2 ? -1.35F : 1.2F) * down;
+					legs[i].zRot = (i % 2 == 0 ? 1 : -1) * 0.5F * down;
+					shins[i].xRot = (i < 2 ? 1.1F : -0.6F) * down;
+				}
+				core.y += 21 * down;
+				core.zRot = 0.09F * down + Mth.sin(time * 3) * 0.015F;
+				neck.xRot += 0.62F * down;
+				neck.yRot = 0.3F * down + Mth.sin(time * 2.2F) * 0.1F;
+				head.xRot -= 0.25F * down;
+				head.zRot = 0.25F * down;
+				jaw.xRot = 0.45F * down + Mth.sin(time * 4) * 0.1F;
+				raise = 0.5F - 0.72F * down;
+				curl = 0.2F - 0.17F * down;
+				whip = 0.05F;
+			}
+			case SUN -> {
+				float up = ramp(t, 0, 1);
+				core.xRot = -0.3F * up;
+				legs[0].xRot = -0.2F * up;
+				legs[1].xRot = -0.2F * up;
+				neck.xRot -= 0.75F * up;
+				head.xRot -= 0.35F * up;
+				head.zRot = Mth.sin(time * 11) * 0.05F * up;
+				jaw.xRot = 0.12F + 0.85F * up;
+				raise = 0.5F + 0.75F * up;
+				curl = 0.2F - 0.1F * up;
+				whip = 0.18F;
+			}
 			case BOUND -> {
 				float pull = ramp(t, 0, 0.6F);
 				for (int i = 0; i < 4; i++) {
@@ -227,6 +299,8 @@ public final class HollowmawModel extends EntityModel<HollowmawState> {
 		}
 		for (int i = 0; i < TAILS; i++) {
 			float spread = (i - 2.5F) / 2.5F;
+			// Only the stump of a cut tail is left.
+			tails[i][1].visible = (state.severed & 1 << i) == 0;
 			for (int j = 0; j < LINKS; j++) {
 				ModelPart link = tails[i][j];
 				float wave = time * 2.1F + i * 0.9F - j * 0.75F;

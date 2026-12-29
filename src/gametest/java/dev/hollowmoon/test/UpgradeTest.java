@@ -45,6 +45,10 @@ public final class UpgradeTest implements FabricClientGameTest {
 			server.runCommand("execute as @a at @e[type=hollowmoon:resident,limit=1] run tp @s ~ ~ ~2 facing entity @e[type=hollowmoon:resident,limit=1]");
 			context.waitTicks(20);
 			context.takeScreenshot("upgraded_world");
+			check(server.computeOnServer(s -> s.getLevel(dev.hollowmoon.moon.InnerMoon.KEY) != null), "the inside of the moon exists in an older world");
+			ready(server, 1200);
+			check(ask(server, dev.hollowmoon.moon.InnerMoon::knock), "and the shard over its village opens");
+			context.waitFor(c -> c.level != null && c.level.dimension() == dev.hollowmoon.moon.InnerMoon.KEY, 1200);
 		}
 	}
 

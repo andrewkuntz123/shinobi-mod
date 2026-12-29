@@ -34,6 +34,7 @@ These settings are for each player's own game. There are no server settings yet.
 | `/tsukikage raid` | Operators | Starts a raid on the village. Needs a village, and a difficulty above Peaceful |
 | `/tsukikage ruin` | Operators | Knocks the village down and starts the rebuilding. Containers with items in them are left alone |
 | `/tsukikage rebuild` | Operators | Completes the current rebuilding chapter |
+| `/tsukikage moon` | Operators | Takes you into the fight with Hollowmaw, whatever your rank, even without a village |
 | `/tsukikage attack` | Operators | Plays the attack for everyone. Nothing is broken, unless this world has not seen it yet |
 | `/shinobi ...` | Operators | Techniques, rank, renown, mastery, clan, chakra, beast, owl, squad and lessons. The [README](../README.md#commands) lists them all |
 | `/hmfx <name>` | Everyone, only on their own screen | Plays an effect without casting it |

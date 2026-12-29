@@ -2,6 +2,7 @@ package dev.hollowmoon.client.fx.effect;
 
 import static dev.hollowmoon.client.fx.FxCanvas.color;
 import static dev.hollowmoon.client.fx.FxMath.*;
+import static dev.hollowmoon.client.fx.effect.MawFight.hue;
 
 import dev.hollowmoon.client.fx.*;
 import dev.hollowmoon.story.Script;
@@ -12,15 +13,15 @@ public final class Maw {
 	private static final Vec3 X = new Vec3(1, 0, 0);
 	private static final Vec3 Y = new Vec3(0, 1, 0);
 	private static final Vec3 Z = new Vec3(0, 0, 1);
-	private static final int PALE = 0xE2ECFF;
-	private static final int COLD = 0x7FC8FF;
-	private static final int VOID = 0x7A4BFF;
-	private static final int WARM = 0xFFE2A0;
+	static final int PALE = 0xE2ECFF;
+	static final int COLD = 0x7FC8FF;
+	static final int VOID = 0x7A4BFF;
+	static final int WARM = 0xFFE2A0;
 
 	private Maw() {
 	}
 
-	private static void wave(FxCanvas c, Vec3 at, double t, double reach, double high, int tint) {
+	static void wave(FxCanvas c, Vec3 at, double t, double reach, double high, int tint) {
 		for (int i = 0; i < 3; i++) {
 			double w = t - i * 0.13;
 			if (w > 0 && w < 2) {
@@ -31,12 +32,12 @@ public final class Maw {
 		}
 	}
 
-	private static void splinters(FxCanvas c, Vec3 at, long seed, int count, double t, double speed, double size, int tint, double alpha) {
+	static void splinters(FxCanvas c, Vec3 at, long seed, int count, double t, double speed, double size, int tint, double alpha) {
 		for (int i = 0; i < count; i++) {
 			Vec3 n = onSphere(seed, i);
 			double go = speed * (0.5 + rand(seed, i + 400)) * (1 - Math.exp(-t * 1.9));
 			Vec3 p = at.add(n.x * go, Math.abs(n.y) * go * 0.9 - 5 * t * t, n.z * go);
-			c.shard(p, n.add(Math.sin(t * 4 + i) * 0.7, 0.2, 0), size * (0.5 + rand(seed, i + 900)), size * 0.28, t * 5 + i, color(i % 3 == 0 ? PALE : tint, alpha));
+			c.shard(p, n.add(Math.sin(t * 4 + i) * 0.7, 0.2, 0), size * (0.5 + rand(seed, i + 900)), size * 0.28, t * 5 + i, color(i % 3 == 0 ? PALE : tint, alpha * c.clear(p, 5)));
 		}
 	}
 
@@ -247,10 +248,10 @@ public final class Maw {
 	}
 
 	/** Light is dragged out of every lantern nearby and packed into one point. */
-	public record Charge(Vec3 origin, Vec3 facing, long seed) implements FxEffect {
+	public record Charge(Vec3 origin, double seconds, long seed) implements FxEffect {
 		@Override
 		public double duration() {
-			return (Script.FIRES - Script.BREATHES) / 20.0;
+			return seconds;
 		}
 
 		@Override
@@ -266,16 +267,16 @@ public final class Maw {
 				Vec3 n = onSphere(seed, i);
 				double r = 34 * Math.pow(1 - life, 1.6);
 				Vec3 at = origin.add(n.scale(r));
-				c.beam(FxSurface.BEAM, at, at.add(n.scale(2.5 + 4 * (1 - life))), 0.22, 0, color(i % 4 == 0 ? WARM : COLD, life * k), color(VOID, 0));
+				c.beam(FxSurface.BEAM, at, at.add(n.scale(2.5 + 4 * (1 - life))), 0.22, 0, color(i % 4 == 0 ? WARM : hue(COLD), life * k), color(hue(VOID), 0));
 			}
 			double size = 1 + 3.8 * k * k;
-			c.ball(FxSurface.FLOW, origin, size * 1.25, 12, 22, age * 6, color(VOID, 0.9), color(COLD, 0.9));
+			c.ball(FxSurface.FLOW, origin, size * 1.25, 12, 22, age * 6, color(hue(VOID), 0.9), color(hue(COLD), 0.9));
 			c.ball(FxSurface.GLOW, origin, size * 0.8, 8, 14, 0, color(0xFFFFFF, 0.9), color(0xFFFFFF, 0.9));
-			c.sprite(FxSurface.GLOW, origin, size * 4, color(VOID, 0.8 * k));
+			c.sprite(FxSurface.GLOW, origin, size * 4, color(hue(VOID), 0.8 * k));
 			for (int i = 0; i < 3; i++) {
 				double turn = age * (4 + i) + i * 2;
 				Vec3 a = new Vec3(Math.cos(turn), Math.sin(i * 1.3), Math.sin(turn)).normalize();
-				c.disc(FxSurface.BROKEN_RING, origin, a, a.cross(X.add(0, 0.3 * i, 0.2)).normalize(), size * (2.2 + i * 0.5), color(PALE, k));
+				c.disc(FxSurface.BROKEN_RING, origin, a, a.cross(X.add(0, 0.3 * i, 0.2)).normalize(), size * (2.2 + i * 0.5), color(hue(PALE), k));
 			}
 		}
 	}

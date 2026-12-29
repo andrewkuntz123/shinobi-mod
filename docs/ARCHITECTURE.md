@@ -26,10 +26,14 @@ but is not used: rendering and animation are in-house, keeping one dependency.
 - The attack scene is one timetable (`story/Script`) that both sides follow. The server sends the current tick once a
   second, the client works out everything in between. Watchers are spectators, and their old place and game mode are saved with them.
 - Rebuilding compares a sketch of the finished village with the world and places only what differs.
+- The inside of the moon is its own dimension (`data/hollowmoon/dimension`). `moon/InnerMoon` owns the one fight a server can have:
+  who is in, who fell, the pillars, and the way home, which is saved with each player so nobody can be stranded.
+- `entity/WakingMaw` moves only by script. Each move is a list of timed beats that all stop when the move is broken off.
+  Reach, speed and timing are constants in that class, and the client draws its marks from the same constants.
 - Effects are distance-culled and capped by a quality setting.
 
 ## Packages
 Main: `chakra`, `jutsu`, `combat`, `clan`, `progression`, `mission`, `entity`,
-`world`, `item`, `network`, `movement`, `seal` (the owl), `squad` (teammates and exam), `story` (the attack), `tutorial` (lessons), `command`, `mixin`.
+`world`, `item`, `network`, `movement`, `seal` (the owl), `squad` (teammates and exam), `story` (the attack), `moon` (the arena and the fight's rules), `tutorial` (lessons), `command`, `mixin`.
 Client: `fx` (effects and their sounds), `state` (signs, eyes and clashes seen so far), `render`,
 `story` (camera), `ui`, `input`, `config`.

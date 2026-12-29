@@ -12,6 +12,11 @@ public record Jutsu(String id, String title, Element element, Rank rank, float c
 		void cast(CastContext context);
 	}
 
+	/** Whether no rank teaches it, only its owner, and only after losing. */
+	public boolean earned() {
+		return id.equals("hollow_breath");
+	}
+
 	/** Practised hands are faster: full mastery takes 40% of the first time. */
 	public int weaveTicks(int mastery) {
 		return Math.max(2, Math.round(signs.size() * TICKS_PER_SIGN * (1 - Math.min(100, mastery) * 0.006F)));

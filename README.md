@@ -1,6 +1,6 @@
 # Hollow Moon: Shinobi Legacy
 
-A shinobi adventure mod for Minecraft: chakra combat with custom shader effects, animated hand signs, wall running, clans with bloodline powers, an owl spirit sealed inside you, a squad, rival villages, three bosses, and a village under a broken moon that you watch fall and then rebuild. It is inspired by ninja anime, but the world, characters, techniques and art are original.
+A shinobi adventure mod for Minecraft: chakra combat with custom shader effects, animated hand signs, wall running, clans with bloodline powers, an owl spirit sealed inside you, a squad, rival villages, four bosses, and a village under a broken moon that you watch fall and then rebuild. It is inspired by ninja anime, but the world, characters, techniques and art are original.
 
 ![Tsukikage, the village under the moon shard](docs/images/village.png)
 
@@ -9,6 +9,8 @@ A shinobi adventure mod for Minecraft: chakra combat with custom shader effects,
 | ![Hollowmaw attacks the village](docs/images/hollowmaw.png) | ![The ruined village](docs/images/ruins.png) |
 | **Hollowmaw's breath** | **Rebuilding the market** |
 | ![Hollowmaw's breath](docs/images/hollowmaw-breath.png) | ![Rebuilding the market](docs/images/rebuilding.png) |
+| **Fighting Hollowmaw inside the moon** | **Its black sun** |
+| ![Fighting Hollowmaw inside the moon](docs/images/hollowmaw-fight.png) | ![Its black sun](docs/images/hollowmaw-sun.png) |
 | **Nagihane, the sealed owl** | **Kiln Sun** |
 | ![Nagihane, the sealed owl](docs/images/nagihane.png) | ![Kiln Sun](docs/images/kiln-sun.png) |
 | **Stitched Sky** | **Sunken Cathedral** |
@@ -26,7 +28,7 @@ A shinobi adventure mod for Minecraft: chakra combat with custom shader effects,
 | **The Glass Stag** | **Regent Null** |
 | ![The Glass Stag](docs/images/glass-stag.png) | ![Regent Null](docs/images/regent-null.png) |
 
-> **Version 0.12.0.** Everything described here is in the game. It is not called 1.0 yet because some things have not been tried, such as a dedicated server. See [Known limitations](#known-limitations).
+> **Version 0.13.0.** Everything described here is in the game. It is not called 1.0 yet because some things have not been tried, such as a dedicated server. See [Known limitations](#known-limitations).
 
 ## Install
 
@@ -36,7 +38,7 @@ You need Minecraft: Java Edition **26.4.1**, **Fabric Loader** 0.20.1 or newer, 
 
 1. Create a custom profile with Minecraft 26.4.1 and Fabric.
 2. In the profile, add **Fabric API** from the mod list.
-3. Open the profile's folder and put `hollowmoon-fabric-26.4.1-0.12.0.jar` in `mods`.
+3. Open the profile's folder and put `hollowmoon-fabric-26.4.1-0.13.0.jar` in `mods`.
 4. Press Play.
 
 **Fabric without CurseForge**
@@ -74,9 +76,32 @@ A beast with several tails, **Hollowmaw**, came through the moon and tore the vi
 
 Hand over materials on the Village page or by speaking to a resident, while you are in the village. On Peaceful, tasks that need fighting are skipped. Rebuilding replaces blocks where the old buildings stood, but never a container with something in it.
 
+## Hollowmaw, inside the moon
+
+The final boss. Once the village is rebuilt and you are a **Shade**, stand in the village, press **J**, open **Village** and choose **Enter the shard**. The fight takes place inside the moon, where you jump higher and fall softly. Anyone else in the village can follow until it is decided. More players make it tougher.
+
+Red on the ground marks where a blow will land.
+
+| It does this | You do this |
+|---|---|
+| Rakes everything in front of it | Step out of the marked cone |
+| Slams its tails and sends out a ring | Jump the ring |
+| Stabs with its tail hooks, one after another | Keep moving. The last hook sticks in the stone: **cut it** and it loses a tail |
+| Rushes along a marked lane | Stand behind a pillar, then step aside. **Hitting a pillar stuns it** |
+| Leaps on you, from the second phase | Leave the circle, then jump the ring |
+| Sweeps its breath across the arena, from the second phase | Hide behind a pillar, or right under its chin. The pillar falls afterwards |
+| Pulls down pieces of the sky, from the second phase | Leave the small circles |
+| Gathers a **black sun**, in the third phase | **Break the three hearts** that feed it within 19 seconds, and the sun falls on Hollowmaw. If you are too late, hide behind a pillar |
+
+While it is down or stuck, it takes half as much damage again.
+
+- **If you fall,** the shard throws you out alive with everything you carried. You can go back in once the fight is over. If nobody is left, Hollowmaw is whole again next time.
+- **If you win,** you get 1,500 renown, 4 moonsteel ingots and its own technique, **Hollow Breath**. Players who fell get 500 renown if the others win. You can fight it again.
+- You cannot dig or place blocks in there. If you quit in the middle, you come back where you went in.
+
 ## Lessons
 
-28 short lessons cover every system, from the first technique to letting the owl out. Each is ticked off when you do the thing it describes, and pays 5 renown. Read any of them on the **Guide** page. The panel can be hidden in Settings.
+29 short lessons cover every system, from the first technique to letting the owl out. Each is ticked off when you do the thing it describes, and pays 5 renown. Read any of them on the **Guide** page. The panel can be hidden in Settings.
 
 ## Controls
 
@@ -132,6 +157,7 @@ All of it costs chakra.
 | Stone Sundial | Stone | Shade | 100 | Twelve standing stones fall one by one, then the centre stone drops |
 | Stitched Sky | Volt | Shade | 110 | Lightning sews the clouds to the ground in 14 stitches, then pulls tight |
 | Kiln Sun | Ember | Shade | 120 | A small sun burns everything below it, cracks and explodes |
+| Hollow Breath | Hollow | Defeat Hollowmaw | 140 | A beam that follows your aim for a second and a half, then bursts |
 
 Techniques get stronger with your rank and with practice.
 
@@ -200,7 +226,8 @@ Ranks: Initiate (0 renown), Lantern (120), Blade (450), Shade (1,200), Eclipse (
 - **Ashen Hand rogues** can ambush you at night from Lantern rank.
 - **The Glass Stag** can appear at night from Blade rank, outside the village.
 - **The Drowned Bell** takes the Stag's place on rainy nights.
-- **Regent Null**, the final boss, is called by reading the struck name with Old Nettle once you reach Shade.
+- **Regent Null** is called by reading the struck name with Old Nettle once you reach Shade.
+- **Hollowmaw** waits inside the shard over the lake once the village is rebuilt. See [Hollowmaw, inside the moon](#hollowmaw-inside-the-moon).
 
 ## Commands
 
@@ -224,13 +251,14 @@ For operators, or in a single-player world with cheats on. Add player names or `
 | `/tsukikage rebuild` | Completes the current chapter |
 | `/tsukikage attack` | Plays the attack again. Nothing is broken |
 | `/tsukikage build`, `raid` | Builds a village where you stand, starts a raid |
+| `/tsukikage moon` | Takes you into the fight with Hollowmaw, whatever your rank, even without a village |
 | `/tsukikage where` | Shows where the village is. Everyone can use it |
 
 ## Settings
 
 Press **J** and open **Settings** for screen shake, effect distance, effects at once, flashes and streaks, the chakra and lesson panels, and three presets. Technique volume follows Minecraft's Players slider. [docs/CONFIGURATION.md](docs/CONFIGURATION.md) has the details and commands.
 
-> **Flashing images:** heavy hits flash the screen black and white for a moment. Turn off **Flashes and streaks** in Settings if that could affect you. Techniques themselves are still bright, and so is the attack scene, which you can skip.
+> **Flashing images:** heavy hits flash the screen black and white for a moment. Turn off **Flashes and streaks** in Settings if that could affect you. Techniques themselves are still bright, and so are the attack scene, which you can skip, and the fight with Hollowmaw.
 
 ## Known limitations
 
@@ -240,7 +268,7 @@ Press **J** and open **Settings** for screen shake, effect distance, effects at 
 - The CurseForge app itself. The released JAR was tested in a normal Fabric setup with only Fabric API.
 - How the sounds come across. They all load and play, but nobody has judged them by ear.
 - How the movement, clashes, eyes, beasts, owl, squad, exam, rivals, raids and rebuilding feel and balance for real players.
-- Boss difficulty for real players, and long survival playthroughs.
+- How hard the bosses are for real players, Hollowmaw above all, and long survival playthroughs.
 - Computers slower than the test PC, other shader or rendering mods, macOS and Linux.
 
 **Known issues**
@@ -250,6 +278,7 @@ Press **J** and open **Settings** for screen shake, effect distance, effects at 
 - Where the village cuts into a tall hill, it leaves a sheer, artificial-looking cliff.
 - Regent Null can block your view when he stands right next to you.
 - Players who join while the attack scene is playing do not see it. They arrive in the ruins.
+- With a short render distance, the sky inside the moon is empty. It was empty at 5 chunks and fully there at 12.
 - Many large techniques in the same spot wash out to white. Lower **Effects at once** if it bothers you.
 
 ## More

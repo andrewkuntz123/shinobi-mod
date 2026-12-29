@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.hollowmoon.HollowMoon;
 import dev.hollowmoon.chakra.ShinobiData;
 import dev.hollowmoon.clan.Clan;
+import dev.hollowmoon.moon.InnerMoon;
 import dev.hollowmoon.story.Attack;
 import java.util.List;
 import java.util.Optional;
@@ -98,6 +99,11 @@ public final class WorldSetup {
 				boolean started = Attack.start(context.getSource().getServer().overworld(), false);
 				context.getSource().sendSuccess(() -> Component.literal(started ? "The moon opens." : "There is no village to show, or something is already happening."), true);
 				return started ? 1 : 0;
+			}))
+			.then(Commands.literal("moon").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(context -> {
+				boolean opened = InnerMoon.enter(context.getSource().getPlayerOrException());
+				context.getSource().sendSuccess(() -> Component.literal(opened ? "The shard opens." : "The shard stays shut."), true);
+				return opened ? 1 : 0;
 			}))
 			.then(Commands.literal("where").executes(context -> {
 				BlockPos at = village(context.getSource().getServer().overworld());

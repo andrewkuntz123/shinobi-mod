@@ -54,7 +54,7 @@ public record ShinobiData(float chakra, int xp, Clan clan, Map<String, Integer> 
 
 	/** Whether a technique may be cast: by rank, or because it was taught by command. */
 	public boolean knows(Jutsu jutsu) {
-		return rank().atLeast(jutsu.rank()) || masteryOf(taught(jutsu)) > 0;
+		return !jutsu.earned() && rank().atLeast(jutsu.rank()) || masteryOf(taught(jutsu)) > 0;
 	}
 
 	public static String taught(Jutsu jutsu) {

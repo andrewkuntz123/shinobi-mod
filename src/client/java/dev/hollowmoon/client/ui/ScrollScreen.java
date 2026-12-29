@@ -62,6 +62,12 @@ public final class ScrollScreen extends Screen {
 	private String group;
 	private Lesson reading;
 
+	/** Opens the guide at one lesson. */
+	public void read(Lesson lesson) {
+		group = lesson.group;
+		reading = lesson;
+	}
+
 	public ScrollScreen(Tab tab) {
 		super(Component.literal("Shinobi Scroll"));
 		this.tab = tab;
@@ -199,7 +205,7 @@ public final class ScrollScreen extends Screen {
 			int c = known ? jutsu.element().color : DIM;
 			button(g, cx, cy, wide, 20, c, known ? () -> ShinobiInput.select(jutsu) : null);
 			g.text(font, jutsu.title(), cx + 7, cy + 2, c);
-			g.text(font, known ? Math.round(data.costOf(jutsu)) + " chakra, " + jutsu.cooldown() / 20 + "s" : "At " + jutsu.rank().title, cx + 7, cy + 11, DIM);
+			g.text(font, known ? Math.round(data.costOf(jutsu)) + " chakra, " + jutsu.cooldown() / 20 + "s" : jutsu.earned() ? "Defeat Hollowmaw" : "At " + jutsu.rank().title, cx + 7, cy + 11, DIM);
 			String mastery = String.valueOf(Math.min(100, data.masteryOf(jutsu.id())));
 			g.text(font, mastery, cx + wide - 5 - font.width(mastery), cy + 11, known ? MOON : DIM);
 			index++;
@@ -290,6 +296,20 @@ public final class ScrollScreen extends Screen {
 			g.text(font, chapter.title, x + 12, row, c);
 			g.text(font, chapter.restores, x + full - font.width(chapter.restores), row, built ? MOON : DIM);
 		}
+		if (now == null) {
+			boolean may = ShinobiData.of(minecraft.player).rank().atLeast(Rank.SHADE);
+			g.fill(x, y + 134, x + full, y + 176, 0x50000010);
+			g.fill(x, y + 134, x + 2, y + 176, 0xFFB08CFF);
+			g.text(font, may ? "Something moves behind the light." : "The shard stays cold under your hand.", x + 8, y + 139, MOON);
+			if (may) {
+				act(g, x + 8, y + 155, "Enter the shard", () -> {
+					send("shard", "");
+					onClose();
+				});
+			} else {
+				g.text(font, "It opens to a Shade.", x + 8, y + 155, DIM);
+			}
+		}
 	}
 
 	private int act(GuiGraphicsExtractor g, int x, int y, String name, Runnable action) {
@@ -326,14 +346,14 @@ public final class ScrollScreen extends Screen {
 			boolean open = data.rank().atLeast(lesson.rank);
 			int c = done ? 0xFF7CFFD0 : lesson == next ? GOLD : open ? MOON : DIM;
 			if (lesson == reading) {
-				g.fill(x, row - 2, x + full, row + 10, 0x30DCE4FF);
+				g.fill(x, row - 2, x + full, row + 9, 0x30DCE4FF);
 			}
 			g.fill(x + 4, row + 1, x + 10, row + 7, done ? c : 0xFF2A2C54);
 			g.text(font, lesson.title, x + 16, row, c);
 			String right = done ? "Learned" : !open ? "At " + lesson.rank.title : lesson == next ? "Next" : "";
 			g.text(font, right, x + full - 4 - font.width(right), row, c);
-			hits.add(new Hit(x, row - 2, full, 12, () -> reading = lesson));
-			row += 12;
+			hits.add(new Hit(x, row - 2, full, 11, () -> reading = lesson));
+			row += 11;
 		}
 		int box = y + 114;
 		g.fill(x, box, x + full, y + 172, 0x50000010);

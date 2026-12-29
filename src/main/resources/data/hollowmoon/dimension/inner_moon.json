@@ -1,0 +1,13 @@
+{
+  "type": "hollowmoon:inner_moon",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "hollowmoon:inner_moon",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

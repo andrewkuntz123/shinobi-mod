@@ -9,6 +9,7 @@ import dev.hollowmoon.item.ModItems;
 import dev.hollowmoon.jutsu.JutsuCaster;
 import dev.hollowmoon.jutsu.JutsuRegistry;
 import dev.hollowmoon.mission.MissionLog;
+import dev.hollowmoon.moon.InnerMoon;
 import dev.hollowmoon.movement.LogSwap;
 import dev.hollowmoon.movement.Stride;
 import dev.hollowmoon.network.Payloads;
@@ -60,6 +61,7 @@ public final class HollowMoon implements ModInitializer {
 		Raid.init();
 		Rebuild.init();
 		Attack.init();
+		InnerMoon.init();
 		ShinobiCommand.init();
 		LOGGER.info("Hollow Moon is rising with {} techniques", JutsuRegistry.all().size());
 	}

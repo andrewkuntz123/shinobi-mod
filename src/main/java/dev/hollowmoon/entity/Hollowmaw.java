@@ -10,9 +10,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
 /** The many-tailed thing that lived inside the moon. It exists only for the night it came through, and the scene moves it. */
-public final class Hollowmaw extends Mob {
-	/** What its body is doing. The client animates each from the moment it starts. */
-	public enum Act { FALL, STAND, ROAR, RUN, CLAW, SWEEP, CHARGE, FIRE, BOUND }
+public final class Hollowmaw extends Mob implements MawBody {
+	/** What its body is doing. The client animates each from the moment it starts. The last five belong to the fight. */
+	public enum Act { FALL, STAND, ROAR, RUN, CLAW, SWEEP, CHARGE, FIRE, BOUND, PROWL, STAB, CROUCH, STAGGER, SUN }
 
 	private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Hollowmaw.class, EntityDataSerializers.INT);
 	private Act shown = Act.STAND;
@@ -30,6 +30,7 @@ public final class Hollowmaw extends Mob {
 		data.define(ACT, Act.FALL.ordinal());
 	}
 
+	@Override
 	public Act act() {
 		return Act.values()[Math.clamp(entityData.get(ACT), 0, Act.values().length - 1)];
 	}
@@ -38,7 +39,7 @@ public final class Hollowmaw extends Mob {
 		entityData.set(ACT, act.ordinal());
 	}
 
-	/** Seconds since the current act began, as this side saw it. */
+	@Override
 	public float actAge(float partial) {
 		return (tickCount - since + partial) / 20;
 	}

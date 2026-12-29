@@ -9,6 +9,8 @@ import dev.hollowmoon.entity.GatePangolin;
 import dev.hollowmoon.entity.GlassStag;
 import dev.hollowmoon.entity.Hollowmaw;
 import dev.hollowmoon.entity.LanternMoth;
+import dev.hollowmoon.entity.MawBody;
+import dev.hollowmoon.entity.MawLimb;
 import dev.hollowmoon.entity.ModEntities;
 import dev.hollowmoon.entity.RegentNull;
 import dev.hollowmoon.entity.Resident;
@@ -16,12 +18,15 @@ import dev.hollowmoon.entity.RivalShinobi;
 import dev.hollowmoon.entity.Role;
 import dev.hollowmoon.entity.Squadmate;
 import dev.hollowmoon.entity.SwapLog;
+import dev.hollowmoon.entity.WakingMaw;
 import dev.hollowmoon.story.Script;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -45,6 +50,7 @@ public final class ModRenderers {
 
 	private static final ModelLayerLocation LOG = new ModelLayerLocation(HollowMoon.id("swap_log"), "main");
 
+	private static final ModelLayerLocation LIMB = new ModelLayerLocation(HollowMoon.id("maw_limb"), "main");
 	private static final ModelLayerLocation MAW = new ModelLayerLocation(HollowMoon.id("hollowmaw"), "main");
 
 	private ModRenderers() {
@@ -62,7 +68,10 @@ public final class ModRenderers {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.GLASS_STAG, StagRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.THROWN_TOOL, ThrownItemRenderer::new);
 		ModelLayerRegistry.registerModelLayer(MAW, HollowmawModel::create);
-		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HOLLOWMAW, MawRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.HOLLOWMAW, MawRenderer<Hollowmaw>::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.WAKING_MAW, MawRenderer<WakingMaw>::new);
+		ModelLayerRegistry.registerModelLayer(LIMB, MawLimbModel::create);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.MAW_LIMB, LimbRenderer::new);
 		ModelLayerRegistry.registerModelLayer(BELL, BellModel::create);
 		ModelLayerRegistry.registerModelLayer(REGENT, RegentModel::create);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.DROWNED_BELL, BellRenderer::new);
@@ -137,19 +146,13 @@ public final class ModRenderers {
 		}
 	}
 
-	private static final class MawRenderer extends MobRenderer<Hollowmaw, HollowmawState, HollowmawModel> {
+	private static final class MawRenderer<T extends Mob & MawBody> extends MobRenderer<T, HollowmawState, HollowmawModel> {
 		private static final float SCALE = 5.4F;
 
 		MawRenderer(EntityRendererProvider.Context context) {
 			super(context, new HollowmawModel(context.bakeLayer(MAW)), 0);
-			addLayer(new EyesLayer<>(this) {
-				private static final RenderType GLOW = RenderTypes.eyes(texture("hollowmaw_glow"));
-
-				@Override
-				public RenderType renderType() {
-					return GLOW;
-				}
-			});
+			addLayer(new Glow(this, "hollowmaw_glow", false));
+			addLayer(new Glow(this, "hollowmaw_rage", true));
 		}
 
 		@Override
@@ -158,12 +161,14 @@ public final class ModRenderers {
 		}
 
 		@Override
-		public void extractRenderState(Hollowmaw entity, HollowmawState state, float partialTicks) {
+		public void extractRenderState(T entity, HollowmawState state, float partialTicks) {
 			super.extractRenderState(entity, state, partialTicks);
 			state.act = entity.act();
 			state.since = entity.actAge(partialTicks);
-			state.size = 1;
-			if (Theater.playing()) {
+			state.size = entity instanceof WakingMaw maw ? maw.size(partialTicks) : 1;
+			state.severed = entity.severed();
+			state.rage = entity.phase() == 3;
+			if (entity instanceof Hollowmaw && Theater.playing()) {
 				// The camera and the beast run on one clock, so neither ever trembles against the other.
 				double tick = Theater.time(partialTicks);
 				Script.Pose pose = Script.pose(tick);
@@ -179,7 +184,7 @@ public final class ModRenderers {
 		}
 
 		@Override
-		protected boolean affectedByCulling(Hollowmaw entity) {
+		protected boolean affectedByCulling(T entity) {
 			return false;
 		}
 
@@ -189,13 +194,69 @@ public final class ModRenderers {
 		}
 
 		@Override
-		protected int getBlockLightLevel(Hollowmaw entity, BlockPos pos) {
+		protected int getBlockLightLevel(T entity, BlockPos pos) {
 			return 15;
 		}
 
 		@Override
 		protected void scale(HollowmawState state, PoseStack pose) {
 			pose.scale(SCALE * state.size, SCALE * state.size, SCALE * state.size);
+		}
+	}
+
+	/** The light in its cracks: one layer for its usual colour, one for the last phase. */
+	private static final class Glow extends EyesLayer<HollowmawState, HollowmawModel> {
+		private final RenderType type;
+		private final boolean rage;
+
+		Glow(RenderLayerParent<HollowmawState, HollowmawModel> parent, String name, boolean rage) {
+			super(parent);
+			type = RenderTypes.eyes(texture(name));
+			this.rage = rage;
+		}
+
+		@Override
+		public RenderType renderType() {
+			return type;
+		}
+
+		@Override
+		public void submit(PoseStack pose, SubmitNodeCollector out, int light, HollowmawState state, float yRot, float xRot) {
+			if (state.rage == rage) {
+				super.submit(pose, out, light, state, yRot, xRot);
+			}
+		}
+	}
+
+	private static final class LimbRenderer extends MobRenderer<MawLimb, ResidentRenderState, MawLimbModel> {
+		LimbRenderer(EntityRendererProvider.Context context) {
+			super(context, new MawLimbModel(context.bakeLayer(LIMB)), 1.2F);
+		}
+
+		@Override
+		public ResidentRenderState createRenderState() {
+			return new ResidentRenderState();
+		}
+
+		@Override
+		public void extractRenderState(MawLimb entity, ResidentRenderState state, float partialTicks) {
+			super.extractRenderState(entity, state, partialTicks);
+			state.hostile = entity.isHeart();
+		}
+
+		@Override
+		public Identifier getTextureLocation(ResidentRenderState state) {
+			return texture(state.hostile ? "hollowmaw_rage" : "hollowmaw");
+		}
+
+		@Override
+		protected int getBlockLightLevel(MawLimb entity, BlockPos pos) {
+			return 15;
+		}
+
+		@Override
+		protected void scale(ResidentRenderState state, PoseStack pose) {
+			pose.scale(2, 2, 2);
 		}
 	}
 

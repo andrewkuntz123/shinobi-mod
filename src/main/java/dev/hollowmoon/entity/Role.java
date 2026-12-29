@@ -5,7 +5,8 @@ import java.util.List;
 /** Who a resident is: their look, what they say, and what they can do for you. */
 public enum Role {
 	ISHE("Warden Ishe Morrow", Service.MISSIONS, "The crack widens a finger's width each winter. I count the nights by it.",
-		"You came through the gate on your own feet. That is the first test, and most fail it."),
+		"You came through the gate on your own feet. That is the first test, and most fail it.",
+		"It is asleep in there. I listen at the water every night. Asleep is not the same as gone."),
 	TOMA("Toma Reed", Service.TECHNIQUES, "Signs are only handwriting. The moon reads them; the moon answers.",
 		"Again. Slower. A fast mistake is still a mistake."),
 	QUILL("Sister Quill", Service.HEAL, "Sit. Breathe. If it hurts when you laugh, stop being funny.",

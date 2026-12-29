@@ -83,3 +83,7 @@ for y in range(192, 224):
 
 save('hollowmaw', hide)
 save('hollowmaw_glow', glow)
+
+# In the last phase the same light turns red.
+rage = [[(min(255, int(r * 0.45 + b * 0.75)), int(g * 0.22), int(b * 0.26), a) for r, g, b, a in row] for row in glow]
+save('hollowmaw_rage', rage)

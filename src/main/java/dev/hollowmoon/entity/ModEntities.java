@@ -41,6 +41,9 @@ public final class ModEntities {
 
 	public static final EntityType<Hollowmaw> HOLLOWMAW = register("hollowmaw", EntityType.Builder.of(Hollowmaw::new, MobCategory.MISC).sized(18F, 24F).fireImmune().noSave().noSummon().clientTrackingRange(16).updateInterval(1));
 
+	public static final EntityType<WakingMaw> WAKING_MAW = register("waking_maw", EntityType.Builder.of(WakingMaw::new, MobCategory.MONSTER).sized(11F, 17F).fireImmune().noSave().noSummon().clientTrackingRange(16).updateInterval(1));
+	public static final EntityType<MawLimb> MAW_LIMB = register("maw_limb", EntityType.Builder.of(MawLimb::new, MobCategory.MISC).sized(2.4F, 3.6F).fireImmune().noSave().noSummon().clientTrackingRange(12));
+
 	private ModEntities() {
 	}
 
@@ -58,6 +61,9 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(SQUADMATE, Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 60).add(Attributes.ARMOR, 8)
 			.add(Attributes.MOVEMENT_SPEED, 0.36).add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.FOLLOW_RANGE, 32).add(Attributes.STEP_HEIGHT, 1.1));
 		FabricDefaultAttributeRegistry.register(HOLLOWMAW, Mob.createMobAttributes());
+		FabricDefaultAttributeRegistry.register(WAKING_MAW, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 1000).add(Attributes.ARMOR, 8)
+			.add(Attributes.FOLLOW_RANGE, 128).add(Attributes.KNOCKBACK_RESISTANCE, 1));
+		FabricDefaultAttributeRegistry.register(MAW_LIMB, Mob.createMobAttributes().add(Attributes.KNOCKBACK_RESISTANCE, 1));
 		FabricDefaultAttributeRegistry.register(SWAP_LOG, Mob.createMobAttributes());
 		FabricDefaultAttributeRegistry.register(GLASS_STAG, Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 320).add(Attributes.ARMOR, 6)
 			.add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 9).add(Attributes.FOLLOW_RANGE, 48)

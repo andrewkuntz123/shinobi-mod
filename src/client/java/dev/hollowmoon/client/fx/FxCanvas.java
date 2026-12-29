@@ -172,6 +172,11 @@ public final class FxCanvas {
 		return camera.subtract(at).dot(normal) > 0;
 	}
 
+	/** From 0 at the viewer's face to 1 at some distance, so things that fly past do not white out the screen. */
+	public double clear(Vec3 at, double distance) {
+		return Math.clamp((camera.distanceTo(at) - 1) / distance, 0.0, 1.0);
+	}
+
 	/** Eight-sided crystal. */
 	public void shard(Vec3 at, Vec3 axis, double length, double width, double spin, int color) {
 		Vec3 n = axis.normalize();

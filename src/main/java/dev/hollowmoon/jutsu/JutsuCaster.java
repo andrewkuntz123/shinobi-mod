@@ -6,6 +6,7 @@ import dev.hollowmoon.clan.Clan;
 import dev.hollowmoon.clan.PhaseEyes;
 import dev.hollowmoon.mission.Mission;
 import dev.hollowmoon.mission.MissionLog;
+import dev.hollowmoon.moon.InnerMoon;
 import dev.hollowmoon.movement.LogSwap;
 import dev.hollowmoon.network.Payloads;
 import dev.hollowmoon.seal.Vessel;
@@ -55,6 +56,7 @@ public final class JutsuCaster {
 				case "unseal" -> Vessel.toggle(context.player());
 				case "hunt" -> Hunt.track(context.player(), payload.id());
 				case "deliver" -> Rebuild.deliver(context.player());
+				case "shard" -> InnerMoon.knock(context.player());
 				case "ward" -> Rebuild.light(context.player());
 				case "scene" -> Attack.hear(context.player(), payload.id());
 				case "disband" -> Squad.disband(context.player());
